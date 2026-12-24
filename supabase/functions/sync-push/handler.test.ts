@@ -93,11 +93,16 @@ Deno.test('lote inválido responde 422', async () => {
 
 Deno.test('converte a linha do banco para o contrato em camelCase', async () => {
   const client = fakeClient([
-    { data: { opId: '00000000-0000-4000-8000-000000000001', status: 'applied', record: row() }, error: null },
+    {
+      data: { opId: '00000000-0000-4000-8000-000000000001', status: 'applied', record: row() },
+      error: null,
+    },
   ]);
   const handler = createSyncPushHandler({ getClient: () => client });
 
-  const [result] = await results(await handler(post({ ops: [createOp('00000000-0000-4000-8000-000000000001')] })));
+  const [result] = await results(
+    await handler(post({ ops: [createOp('00000000-0000-4000-8000-000000000001')] })),
+  );
 
   assert.equal(result?.status, 'applied');
   assert.ok(result?.status === 'applied');
@@ -109,7 +114,14 @@ Deno.test('converte a linha do banco para o contrato em camelCase', async () => 
 Deno.test('processa em ordem e trava as ops seguintes da mesma entidade', async () => {
   const client = fakeClient([
     { data: null, error: { message: 'connection reset', code: '08006' } },
-    { data: { opId: '00000000-0000-4000-8000-000000000003', status: 'applied', record: row({ id: OTHER_TICKET_ID }) }, error: null },
+    {
+      data: {
+        opId: '00000000-0000-4000-8000-000000000003',
+        status: 'applied',
+        record: row({ id: OTHER_TICKET_ID }),
+      },
+      error: null,
+    },
   ]);
   const handler = createSyncPushHandler({ getClient: () => client });
 
@@ -134,10 +146,14 @@ Deno.test('processa em ordem e trava as ops seguintes da mesma entidade', async 
 });
 
 Deno.test('violação de check vira rejeição definitiva', async () => {
-  const client = fakeClient([{ data: null, error: { message: 'violates check constraint', code: '23514' } }]);
+  const client = fakeClient([
+    { data: null, error: { message: 'violates check constraint', code: '23514' } },
+  ]);
   const handler = createSyncPushHandler({ getClient: () => client });
 
-  const [result] = await results(await handler(post({ ops: [createOp('00000000-0000-4000-8000-000000000001')] })));
+  const [result] = await results(
+    await handler(post({ ops: [createOp('00000000-0000-4000-8000-000000000001')] })),
+  );
 
   assert.ok(result?.status === 'rejected');
   assert.equal(result.code, 'validation_failed');
@@ -156,13 +172,19 @@ Deno.test('token expirado no meio do lote responde 401 para o app renovar e reen
 Deno.test('conflito devolve a versão atual convertida', async () => {
   const client = fakeClient([
     {
-      data: { opId: '00000000-0000-4000-8000-000000000002', status: 'conflict', current: row({ version: 3 }) },
+      data: {
+        opId: '00000000-0000-4000-8000-000000000002',
+        status: 'conflict',
+        current: row({ version: 3 }),
+      },
       error: null,
     },
   ]);
   const handler = createSyncPushHandler({ getClient: () => client });
 
-  const [result] = await results(await handler(post({ ops: [updateOp('00000000-0000-4000-8000-000000000002')] })));
+  const [result] = await results(
+    await handler(post({ ops: [updateOp('00000000-0000-4000-8000-000000000002')] })),
+  );
 
   assert.ok(result?.status === 'conflict');
   assert.equal(result.current?.version, 3);

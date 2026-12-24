@@ -1,4 +1,8 @@
-import { type OpResult, SyncPushRequest, type SyncPushResponse } from '../_shared/contracts/sync.ts';
+import {
+  type OpResult,
+  SyncPushRequest,
+  type SyncPushResponse,
+} from '../_shared/contracts/sync.ts';
 import { json, problem } from '../_shared/http.ts';
 import { isAuthError, type RpcClient } from '../_shared/rpc.ts';
 
