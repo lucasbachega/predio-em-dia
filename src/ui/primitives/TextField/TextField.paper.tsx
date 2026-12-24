@@ -3,6 +3,13 @@ import { HelperText, TextInput } from 'react-native-paper';
 
 import type { TextFieldProps } from './TextField.types';
 
+// Dicas para o preenchimento automático e os gerenciadores de senha (Android e iOS).
+const AUTOFILL = {
+  email: { autoComplete: 'email', textContentType: 'emailAddress' },
+  password: { autoComplete: 'current-password', textContentType: 'password' },
+  off: { autoComplete: 'off', textContentType: 'none' },
+} as const;
+
 const KEYBOARD = {
   default: 'default',
   email: 'email-address',
@@ -23,6 +30,7 @@ export function TextField({
   keyboard = 'default',
   secure = false,
   autoCapitalize = 'sentences',
+  autoComplete,
   testID,
 }: TextFieldProps): React.JSX.Element {
   const hasError = error !== undefined && error !== '';
@@ -47,6 +55,10 @@ export function TextField({
         keyboardType={KEYBOARD[keyboard]}
         secureTextEntry={secure}
         autoCapitalize={autoCapitalize}
+        autoComplete={autoComplete === undefined ? undefined : AUTOFILL[autoComplete].autoComplete}
+        textContentType={
+          autoComplete === undefined ? undefined : AUTOFILL[autoComplete].textContentType
+        }
         testID={testID}
       />
       {helper !== undefined && helper !== '' ? (

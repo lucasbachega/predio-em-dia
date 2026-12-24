@@ -48,6 +48,7 @@ export function LoginScreen(): React.JSX.Element {
         label="E-mail"
         keyboard="email"
         autoCapitalize="none"
+        autoComplete="email"
         testID="login-email"
       />
       <FormTextField
@@ -56,6 +57,7 @@ export function LoginScreen(): React.JSX.Element {
         label="Senha"
         secure
         autoCapitalize="none"
+        autoComplete="password"
         testID="login-password"
       />
 

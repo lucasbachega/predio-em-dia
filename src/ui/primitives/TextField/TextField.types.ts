@@ -12,5 +12,6 @@ export interface TextFieldProps {
   readonly keyboard?: 'default' | 'email' | 'number';
   readonly secure?: boolean;
   readonly autoCapitalize?: 'none' | 'sentences' | 'words';
+  readonly autoComplete?: 'email' | 'password' | 'off';
   readonly testID?: string;
 }
