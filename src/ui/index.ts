@@ -1,3 +1,27 @@
 export { ThemeProvider, useAppTheme } from './theme/ThemeProvider';
 export type { AppColors, AppTheme } from './theme/theme';
-export { SpikeScreen } from './spike/SpikeScreen';
+
+export { FeedbackProvider, useFeedback } from './feedback/FeedbackProvider.paper';
+export type { FeedbackMessage, FeedbackTone } from './feedback/FeedbackProvider.paper';
+
+export * from './primitives/Button';
+export * from './primitives/Card';
+export * from './primitives/Chip';
+export * from './primitives/Dialog';
+export * from './primitives/Fab';
+export * from './primitives/Icon';
+export * from './primitives/SearchField';
+export * from './primitives/SegmentedControl';
+export * from './primitives/Select';
+export * from './primitives/Skeleton';
+export * from './primitives/Text';
+export * from './primitives/TextField';
+
+export * from './patterns/ConfirmDialog';
+export * from './patterns/EmptyState';
+export * from './patterns/ErrorState';
+export * from './patterns/FormField';
+export * from './patterns/OfflineBanner';
+export * from './patterns/Screen';
+export * from './patterns/ScreenState';
+export * from './patterns/SyncStatusBadge';
