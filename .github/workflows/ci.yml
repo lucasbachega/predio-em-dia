@@ -40,7 +40,7 @@ jobs:
         run: npm run functions:check
       - name: Banco (migrações, seed e pgTAP)
         run: |
-          npx supabase start --exclude studio,imgproxy,inbucket,realtime,storage-api,logflare,vector,supavisor
+          npx supabase start --exclude studio,imgproxy,mailpit,realtime,storage-api,logflare,vector,supavisor,edge-runtime
           npx supabase db reset
           npx supabase test db
       - name: Tipos gerados sem divergência
