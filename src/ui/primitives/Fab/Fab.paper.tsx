@@ -1,0 +1,36 @@
+import { StyleSheet } from 'react-native';
+import { FAB } from 'react-native-paper';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { useAppTheme } from '../../theme/ThemeProvider';
+import { ICONS } from '../Icon/Icon.types';
+
+import type { FabProps } from './Fab.types';
+
+export function Fab({
+  icon,
+  label,
+  onPress,
+  extended = true,
+  disabled = false,
+  testID,
+}: FabProps): React.JSX.Element {
+  const theme = useAppTheme();
+  const insets = useSafeAreaInsets();
+
+  return (
+    <FAB
+      icon={ICONS[icon]}
+      label={extended ? label : undefined}
+      accessibilityLabel={label}
+      onPress={onPress}
+      disabled={disabled}
+      style={[styles.fab, { right: theme.spacing.lg, bottom: theme.spacing.lg + insets.bottom }]}
+      testID={testID}
+    />
+  );
+}
+
+const styles = StyleSheet.create({
+  fab: { position: 'absolute' },
+});
