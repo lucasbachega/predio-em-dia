@@ -14,6 +14,12 @@ describe('ticketFormSchema', () => {
     expect(result.description).toBeNull();
   });
 
+  it('mantém a descrição preenchida', () => {
+    expect(
+      ticketFormSchema.parse({ ...valid, description: ' Motor faz barulho ' }).description,
+    ).toBe('Motor faz barulho');
+  });
+
   it('remove espaços nas pontas', () => {
     expect(ticketFormSchema.parse({ ...valid, title: '  Portão  ' }).title).toBe('Portão');
   });
