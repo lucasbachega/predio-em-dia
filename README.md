@@ -2,7 +2,7 @@
 
 Os consertos do prédio numa lista só, mesmo sem sinal. App para síndicos de prédios pequenos registrarem chamados de manutenção offline e chamarem um profissional por um catálogo simulado do Gisul.
 
-> **Status:** Etapa 1 (fundação) concluída. O plano completo, as decisões e o andamento estão em [`prompt-plan.md`](prompt-plan.md).
+> **Status:** Etapas 1 a 3 concluídas (fundação, design system e autenticação). O plano completo, as decisões e o andamento estão em [`prompt-plan.md`](prompt-plan.md).
 
 ## Requisitos
 
@@ -20,6 +20,7 @@ cp .env.example .env
 npx supabase start          # sobe Postgres, Auth e API locais (Docker)
 npx supabase db reset       # aplica migrações e seed
 npx supabase status         # copie a URL da API e a publishable key para o .env
+npm run db:users            # cria sindica@predio.dev e sindico2@predio.dev (senha: predio-dev-123, só local)
 
 npm start                   # Expo; pressione "a" (Android) ou "i" (iOS)
 ```
