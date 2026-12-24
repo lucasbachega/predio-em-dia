@@ -68,17 +68,13 @@ function toOp(row: SqlRow): OutboxOp {
   };
 }
 
-const STATE_BY_RANK: Readonly<Record<number, EntitySyncState>> = {
-  1: 'pending',
-  2: 'syncing',
-  3: 'failed',
-};
-
 // A pior situação entre as ops da entidade é a que aparece para o usuário.
 const RANK_SQL = `MAX(CASE status WHEN 'failed' THEN 3 WHEN 'in_flight' THEN 2 ELSE 1 END)`;
 
 function stateFromRank(rank: number | null): EntitySyncState {
-  return rank === null ? 'synced' : (STATE_BY_RANK[rank] ?? 'pending');
+  if (rank === null) return 'synced';
+  if (rank === 3) return 'failed';
+  return rank === 2 ? 'syncing' : 'pending';
 }
 
 export function createOutboxStore({ newId, now, rules }: Options): OutboxStore {
