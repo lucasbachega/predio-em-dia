@@ -897,6 +897,34 @@ Cada etapa termina com: critérios de pronto atendidos, CI verde e a revisão cr
 
 ---
 
+### 11.2 Etapa 4 em detalhe
+
+**Entrega:** CRUD de chamados 100% local (SQLite), com a escrita da fila já gravada na mesma transação (I1) e o selo de pendente na lista (RF10). O envio, o retry, o conflito e o pull ficam na Etapa 5.
+
+**Ajustes em relação à versão 2 do plano** (o que muda e por quê):
+
+1. **O lado de escrita da fila entra agora.** `OutboxStore.enqueue` com coalescência vai para a Etapa 4, porque o `TicketService` precisa gravar chamado e operação juntos desde o início (I1) e o selo de pendente sai da fila (4.3). A Etapa 5 adiciona processador, transporte, retry, conflito e pull sem tocar no `TicketService`.
+2. **Coalescência revista para o "Desfazer" não perder dados.** `update + delete` deixa de virar um `delete` só: o delete entra no fim da fila. Antes, desfazer a exclusão perderia a edição que tinha sido absorvida. `create + delete` continua eliminando as duas (nada vai ao servidor); ao desfazer, o serviço recria o `create` a partir da linha local.
+3. **Janela de desfazer na própria fila.** O delete entra com `next_attempt_at = agora + 8 s`. "Desfazer" remove o delete enquanto ele ainda está `pending`, inclusive online. Se ele já saiu, o app avisa que não dá mais para desfazer.
+4. **Adapter de testes com `node:sqlite`** (embutido no Node 22) em vez de `better-sqlite3`: mesmo SQLite real, sem dependência nativa nova.
+5. **Banco local por módulo.** Cada módulo (`sync`, `tickets`) declara as próprias migrações e tabelas; o runner guarda os ids aplicados em `_migrations`. Um dono (`owner_user_id`) fica em `_meta`: se outro usuário entrar no mesmo aparelho, os dados locais do anterior são apagados antes de qualquer leitura (RN13 também no aparelho).
+6. **Sem `OutboxStore` em memória.** Só existe a implementação SQLite; o teste de contrato duplicado sai. Os testes de integração rodam a fila e o repositório contra SQLite real.
+7. **Invalidação por evento.** Um `ChangeBus` mínimo em `src/core`: o serviço emite `ticket` a cada escrita e as queries do TanStack Query são invalidadas. A Etapa 5 emite o mesmo evento ao aplicar acks e pulls.
+
+**Peças:**
+
+| Camada                   | Arquivos                                                                                                                                                                                                              |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `infra/sqlite`           | porta `SqlExecutor` (`run`, `all`, `first`, `exec`, `transaction`), leitura de linhas com checagem de tipo, adapter `expo-sqlite` (`withExclusiveTransactionAsync`), `createLocalDatabase` (migrações, dono, limpeza) |
+| `sync`                   | `coalesce` (função pura), `OutboxStore` (enfileirar, cancelar delete pendente, estado por entidade, contagem), migração da `outbox`                                                                                   |
+| `tickets/domain`         | operações puras: criar, editar (patch só com o que mudou), resolver, reabrir, excluir; schema do formulário de resolução (custo em reais → centavos)                                                                  |
+| `tickets/application`    | `TicketService` (lista, detalhe, criar, editar, resolver, reabrir, excluir, desfazer), com `Result` para regra violada                                                                                                |
+| `tickets/infrastructure` | repositório SQLite e migração da tabela local                                                                                                                                                                         |
+| `tickets/presentation`   | lista com abas e contagens, formulário de criar e editar, detalhe com ações, diálogo de resolução, exclusão com desfazer                                                                                              |
+| `bootstrap`              | abre o banco depois do login (`SignedInGate`), registra a limpeza no logout e a contagem real de pendências                                                                                                           |
+
+**Pronto quando:** criar, editar, resolver, reabrir, excluir e desfazer funcionam sem rede, sobrevivem a fechar o app e mostram o selo de pendente; testes de integração com SQLite real cobrem I1, coalescência, desfazer e troca de usuário.
+
 ## 12. Revisão crítica
 
 ### 12.1 Checklist ao fim de cada etapa
