@@ -1,0 +1,62 @@
+import { createChangeBus } from '@/core/change-bus';
+import {
+  createTicketService,
+  TICKET_CREATE_KEYS,
+  TICKET_ENTITY,
+  type TicketService,
+} from '@/features/tickets/application';
+import { createSqliteTicketRepository } from '@/features/tickets/infrastructure/sqlite-ticket-repository';
+import { ticketsLocalModule } from '@/features/tickets/infrastructure/local-module';
+import { createLocalDatabase, type SqlExecutor } from '@/infra/sqlite';
+import { createOutboxStore, outboxLocalModule, type OutboxStore } from '@/sync';
+
+import { openNodeSqlite } from './node-sqlite';
+
+export const LOCAL_MODULES = [outboxLocalModule, ticketsLocalModule];
+
+export interface TicketsHarness {
+  readonly db: SqlExecutor;
+  readonly service: TicketService;
+  readonly outbox: OutboxStore;
+  readonly changes: ReturnType<typeof createChangeBus>;
+  readonly clock: { now: Date };
+  readonly rebuild: () => TicketService;
+}
+
+// Serviço real sobre SQLite real (em memória), com ids e relógio previsíveis.
+export async function createTicketsHarness(): Promise<TicketsHarness> {
+  const db = await createLocalDatabase({
+    connect: () => Promise.resolve(openNodeSqlite()),
+    modules: LOCAL_MODULES,
+    now: () => 0,
+  }).open();
+
+  let sequence = 0;
+  const nextUuid = () => `00000000-0000-4000-8000-${(++sequence).toString(16).padStart(12, '0')}`;
+  const clock = { now: new Date('2026-12-24T12:00:00.000Z') };
+  const outbox = createOutboxStore({
+    newId: nextUuid,
+    now: () => clock.now.getTime(),
+    rules: { [TICKET_ENTITY]: { createKeys: TICKET_CREATE_KEYS } },
+  });
+  const changes = createChangeBus();
+  const build = () =>
+    createTicketService({
+      db,
+      repository: createSqliteTicketRepository(),
+      outbox,
+      changes,
+      newId: nextUuid,
+      now: () => clock.now,
+    });
+
+  return { db, service: build(), outbox, changes, clock, rebuild: build };
+}
+
+export const TICKET_FORM = {
+  title: 'Portão da garagem travando',
+  description: null,
+  location: 'Garagem',
+  category: 'gates',
+  urgency: 'high',
+} as const;

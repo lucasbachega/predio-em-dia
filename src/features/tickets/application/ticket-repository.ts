@@ -1,0 +1,16 @@
+import type { SqlRunner } from '@/infra/sqlite';
+
+import type { Ticket, TicketId } from '../domain';
+
+export interface StoredTicket {
+  readonly ticket: Ticket;
+  // Versão do servidor que a linha local reflete; nula enquanto o chamado nunca sincronizou.
+  readonly serverVersion: number | null;
+}
+
+export interface TicketRepository {
+  readonly listActive: (db: SqlRunner) => Promise<readonly Ticket[]>;
+  readonly find: (db: SqlRunner, id: TicketId) => Promise<StoredTicket | null>;
+  readonly insert: (tx: SqlRunner, ticket: Ticket) => Promise<void>;
+  readonly save: (tx: SqlRunner, ticket: Ticket) => Promise<void>;
+}
