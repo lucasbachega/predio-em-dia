@@ -1,56 +1,58 @@
-# Welcome to your Expo app 👋
+# Prédio em Dia
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Os consertos do prédio numa lista só, mesmo sem sinal. App para síndicos de prédios pequenos registrarem chamados de manutenção offline e chamarem um profissional por um catálogo simulado do Gisul.
 
-## Get started
+> **Status:** Etapa 1 (fundação) concluída. O plano completo, as decisões e o andamento estão em [`prompt-plan.md`](prompt-plan.md).
 
-1. Install dependencies
+## Requisitos
 
-   ```bash
-   npm install
-   ```
+- Node 22.13+, 24.3+ ou 26+
+- Docker (para o Supabase local)
+- Deno 2 (para as Edge Functions): `brew install deno`
+- Android Studio (emulador) ou Xcode (simulador), ou o app Expo Go no celular
 
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Como rodar
 
 ```bash
-npm run reset-project
+npm install
+cp .env.example .env
+
+npx supabase start          # sobe Postgres, Auth e API locais (Docker)
+npx supabase db reset       # aplica migrações e seed
+npx supabase status         # copie a URL da API e a publishable key para o .env
+
+npm start                   # Expo; pressione "a" (Android) ou "i" (iOS)
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+## Scripts
 
-### Other setup steps
+| Comando                   | O que faz                                                                    |
+| ------------------------- | ---------------------------------------------------------------------------- |
+| `npm run check`           | typecheck + lint + testes do app                                             |
+| `npm run typecheck`       | TypeScript em modo estrito                                                   |
+| `npm run lint`            | ESLint (`typescript-eslint` strict-type-checked + fronteiras de arquitetura) |
+| `npm test`                | Testes do app (Jest)                                                         |
+| `npm run functions:check` | `deno check`, `deno lint` e `deno test` da Edge Function                     |
+| `npm run db:test`         | Testes do banco com pgTAP (`supabase test db`)                               |
+| `npm run db:types`        | Regenera `src/infra/supabase/database.types.ts` a partir do banco local      |
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+## Estrutura
 
-## Learn more
+```text
+src/
+  app/          rotas (Expo Router)
+  core/         erros, Result, tipos com marca, configuração
+  features/     módulos por feature: domain, application, infrastructure, presentation
+  infra/        adapters de infraestrutura (SQLite, Supabase, rede)
+  sync/         fila offline (Etapa 5)
+  ui/           design system: tokens, tema e componentes (única pasta que usa o Paper)
+supabase/
+  migrations/   schema, RLS e funções transacionais
+  functions/    Edge Function sync-push e contratos zod compartilhados com o app
+  tests/        testes pgTAP
+docs/adr/       decisões de arquitetura
+```
 
-To learn more about developing your project with Expo, look at the following resources:
+## Decisões principais
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+Resumo em [`docs/adr`](docs/adr/README.md). Os cinco itens pedidos pelo desafio (problema e público, decisões e o que ficou de fora, modelo de dados, segurança e métricas) entram nesta página na Etapa 8.
