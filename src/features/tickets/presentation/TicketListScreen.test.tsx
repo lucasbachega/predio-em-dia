@@ -1,0 +1,92 @@
+import { fireEvent, screen, within } from '@testing-library/react-native';
+
+import { renderWithTickets } from '../../../../tests/render-tickets';
+import { createTicketsHarness, TICKET_FORM } from '../../../../tests/support/tickets';
+
+import { TicketListScreen } from './TicketListScreen';
+
+describe('TicketListScreen', () => {
+  it('sem chamados mostra o vazio com atalho para criar', async () => {
+    const onCreate = jest.fn();
+    await renderWithTickets(<TicketListScreen onOpen={jest.fn()} onCreate={onCreate} />);
+
+    expect(await screen.findByText('Nenhum chamado aberto. Tudo em dia!')).toBeOnTheScreen();
+    const empty = screen.getByTestId('empty-state');
+    await fireEvent.press(within(empty).getByRole('button', { name: 'Novo chamado' }));
+
+    expect(onCreate).toHaveBeenCalledTimes(1);
+  });
+
+  it('lista os abertos por urgência, com selo de pendente e contagem nas abas', async () => {
+    const harness = await createTicketsHarness();
+    await harness.service.create({ ...TICKET_FORM, title: 'Pintura do hall', urgency: 'low' });
+    await harness.service.create({ ...TICKET_FORM, title: 'Vazamento na caixa', urgency: 'high' });
+    const resolved = await harness.service.create({ ...TICKET_FORM, title: 'Lâmpada da escada' });
+    await harness.service.resolve(resolved.id, { costCents: null, note: null });
+
+    await renderWithTickets(<TicketListScreen onOpen={jest.fn()} onCreate={jest.fn()} />, {
+      harness,
+    });
+
+    const cards = await screen.findAllByLabelText(/pendente de envio$/);
+    expect(cards.map((card) => card.props.accessibilityLabel as string)).toEqual([
+      'Vazamento na caixa, Garagem, urgência alta, pendente de envio',
+      'Pintura do hall, Garagem, urgência baixa, pendente de envio',
+    ]);
+    expect(screen.getByLabelText('Abertos (2)')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Resolvidos (1)')).toBeOnTheScreen();
+
+    await fireEvent.press(screen.getByLabelText('Resolvidos (1)'));
+    expect(await screen.findByText('Lâmpada da escada')).toBeOnTheScreen();
+    expect(screen.queryByText('Vazamento na caixa')).toBeNull();
+  });
+
+  it('abre o chamado tocado', async () => {
+    const harness = await createTicketsHarness();
+    const ticket = await harness.service.create(TICKET_FORM);
+    const onOpen = jest.fn();
+    await renderWithTickets(<TicketListScreen onOpen={onOpen} onCreate={jest.fn()} />, { harness });
+
+    await fireEvent.press(await screen.findByTestId(`ticket-${ticket.id}`));
+
+    expect(onOpen).toHaveBeenCalledWith(ticket.id);
+  });
+
+  it('atualiza sozinha quando um chamado é criado em outra tela', async () => {
+    const { harness } = await renderWithTickets(
+      <TicketListScreen onOpen={jest.fn()} onCreate={jest.fn()} />,
+    );
+    await screen.findByText('Nenhum chamado aberto. Tudo em dia!');
+
+    await harness.service.create({ ...TICKET_FORM, title: 'Interfone mudo' });
+
+    expect(await screen.findByText('Interfone mudo')).toBeOnTheScreen();
+  });
+
+  it('offline mostra o aviso e a lista continua funcionando', async () => {
+    const harness = await createTicketsHarness();
+    await harness.service.create(TICKET_FORM);
+    await renderWithTickets(<TicketListScreen onOpen={jest.fn()} onCreate={jest.fn()} />, {
+      harness,
+      online: false,
+    });
+
+    expect(screen.getByTestId('offline-banner')).toBeOnTheScreen();
+    expect(await screen.findByText(TICKET_FORM.title)).toBeOnTheScreen();
+  });
+
+  it('erro ao ler o banco mostra a saída de tentar de novo', async () => {
+    const harness = await createTicketsHarness();
+    await harness.db.exec('DROP TABLE tickets');
+    jest.spyOn(console, 'error').mockImplementation(() => undefined);
+
+    await renderWithTickets(<TicketListScreen onOpen={jest.fn()} onCreate={jest.fn()} />, {
+      harness,
+    });
+
+    expect(
+      await screen.findByText('Não foi possível ler os chamados deste aparelho.'),
+    ).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Tentar de novo' })).toBeOnTheScreen();
+  });
+});

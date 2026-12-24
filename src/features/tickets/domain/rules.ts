@@ -26,3 +26,9 @@ export function compareForOpenList(a: Ticket, b: Ticket): number {
   if (byUrgency !== 0) return byUrgency;
   return b.createdAt.localeCompare(a.createdAt);
 }
+
+// Resolvidos: o mais recente primeiro. Abertos e em andamento: urgência, depois data.
+export function compareForStatus(status: TicketStatus): (a: Ticket, b: Ticket) => number {
+  if (status !== 'resolved') return compareForOpenList;
+  return (a, b) => (b.resolvedAt ?? b.updatedAt).localeCompare(a.resolvedAt ?? a.updatedAt);
+}

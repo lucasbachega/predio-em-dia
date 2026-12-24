@@ -1,6 +1,12 @@
 import { aTicket } from '../../../../tests/factories/ticket';
 
-import { canDelete, canRequestProfessional, canTransition, compareForOpenList } from './rules';
+import {
+  canDelete,
+  canRequestProfessional,
+  canTransition,
+  compareForOpenList,
+  compareForStatus,
+} from './rules';
 
 describe('canTransition', () => {
   it.each([
@@ -62,5 +68,23 @@ describe('compareForOpenList', () => {
     const sorted = [lowOld, medium, highOld, highNew].sort(compareForOpenList);
 
     expect(sorted).toEqual([highNew, highOld, medium, lowOld]);
+  });
+});
+
+describe('compareForStatus', () => {
+  it('abertos e em andamento seguem a urgência', () => {
+    expect(compareForStatus('open')).toBe(compareForOpenList);
+    expect(compareForStatus('in_progress')).toBe(compareForOpenList);
+  });
+
+  it('resolvidos: o resolvido mais recente primeiro', () => {
+    const older = aTicket({ resolvedAt: '2026-12-01T00:00:00.000Z' });
+    const newer = aTicket({ resolvedAt: '2026-12-10T00:00:00.000Z' });
+    const noDate = aTicket({ resolvedAt: null, updatedAt: '2026-12-05T00:00:00.000Z' });
+    expect([older, noDate, newer].sort(compareForStatus('resolved'))).toEqual([
+      newer,
+      noDate,
+      older,
+    ]);
   });
 });
