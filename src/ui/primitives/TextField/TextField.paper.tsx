@@ -14,6 +14,7 @@ const KEYBOARD = {
   default: 'default',
   email: 'email-address',
   number: 'numeric',
+  decimal: 'decimal-pad',
 } as const;
 
 export function TextField({

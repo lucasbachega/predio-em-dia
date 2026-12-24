@@ -9,7 +9,7 @@ export interface TextFieldProps {
   readonly multiline?: boolean;
   readonly maxLength?: number;
   readonly disabled?: boolean;
-  readonly keyboard?: 'default' | 'email' | 'number';
+  readonly keyboard?: 'default' | 'email' | 'number' | 'decimal';
   readonly secure?: boolean;
   readonly autoCapitalize?: 'none' | 'sentences' | 'words';
   readonly autoComplete?: 'email' | 'password' | 'off';

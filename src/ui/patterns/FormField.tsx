@@ -5,20 +5,21 @@ import { TextField, type TextFieldProps } from '../primitives/TextField';
 
 type FieldBinding = 'value' | 'onChangeText' | 'onBlur' | 'error';
 
-export interface FormTextFieldProps<T extends FieldValues> extends Omit<
+// TOut é o tipo depois da validação (ex.: zod transforma "150,00" em centavos).
+export interface FormTextFieldProps<T extends FieldValues, TOut = T> extends Omit<
   TextFieldProps,
   FieldBinding
 > {
-  readonly control: Control<T>;
+  readonly control: Control<T, unknown, TOut>;
   readonly name: Path<T>;
 }
 
-export function FormTextField<T extends FieldValues>({
+export function FormTextField<T extends FieldValues, TOut = T>({
   control,
   name,
   ...fieldProps
-}: FormTextFieldProps<T>): React.JSX.Element {
-  const { field, fieldState } = useController({ control, name });
+}: FormTextFieldProps<T, TOut>): React.JSX.Element {
+  const { field, fieldState } = useController<T, Path<T>, TOut>({ control, name });
   const value: unknown = field.value;
 
   return (
@@ -32,8 +33,8 @@ export function FormTextField<T extends FieldValues>({
   );
 }
 
-export interface FormSelectFieldProps<T extends FieldValues, V extends string> {
-  readonly control: Control<T>;
+export interface FormSelectFieldProps<T extends FieldValues, V extends string, TOut = T> {
+  readonly control: Control<T, unknown, TOut>;
   readonly name: Path<T>;
   readonly label: string;
   readonly options: readonly SelectOption<V>[];
@@ -41,15 +42,15 @@ export interface FormSelectFieldProps<T extends FieldValues, V extends string> {
   readonly testID?: string;
 }
 
-export function FormSelectField<T extends FieldValues, V extends string>({
+export function FormSelectField<T extends FieldValues, V extends string, TOut = T>({
   control,
   name,
   label,
   options,
   disabled,
   testID,
-}: FormSelectFieldProps<T, V>): React.JSX.Element {
-  const { field, fieldState } = useController({ control, name });
+}: FormSelectFieldProps<T, V, TOut>): React.JSX.Element {
+  const { field, fieldState } = useController<T, Path<T>, TOut>({ control, name });
   const raw: unknown = field.value;
   const value = options.find((option) => option.value === raw)?.value ?? null;
 

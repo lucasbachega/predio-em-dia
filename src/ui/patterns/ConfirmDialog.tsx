@@ -11,6 +11,7 @@ export interface ConfirmDialogProps {
   readonly loading?: boolean;
   readonly onConfirm: () => void;
   readonly onCancel: () => void;
+  readonly testID?: string;
 }
 
 export function ConfirmDialog({
@@ -23,6 +24,7 @@ export function ConfirmDialog({
   loading = false,
   onConfirm,
   onCancel,
+  testID,
 }: ConfirmDialogProps): React.JSX.Element {
   return (
     <Dialog
@@ -30,6 +32,7 @@ export function ConfirmDialog({
       title={title}
       onDismiss={onCancel}
       dismissable={!loading}
+      testID={testID}
       actions={[
         { label: cancelLabel, onPress: onCancel, disabled: loading },
         {
