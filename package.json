@@ -59,8 +59,10 @@
     "format:check": "prettier --check .",
     "test": "jest",
     "test:ci": "jest --ci --coverage",
-    "db:types": "supabase gen types typescript --local > src/infra/supabase/database.types.ts",
-    "check": "npm run typecheck && npm run lint && npm run test"
+    "db:types": "supabase gen types typescript --local --schema public > src/infra/supabase/database.types.ts && prettier --write src/infra/supabase/database.types.ts",
+    "check": "npm run typecheck && npm run lint && npm run test",
+    "db:test": "supabase test db",
+    "functions:check": "deno check --config supabase/functions/sync-push/deno.json supabase/functions/sync-push/*.ts && deno lint --config supabase/functions/sync-push/deno.json supabase/functions/ && deno test --config supabase/functions/sync-push/deno.json supabase/functions/sync-push/"
   },
   "private": true
 }
