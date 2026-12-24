@@ -45,3 +45,6 @@ example
 
 # testes
 coverage/
+
+# transferência da nuvem para o Mac (pode apagar)
+.transfer/
