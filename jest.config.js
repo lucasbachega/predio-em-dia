@@ -1,0 +1,16 @@
+/** @type {import('jest').Config} */
+module.exports = {
+  preset: 'jest-expo',
+  roots: ['<rootDir>/src', '<rootDir>/tests'],
+  moduleNameMapper: {
+    '^@contracts/(.*)$': '<rootDir>/supabase/functions/_shared/contracts/$1',
+    '^@/(.*)$': '<rootDir>/src/$1',
+  },
+  transformIgnorePatterns: [
+    'node_modules/(?!((jest-)?react-native|@react-native(-community)?|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|react-native-paper|react-native-vector-icons|@supabase/.*))',
+  ],
+  collectCoverageFrom: ['src/**/*.{ts,tsx}', '!src/app/**', '!**/*.types.ts', '!**/index.ts'],
+  coverageThreshold: {
+    './src/features/*/domain/': { lines: 90, branches: 90 },
+  },
+};
