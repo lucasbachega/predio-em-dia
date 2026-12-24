@@ -8,7 +8,14 @@ const LAYERED_FOLDERS = ['domain'];
 module.exports = defineConfig([
   expoConfig,
   {
-    ignores: ['dist/*', '.expo/*', 'node_modules/*', 'supabase/functions/**', 'coverage/*'],
+    ignores: [
+      'dist/*',
+      '.expo/*',
+      'node_modules/*',
+      'supabase/functions/**',
+      'coverage/*',
+      'src/infra/supabase/database.types.ts',
+    ],
   },
   {
     files: ['*.config.js'],

@@ -1,0 +1,26 @@
+name: preview
+
+# Deploy de homologação. Manual durante o desafio; vira automático no push da main quando o CD for ligado.
+on:
+  workflow_dispatch:
+
+jobs:
+  deploy-hml:
+    if: vars.CD_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    environment: preview
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_PROJECT_REF: ${{ vars.SUPABASE_PROJECT_REF }}
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx supabase link --project-ref "$SUPABASE_PROJECT_REF"
+      - run: npx supabase db push
+      - run: npx supabase functions deploy sync-push
+      - run: npx eas-cli@latest update --channel preview --environment preview --non-interactive --message "${{ github.sha }}"
