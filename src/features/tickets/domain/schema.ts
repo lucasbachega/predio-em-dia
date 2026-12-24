@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { parseMoneyToCents } from '@/core/money';
+
 import { TICKET_CATEGORIES, TICKET_URGENCIES } from './ticket';
 
 const optionalText = (max: number) =>
@@ -27,3 +29,25 @@ export const ticketFormSchema = z.object({
 
 export type TicketFormInput = z.input<typeof ticketFormSchema>;
 export type TicketFormValues = z.output<typeof ticketFormSchema>;
+
+export const resolutionFormSchema = z
+  .object({
+    cost: z.string(),
+    note: optionalText(300),
+  })
+  .transform(({ cost, note }, context) => {
+    if (cost.trim() === '') return { costCents: null, note };
+    const costCents = parseMoneyToCents(cost);
+    if (costCents === null) {
+      context.addIssue({
+        code: 'custom',
+        path: ['cost'],
+        message: 'Use um valor como 150,00 (até R$ 999.999,99)',
+      });
+      return z.NEVER;
+    }
+    return { costCents, note };
+  });
+
+export type ResolutionInput = z.input<typeof resolutionFormSchema>;
+export type ResolutionValues = z.output<typeof resolutionFormSchema>;

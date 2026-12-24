@@ -2,6 +2,8 @@ export type RuleCode =
   | 'ticket_not_found'
   | 'ticket_not_open'
   | 'ticket_in_progress'
+  | 'ticket_deleted'
+  | 'undo_unavailable'
   | 'professional_invalid'
   | 'date_in_past'
   | 'invalid_transition'
