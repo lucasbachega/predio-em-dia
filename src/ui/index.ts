@@ -17,6 +17,7 @@ export * from './primitives/Skeleton';
 export * from './primitives/Text';
 export * from './primitives/TextField';
 
+export * from './patterns/AnimatedItem';
 export * from './patterns/ConfirmDialog';
 export * from './patterns/EmptyState';
 export * from './patterns/ErrorState';
@@ -25,3 +26,4 @@ export * from './patterns/OfflineBanner';
 export * from './patterns/Screen';
 export * from './patterns/ScreenState';
 export * from './patterns/SyncStatusBadge';
+export * from './patterns/Tag';

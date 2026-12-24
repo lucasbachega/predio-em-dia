@@ -2,6 +2,8 @@
 module.exports = {
   preset: 'jest-expo',
   roots: ['<rootDir>/src', '<rootDir>/tests'],
+  // Reanimated e Worklets não têm a parte nativa no Jest; o resolver oficial usa a versão JS.
+  resolver: 'react-native-reanimated/jest/resolver',
   moduleNameMapper: {
     '^@contracts/(.*)$': '<rootDir>/supabase/functions/_shared/contracts/$1',
     '^@/(.*)$': '<rootDir>/src/$1',
