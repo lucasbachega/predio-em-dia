@@ -6,6 +6,7 @@ import { ConnectivityProvider } from '@/core/ConnectivityProvider';
 import { AuthProvider } from '@/features/auth';
 import { ErrorState, FeedbackProvider, Screen, ThemeProvider } from '@/ui';
 
+import { AppServicesContext } from './AppServicesContext';
 import { bindAutoRefresh, createAppServices, type AppServices } from './create-app-services';
 
 type Boot =
@@ -36,11 +37,13 @@ export function AppProviders({ children }: { readonly children: ReactNode }): Re
       <ThemeProvider>
         <FeedbackProvider>
           {state.ok ? (
-            <QueryClientProvider client={state.services.queryClient}>
-              <ConnectivityProvider monitor={state.services.connectivity}>
-                <AuthProvider service={state.services.auth}>{children}</AuthProvider>
-              </ConnectivityProvider>
-            </QueryClientProvider>
+            <AppServicesContext.Provider value={state.services}>
+              <QueryClientProvider client={state.services.queryClient}>
+                <ConnectivityProvider monitor={state.services.connectivity}>
+                  <AuthProvider service={state.services.auth}>{children}</AuthProvider>
+                </ConnectivityProvider>
+              </QueryClientProvider>
+            </AppServicesContext.Provider>
           ) : (
             <Screen>
               <ErrorState title="Configuração incompleta" message={state.message} />

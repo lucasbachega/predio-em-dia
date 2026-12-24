@@ -7,7 +7,11 @@ import { signOutWarning } from './messages';
 
 type DialogState = { readonly open: false } | { readonly open: true; readonly pending: number };
 
-export function SignOutButton(): React.JSX.Element {
+export function SignOutButton({
+  label = 'Sair da conta',
+}: {
+  readonly label?: string;
+}): React.JSX.Element {
   const { signOut, pendingChangesCount } = useAuth();
   const feedback = useFeedback();
   const [dialog, setDialog] = useState<DialogState>({ open: false });
@@ -33,7 +37,8 @@ export function SignOutButton(): React.JSX.Element {
   return (
     <>
       <Button
-        label="Sair da conta"
+        label={label}
+        accessibilityHint="Sai da conta e apaga os dados deste aparelho"
         icon="logout"
         variant="tertiary"
         onPress={() => void askToSignOut()}
