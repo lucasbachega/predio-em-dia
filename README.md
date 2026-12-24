@@ -2,7 +2,7 @@
 
 Os consertos do prédio numa lista só, mesmo sem sinal. App para síndicos de prédios pequenos registrarem chamados de manutenção offline e chamarem um profissional por um catálogo simulado do Gisul.
 
-> **Status:** Etapas 1 a 3 concluídas (fundação, design system e autenticação). O plano completo, as decisões e o andamento estão em [`prompt-plan.md`](prompt-plan.md).
+> **Status:** Etapas 1 a 4 concluídas (fundação, design system, autenticação e chamados offline no aparelho). O plano completo, as decisões e o andamento estão em [`prompt-plan.md`](prompt-plan.md).
 
 ## Requisitos
 
@@ -45,7 +45,7 @@ src/
   core/         erros, Result, tipos com marca, configuração
   features/     módulos por feature: domain, application, infrastructure, presentation
   infra/        adapters de infraestrutura (SQLite, Supabase, rede)
-  sync/         fila offline (Etapa 5)
+  sync/         fila offline (gravação na Etapa 4; envio, retry e pull na Etapa 5)
   ui/           design system: tokens, tema e componentes (única pasta que usa o Paper)
 supabase/
   migrations/   schema, RLS e funções transacionais
