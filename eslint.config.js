@@ -34,6 +34,8 @@ module.exports = defineConfig([
       },
     },
     rules: {
+      // O TypeScript já valida imports; a regra do eslint-plugin-import erra com módulos ESM.
+      'import/namespace': 'off',
       '@typescript-eslint/consistent-type-imports': 'error',
       '@typescript-eslint/switch-exhaustiveness-check': 'error',
       '@typescript-eslint/no-non-null-assertion': 'error',
