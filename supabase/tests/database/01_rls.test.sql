@@ -45,7 +45,9 @@ set local role anon;
 select throws_ok(
   $$select public.apply_ticket_op('{}'::jsonb)$$,
   '42501', null, 'Visitante anônimo não executa apply_ticket_op');
-select is((select count(*)::int from public.tickets), 0, 'Visitante anônimo não lê chamados');
+select throws_ok(
+  'select count(*) from public.tickets',
+  '42501', null, 'Visitante anônimo nem chega à tabela de chamados');
 
 select * from finish();
 rollback;
