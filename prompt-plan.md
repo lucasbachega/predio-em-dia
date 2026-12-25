@@ -925,6 +925,25 @@ Cada etapa termina com: critérios de pronto atendidos, CI verde e a revisão cr
 
 **Pronto quando:** criar, editar, resolver, reabrir, excluir e desfazer funcionam sem rede, sobrevivem a fechar o app e mostram o selo de pendente; testes de integração com SQLite real cobrem I1, coalescência, desfazer e troca de usuário.
 
+### 11.3 Etapa 5 em detalhe
+
+**Entrega:** a fila envia de verdade (lotes, retry, conflito, sessão expirada), o pull traz as mudanças do servidor e a UI mostra o estado da sincronização, com "tentar de novo" e "descartar alteração" para falhas definitivas.
+
+**Ajustes em relação à seção 4:**
+
+1. **Uma op por entidade em cada lote.** O `base_version` da segunda op de um chamado só é conhecido depois do ack da primeira (rebase, 4.6). Mandar as duas juntas faria a segunda dar conflito sempre. O lote leva a op mais antiga de até 25 chamados diferentes; o bloqueio no servidor continua como defesa.
+2. **`attempts` conta envios iniciados.** Sem conexão (pelo `ConnectivityMonitor`), nada sai e nada conta. Uma falha de rede no meio do envio conta como temporária: o servidor pode ter recebido, e isso também mantém a coalescência segura (só funde com `attempts = 0`).
+3. **Pull por RPC `pull_tickets`** (`security invoker`, então a RLS vale), devolvendo `jsonb`. O cursor guarda o `updated_at` como o texto que veio do servidor: convertido em `Date`, perderia os microssegundos e repetiria ou pularia linhas.
+4. **Mapeamento linha → `TicketRecord` no contrato compartilhado.** O app (pull e descarte) e a Edge Function usam o mesmo código.
+5. **Visão local depois de ack ou conflito = registro do servidor + ops pendentes reaplicadas** (função pura `applyPatch` no domínio). Assim a tela nunca "volta no tempo" enquanto ainda há edição na fila.
+6. **Conflito em exclusão:** servidor já excluiu → op sai em silêncio (era o que o usuário queria); chamado entrou em andamento → exclusão cancelada com aviso; outra mudança → reenvia com o `base_version` novo.
+7. **`flushEntity` fica para a Etapa 6**, junto com o pedido que precisa dele.
+8. **Estado da sync chega às telas pelo `TicketsProvider`.** A feature recebe uma porta (`status`, `syncNow`, `retry`, `discard`) e não importa o `bootstrap`.
+
+**Limite conhecido:** `updated_at` vem do início da transação no servidor. Uma transação longa que confirme depois de outra mais nova poderia ficar atrás do cursor. Com escrita de um usuário por vez, o risco é baixo; a correção é um log de mudanças com sequência (próximo passo).
+
+**Pronto quando:** testes do `RetryPolicy` (relógio e aleatório falsos), do resolvedor de conflitos (tabela) e do engine contra SQLite real e um transporte falso cobrindo I2 a I7: ack com rebase, `duplicate`, conflito, rejeição, 401, falha temporária com backoff, app morto com op `in_flight`, pull paginado com cursor na mesma transação e pull sem sobrescrever pendência.
+
 ## 12. Revisão crítica
 
 ### 12.1 Checklist ao fim de cada etapa
