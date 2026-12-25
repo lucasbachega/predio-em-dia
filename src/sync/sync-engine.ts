@@ -173,13 +173,19 @@ export function createSyncEngine(deps: SyncEngineDeps): SyncEngine {
   async function push(): Promise<PushOutcome> {
     let refreshed = false;
     for (let round = 0; round < MAX_ROUNDS && !stopped; round++) {
-      const ops = await outbox.readyHeads(db, now(), batchSize);
+      // Escolher e marcar na mesma transação: uma edição que chegue agora não é fundida
+      // numa op cujo conteúdo já foi lido para envio (ela entra como op nova).
+      const ops = await db.transaction(async (tx) => {
+        const heads = await outbox.readyHeads(tx, now(), batchSize);
+        if (heads.length > 0) {
+          await outbox.markInFlight(
+            tx,
+            heads.map((op) => op.seq),
+          );
+        }
+        return heads;
+      });
       if (ops.length === 0) return 'done';
-
-      await outbox.markInFlight(
-        db,
-        ops.map((op) => op.seq),
-      );
       await refreshStatus(true);
       const result = await transport.push(ops);
       // stop() pode ter sido chamado enquanto a requisição estava no ar (ex.: logout).

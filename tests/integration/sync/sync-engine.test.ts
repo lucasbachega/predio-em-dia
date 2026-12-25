@@ -472,4 +472,31 @@ describe('SyncEngine (SQLite real + servidor falso)', () => {
     expect((await harness.outbox.list(harness.db))[0]?.status).toBe('pending');
     await expect(harness.engine.idle()).resolves.toBeUndefined();
   });
+
+  it('edição que chega enquanto o lote é montado não se perde', async () => {
+    const harness = await createSyncHarness();
+    const ticket = await createSynced(harness);
+    await harness.service.update(ticket.id, { ...TICKET_FORM, title: 'Primeira edição' });
+
+    // Força a edição a acontecer logo depois de a fila escolher as ops do lote.
+    const readyHeads = harness.outbox.readyHeads;
+    const pending: { edit?: Promise<unknown> } = {};
+    jest.spyOn(harness.outbox, 'readyHeads').mockImplementation(async (runner, ...rest) => {
+      const ops = await readyHeads(runner, ...rest);
+      pending.edit ??= harness.service.update(ticket.id, {
+        ...TICKET_FORM,
+        title: 'Segunda edição',
+      });
+      // Fora de transação nada segura a edição: ela termina antes de as ops serem marcadas.
+      if (runner === harness.db) await pending.edit;
+      return ops;
+    });
+
+    await harness.engine.syncNow();
+    await pending.edit;
+    await harness.engine.syncNow();
+
+    expect(harness.server.tickets.get(ticket.id)?.title).toBe('Segunda edição');
+    expect((await harness.service.get(ticket.id))?.ticket.title).toBe('Segunda edição');
+  });
 });
