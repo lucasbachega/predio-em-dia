@@ -181,6 +181,10 @@ export type Database = {
     };
     Functions: {
       apply_ticket_op: { Args: { p_op: Json }; Returns: Json };
+      pull_tickets: {
+        Args: { p_after_id?: string; p_after_updated_at?: string; p_limit?: number };
+        Returns: Json;
+      };
       request_service: {
         Args: {
           p_notes?: string;

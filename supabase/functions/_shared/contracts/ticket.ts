@@ -61,6 +61,44 @@ export const TicketRecord = z.object({
   deletedAt: Timestamp.nullable(),
 });
 
+// Linha do Postgres (snake_case) → TicketRecord. Usado pela Edge Function e pelo pull do app.
+export const TicketRow = z
+  .object({
+    id: z.string(),
+    title: z.string(),
+    description: z.string().nullable(),
+    location: z.string(),
+    category: z.string(),
+    urgency: z.string(),
+    status: z.string(),
+    assigned_professional_name: z.string().nullable(),
+    resolved_at: z.string().nullable(),
+    resolution_cost_cents: z.number().nullable(),
+    resolution_note: z.string().nullable(),
+    version: z.number(),
+    created_at: z.string(),
+    updated_at: z.string(),
+    deleted_at: z.string().nullable(),
+  })
+  .transform((row) => ({
+    id: row.id,
+    title: row.title,
+    description: row.description,
+    location: row.location,
+    category: row.category,
+    urgency: row.urgency,
+    status: row.status,
+    assignedProfessionalName: row.assigned_professional_name,
+    resolvedAt: row.resolved_at,
+    resolutionCostCents: row.resolution_cost_cents,
+    resolutionNote: row.resolution_note,
+    version: row.version,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+    deletedAt: row.deleted_at,
+  }))
+  .pipe(TicketRecord);
+
 export type TicketCategory = z.infer<typeof TicketCategory>;
 export type TicketUrgency = z.infer<typeof TicketUrgency>;
 export type TicketStatus = z.infer<typeof TicketStatus>;
