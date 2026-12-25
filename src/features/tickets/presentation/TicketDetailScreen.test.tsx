@@ -177,4 +177,52 @@ describe('TicketDetailScreen', () => {
       ).toBeOnTheScreen();
     });
   });
+
+  describe('chamar profissional', () => {
+    it('chamado aberto: online chama; offline fica desabilitado com o motivo', async () => {
+      const harness = await createSyncHarness();
+      const ticket = await harness.service.create(TICKET_FORM);
+      const onRequestProfessional = jest.fn();
+      await renderWithTickets(
+        <TicketDetailScreen
+          id={ticket.id}
+          onEdit={jest.fn()}
+          onDeleted={jest.fn()}
+          onRequestProfessional={onRequestProfessional}
+          onViewOrder={jest.fn()}
+        />,
+        { harness },
+      );
+
+      await fireEvent.press(await screen.findByRole('button', { name: 'Chamar profissional' }));
+      expect(onRequestProfessional).toHaveBeenCalledTimes(1);
+
+      harness.connectivity.set(false);
+      expect(
+        await screen.findByText('Precisa de internet para chamar um profissional.'),
+      ).toBeOnTheScreen();
+      expect(screen.getByRole('button', { name: 'Chamar profissional' })).toBeDisabled();
+    });
+
+    it('chamado em andamento mostra "Ver pedido"', async () => {
+      const harness = await createSyncHarness();
+      const ticket = await harness.service.create(TICKET_FORM);
+      await harness.db.run("UPDATE tickets SET status = 'in_progress'");
+      const onViewOrder = jest.fn();
+      await renderWithTickets(
+        <TicketDetailScreen
+          id={ticket.id}
+          onEdit={jest.fn()}
+          onDeleted={jest.fn()}
+          onRequestProfessional={jest.fn()}
+          onViewOrder={onViewOrder}
+        />,
+        { harness },
+      );
+
+      await fireEvent.press(await screen.findByRole('button', { name: 'Ver pedido' }));
+      expect(onViewOrder).toHaveBeenCalledTimes(1);
+      expect(screen.queryByRole('button', { name: 'Chamar profissional' })).toBeNull();
+    });
+  });
 });

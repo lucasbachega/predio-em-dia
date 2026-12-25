@@ -22,6 +22,7 @@ import {
 import type { TicketDetailView, TicketResult } from '../application';
 import {
   canDelete,
+  canRequestProfessional,
   canTransition,
   type ResolutionValues,
   type Ticket,
@@ -129,12 +130,58 @@ export interface TicketDetailScreenProps {
   readonly id: TicketId;
   readonly onEdit: () => void;
   readonly onDeleted: () => void;
+  readonly onRequestProfessional?: () => void;
+  readonly onViewOrder?: () => void;
+}
+
+function ProfessionalAction({
+  ticket,
+  online,
+  onRequestProfessional,
+  onViewOrder,
+}: {
+  readonly ticket: Ticket;
+  readonly online: boolean;
+  readonly onRequestProfessional?: () => void;
+  readonly onViewOrder?: () => void;
+}) {
+  if (ticket.status === 'in_progress' && onViewOrder !== undefined) {
+    return (
+      <Button
+        label="Ver pedido"
+        icon="professional"
+        onPress={onViewOrder}
+        testID="ticket-view-order"
+      />
+    );
+  }
+  if (ticket.status !== 'open' || onRequestProfessional === undefined) return null;
+  const allowed = canRequestProfessional(ticket, online);
+  return (
+    <>
+      <Button
+        label="Chamar profissional"
+        icon="professional"
+        disabled={!allowed}
+        accessibilityHint={allowed ? undefined : 'Precisa de internet para chamar um profissional'}
+        onPress={onRequestProfessional}
+        testID="ticket-request-professional"
+      />
+      {allowed ? null : (
+        <Text variant="caption" tone="muted">
+          Precisa de internet para chamar um profissional.
+        </Text>
+      )}
+    </>
+  );
 }
 
 export function TicketDetailScreen({
   id,
   onEdit,
   onDeleted,
+  onRequestProfessional,
+  onViewOrder,
 }: TicketDetailScreenProps): React.JSX.Element {
   const theme = useAppTheme();
   const service = useTicketService();
@@ -270,10 +317,17 @@ export function TicketDetailScreen({
             <Details ticket={view.ticket} />
 
             <View style={{ gap: theme.spacing.sm }}>
+              <ProfessionalAction
+                ticket={view.ticket}
+                online={online}
+                {...(onRequestProfessional === undefined ? {} : { onRequestProfessional })}
+                {...(onViewOrder === undefined ? {} : { onViewOrder })}
+              />
               {canTransition(view.ticket.status, 'resolved') ? (
                 <Button
                   label="Marcar como resolvido"
                   icon="check"
+                  variant={view.ticket.status === 'open' ? 'secondary' : 'primary'}
                   disabled={busy}
                   onPress={() => {
                     setDialog('resolve');

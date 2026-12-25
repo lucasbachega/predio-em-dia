@@ -1,8 +1,11 @@
+import { createOrderService } from '@/features/orders/application';
+import { createTicketSyncControls } from '@/features/tickets/application';
 import { createTicketSyncAdapter } from '@/features/tickets/infrastructure/ticket-sync-adapter';
 import { createSqliteTicketRepository } from '@/features/tickets/infrastructure/sqlite-ticket-repository';
 import { createSyncEngine, type SyncEngine } from '@/sync';
 
 import { createFakeConnectivity } from '../fakes/auth-service';
+import { createFakeOrdersGateway } from '../fakes/orders-gateway';
 import { createFakeSyncServer, type FakeSyncServer } from '../fakes/sync-server';
 
 import { createManualTimers, createTicketsHarness, type TicketsHarness } from './tickets';
@@ -64,6 +67,27 @@ export async function createSyncHarness({
     logger,
     advance: (ms) => {
       tickets.clock.now = new Date(tickets.clock.now.getTime() + ms);
+    },
+  };
+}
+
+// Mesmos serviços que o app monta depois do login, sobre a fila real e os servidores falsos.
+export function userServicesFor(harness: SyncHarness) {
+  const orders = createFakeOrdersGateway(harness.server);
+  return {
+    fakeOrders: orders,
+    services: {
+      tickets: harness.service,
+      sync: harness.engine,
+      ticketSync: createTicketSyncControls(harness.engine),
+      orders: createOrderService({
+        gateway: orders.gateway,
+        sync: {
+          flushTicket: (id: string) => harness.engine.flushEntity('ticket', id),
+          refresh: () => harness.engine.syncNow({ pull: true }),
+        },
+        isOnline: harness.connectivity.isOnline,
+      }),
     },
   };
 }
