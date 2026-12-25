@@ -76,6 +76,16 @@ module.exports = defineConfig([
               message: 'core é a base: não importa camadas acima dele.',
             },
             {
+              target: './src/features/orders',
+              from: './src/features/tickets',
+              message: 'Features não se importam; a rota (src/app) compõe as duas.',
+            },
+            {
+              target: './src/features/tickets',
+              from: './src/features/orders',
+              message: 'Features não se importam; a rota (src/app) compõe as duas.',
+            },
+            {
               target: './src/features/*/domain/**/*',
               from: ['./src/infra', './src/sync', './src/ui', './src/app'],
               message: 'O domínio é puro: só tipos, regras e schemas.',
