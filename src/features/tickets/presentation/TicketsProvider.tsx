@@ -1,12 +1,18 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { createContext, useContext, useEffect, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useSyncExternalStore, type ReactNode } from 'react';
 
 import type { ChangeBus } from '@/core/change-bus';
+import type { SyncStatus } from '@/sync';
 
-import { TICKET_ENTITY, type TicketService } from '../application';
+import { TICKET_ENTITY, type TicketService, type TicketSyncControls } from '../application';
 import type { TicketId } from '../domain';
 
-const TicketsContext = createContext<TicketService | null>(null);
+interface TicketsContextValue {
+  readonly service: TicketService;
+  readonly sync: TicketSyncControls;
+}
+
+const TicketsContext = createContext<TicketsContextValue | null>(null);
 
 export const ticketKeys = {
   all: ['tickets'] as const,
@@ -19,10 +25,12 @@ const LOCAL_QUERY = { staleTime: Infinity, networkMode: 'always', retry: false }
 
 export function TicketsProvider({
   service,
+  sync,
   changes,
   children,
 }: {
   readonly service: TicketService;
+  readonly sync: TicketSyncControls;
   readonly changes: ChangeBus;
   readonly children: ReactNode;
 }): React.JSX.Element {
@@ -36,13 +44,26 @@ export function TicketsProvider({
     [changes, queryClient],
   );
 
-  return <TicketsContext.Provider value={service}>{children}</TicketsContext.Provider>;
+  return <TicketsContext.Provider value={{ service, sync }}>{children}</TicketsContext.Provider>;
+}
+
+function useTicketsContext(): TicketsContextValue {
+  const value = useContext(TicketsContext);
+  if (value === null) throw new Error('As telas de chamados precisam de um TicketsProvider');
+  return value;
 }
 
 export function useTicketService(): TicketService {
-  const service = useContext(TicketsContext);
-  if (service === null) throw new Error('useTicketService precisa de um TicketsProvider');
-  return service;
+  return useTicketsContext().service;
+}
+
+export function useTicketSync(): TicketSyncControls {
+  return useTicketsContext().sync;
+}
+
+export function useSyncStatus(): SyncStatus {
+  const sync = useTicketSync();
+  return useSyncExternalStore(sync.subscribe, sync.getStatus);
 }
 
 export function useTicketList() {

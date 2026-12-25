@@ -15,20 +15,26 @@ import {
 import {
   createSqliteTicketRepository,
   createTicketService,
+  createTicketSyncAdapter,
+  createTicketSyncControls,
   TICKET_CREATE_KEYS,
   TICKET_ENTITY,
   ticketsLocalModule,
   type TicketService,
+  type TicketSyncControls,
 } from '@/features/tickets';
 import { createNetInfoConnectivity } from '@/infra/network/netinfo-connectivity';
 import { createLocalDatabase } from '@/infra/sqlite';
 import { openExpoSqlite } from '@/infra/sqlite/expo-sqlite-executor';
 import { AUTH_STORAGE_KEY, createSupabase, type AppSupabaseClient } from '@/infra/supabase/client';
-import { createOutboxStore, syncLocalModule } from '@/sync';
+import { createSupabaseSyncTransport } from '@/infra/supabase/sync-transport';
+import { createOutboxStore, createSyncEngine, syncLocalModule, type SyncEngine } from '@/sync';
 
 // Serviços que dependem dos dados locais do usuário: só existem depois do login.
 export interface UserServices {
   readonly tickets: TicketService;
+  readonly sync: SyncEngine;
+  readonly ticketSync: TicketSyncControls;
 }
 
 export interface AppServices {
@@ -56,6 +62,10 @@ export function createAppServices(): AppServices {
     modules: [syncLocalModule, ticketsLocalModule],
     now: Date.now,
   });
+  const connectivity = createNetInfoConnectivity();
+  const transport = createSupabaseSyncTransport(supabase);
+  let activeSync: SyncEngine | null = null;
+
   const outbox = createOutboxStore({
     newId: randomUUID,
     now: Date.now,
@@ -64,16 +74,46 @@ export function createAppServices(): AppServices {
 
   const openUserServices = async (userId: string): Promise<UserServices> => {
     const db = await localData.claimFor(userId);
+    const repository = createSqliteTicketRepository();
+    const now = () => new Date();
+    const sync = createSyncEngine({
+      db,
+      outbox,
+      transport,
+      adapters: [createTicketSyncAdapter({ repository, now })],
+      connectivity,
+      changes,
+      refreshSession: async () => {
+        const { data, error } = await supabase.auth.refreshSession();
+        return error === null && data.session !== null;
+      },
+      logger: devLogger,
+      now: Date.now,
+      random: Math.random,
+      timers: {
+        setTimeout,
+        clearTimeout: (handle) => {
+          clearTimeout(handle as number);
+        },
+      },
+    });
+    activeSync?.stop();
+    activeSync = sync;
+
     return {
-      tickets: createTicketService({
-        db,
-        repository: createSqliteTicketRepository(),
-        outbox,
-        changes,
-        newId: randomUUID,
-        now: () => new Date(),
-      }),
+      tickets: createTicketService({ db, repository, outbox, changes, newId: randomUUID, now }),
+      sync,
+      ticketSync: createTicketSyncControls(sync),
     };
+  };
+
+  // No logout, a fila para e termina o que estava fazendo antes de os dados serem apagados.
+  const stopSyncAndWipe = async () => {
+    const sync = activeSync;
+    activeSync = null;
+    sync?.stop();
+    await sync?.idle();
+    await localData.wipe();
   };
 
   const auth = createAuthService({
@@ -88,7 +128,7 @@ export function createAppServices(): AppServices {
         queryClient.clear();
         return Promise.resolve();
       },
-      localData.wipe,
+      stopSyncAndWipe,
     ],
     logError: devLogger.error,
   });
@@ -96,7 +136,7 @@ export function createAppServices(): AppServices {
   return {
     auth,
     changes,
-    connectivity: createNetInfoConnectivity(),
+    connectivity,
     openUserServices,
     queryClient,
     supabase,

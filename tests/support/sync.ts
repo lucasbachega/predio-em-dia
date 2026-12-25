@@ -21,8 +21,13 @@ export interface SyncHarness extends TicketsHarness {
 export async function createSyncHarness({
   online = true,
   pullLimit = 200,
-}: { readonly online?: boolean; readonly pullLimit?: number } = {}): Promise<SyncHarness> {
-  const tickets = await createTicketsHarness();
+  tickets: existing,
+}: {
+  readonly online?: boolean;
+  readonly pullLimit?: number;
+  readonly tickets?: TicketsHarness;
+} = {}): Promise<SyncHarness> {
+  const tickets = existing ?? (await createTicketsHarness());
   const server = createFakeSyncServer();
   const connectivity = createFakeConnectivity(online);
   const timers = createManualTimers();

@@ -1,4 +1,4 @@
-import { fireEvent, screen, within } from '@testing-library/react-native';
+import { act, fireEvent, screen, within } from '@testing-library/react-native';
 
 import { renderWithTickets } from '../../../../tests/render-tickets';
 import { createTicketsHarness, TICKET_FORM } from '../../../../tests/support/tickets';
@@ -88,5 +88,31 @@ describe('TicketListScreen', () => {
       await screen.findByText('Não foi possível ler os chamados deste aparelho.'),
     ).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Tentar de novo' })).toBeOnTheScreen();
+  });
+
+  it('mostra o que aguarda conexão e, ao puxar para atualizar online, envia e limpa o aviso', async () => {
+    const { harness } = await renderWithTickets(
+      <TicketListScreen onOpen={jest.fn()} onCreate={jest.fn()} />,
+      { online: false },
+    );
+    await harness.service.create(TICKET_FORM);
+    await harness.engine.syncNow();
+
+    expect(await screen.findByText('1 alteração aguardando conexão')).toBeOnTheScreen();
+    expect(screen.getByLabelText(/pendente de envio$/)).toBeOnTheScreen();
+
+    harness.connectivity.set(true);
+    const list = screen.getByTestId('ticket-list-scroll');
+    await act(async () => {
+      await (
+        list.props.refreshControl as { props: { onRefresh: () => Promise<void> } }
+      ).props.onRefresh();
+    });
+
+    expect(screen.queryByTestId('sync-status')).toBeNull();
+    expect(
+      await screen.findByLabelText('Portão da garagem travando, Garagem, urgência alta'),
+    ).toBeOnTheScreen();
+    expect(harness.server.tickets.size).toBe(1);
   });
 });

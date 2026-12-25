@@ -1,6 +1,7 @@
 import { fireEvent, screen, within } from '@testing-library/react-native';
 
 import { renderWithTickets } from '../../../../tests/render-tickets';
+import { createSyncHarness } from '../../../../tests/support/sync';
 import { createTicketsHarness, TICKET_FORM } from '../../../../tests/support/tickets';
 import type { TicketId } from '../domain';
 
@@ -120,5 +121,60 @@ describe('TicketDetailScreen', () => {
       />,
     );
     expect(await screen.findByText('Chamado não encontrado')).toBeOnTheScreen();
+  });
+
+  describe('falha ao enviar', () => {
+    async function failed() {
+      const harness = await createSyncHarness();
+      const ticket = await harness.service.create(TICKET_FORM);
+      await harness.engine.syncNow();
+      await harness.service.update(ticket.id, { ...TICKET_FORM, title: 'Título rejeitado' });
+      harness.server.fail({ kind: 'definitive', detail: 'invalid_transition' });
+      await harness.engine.syncNow();
+      await renderWithTickets(
+        <TicketDetailScreen id={ticket.id} onEdit={jest.fn()} onDeleted={jest.fn()} />,
+        { harness },
+      );
+      await screen.findByTestId('sync-failure');
+      return { harness, ticket };
+    }
+
+    it('explica o erro e "tentar de novo" envia', async () => {
+      const { harness, ticket } = await failed();
+      expect(screen.getByText('O servidor não aceitou a mudança de status.')).toBeOnTheScreen();
+
+      await fireEvent.press(screen.getByRole('button', { name: 'Tentar de novo' }));
+
+      expect(await screen.findByText('Título rejeitado')).toBeOnTheScreen();
+      expect(screen.queryByTestId('sync-failure')).toBeNull();
+      expect(harness.server.tickets.get(ticket.id)?.title).toBe('Título rejeitado');
+    });
+
+    it('descartar volta para a versão do servidor depois de confirmar', async () => {
+      await failed();
+
+      await fireEvent.press(screen.getByRole('button', { name: 'Descartar alteração' }));
+      const dialog = await screen.findByTestId('confirm-discard');
+      await fireEvent.press(within(dialog).getByRole('button', { name: 'Descartar' }));
+
+      expect(await screen.findByText('Alteração descartada')).toBeOnTheScreen();
+      expect(await screen.findByText(TICKET_FORM.title)).toBeOnTheScreen();
+      expect(screen.queryByTestId('sync-failure')).toBeNull();
+    });
+
+    it('offline não descarta e explica por quê', async () => {
+      const { harness } = await failed();
+      harness.connectivity.set(false);
+
+      await fireEvent.press(screen.getByRole('button', { name: 'Descartar alteração' }));
+      const dialog = await screen.findByTestId('confirm-discard');
+      await fireEvent.press(within(dialog).getByRole('button', { name: 'Descartar' }));
+
+      expect(
+        await screen.findByText(
+          'Conecte-se à internet para descartar: o app precisa buscar a versão do servidor.',
+        ),
+      ).toBeOnTheScreen();
+    });
   });
 });

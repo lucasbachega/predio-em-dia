@@ -19,7 +19,7 @@ import {
   type ScreenStatus,
 } from '@/ui';
 
-import type { TicketResult } from '../application';
+import type { TicketDetailView, TicketResult } from '../application';
 import {
   canDelete,
   canTransition,
@@ -29,9 +29,9 @@ import {
 } from '../domain';
 
 import { CATEGORY_LABEL, STATUS_LABEL, STATUS_TONE, URGENCY_LABEL, URGENCY_TONE } from './labels';
-import { ticketErrorMessage, UNEXPECTED_SAVE_ERROR } from './messages';
+import { syncErrorMessage, ticketErrorMessage, UNEXPECTED_SAVE_ERROR } from './messages';
 import { ResolveTicketDialog } from './ResolveTicketDialog';
-import { useTicket, useTicketService } from './TicketsProvider';
+import { useTicket, useTicketService, useTicketSync } from './TicketsProvider';
 
 const UNDO_SNACKBAR_MS = 6_000;
 
@@ -79,6 +79,52 @@ function Details({ ticket }: { readonly ticket: Ticket }) {
   );
 }
 
+function SyncFailure({
+  view,
+  busy,
+  onRetry,
+  onDiscard,
+}: {
+  readonly view: TicketDetailView;
+  readonly busy: boolean;
+  readonly onRetry: () => void;
+  readonly onDiscard: () => void;
+}) {
+  const theme = useAppTheme();
+  return (
+    <View
+      style={{
+        gap: theme.spacing.sm,
+        padding: theme.spacing.md,
+        borderRadius: theme.radius.md,
+        borderWidth: 1,
+        borderColor: theme.colors.danger,
+      }}
+      testID="sync-failure"
+    >
+      <Text variant="bodyStrong" tone="danger">
+        Não foi possível enviar esta alteração
+      </Text>
+      <Text>{syncErrorMessage(view.syncError)}</Text>
+      <View style={[styles.row, { gap: theme.spacing.sm }]}>
+        <Button
+          label="Tentar de novo"
+          icon="retry"
+          variant="secondary"
+          disabled={busy}
+          onPress={onRetry}
+        />
+        <Button
+          label="Descartar alteração"
+          variant="tertiary"
+          disabled={busy}
+          onPress={onDiscard}
+        />
+      </View>
+    </View>
+  );
+}
+
 export interface TicketDetailScreenProps {
   readonly id: TicketId;
   readonly onEdit: () => void;
@@ -92,10 +138,11 @@ export function TicketDetailScreen({
 }: TicketDetailScreenProps): React.JSX.Element {
   const theme = useAppTheme();
   const service = useTicketService();
+  const sync = useTicketSync();
   const feedback = useFeedback();
   const online = useIsOnline();
   const query = useTicket(id);
-  const [dialog, setDialog] = useState<'none' | 'resolve' | 'delete'>('none');
+  const [dialog, setDialog] = useState<'none' | 'resolve' | 'delete' | 'discard'>('none');
   const [busy, setBusy] = useState(false);
 
   // Toda ação local: grava no aparelho na hora e o resultado aparece sem esperar a rede.
@@ -150,6 +197,34 @@ export function TicketDetailScreen({
     }
   };
 
+  const retrySync = async () => {
+    setBusy(true);
+    try {
+      await sync.retry(id);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const discard = async () => {
+    setBusy(true);
+    try {
+      const result = await sync.discard(id);
+      setDialog('none');
+      if (result.ok) feedback.show({ message: 'Alteração descartada', tone: 'success' });
+      else
+        feedback.show({
+          message:
+            result.error === 'offline'
+              ? 'Conecte-se à internet para descartar: o app precisa buscar a versão do servidor.'
+              : 'Não foi possível falar com o servidor agora. Tente de novo.',
+          tone: 'error',
+        });
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const view = query.data ?? null;
   const status: ScreenStatus = query.isPending ? 'loading' : view === null ? 'error' : 'ready';
 
@@ -180,6 +255,17 @@ export function TicketDetailScreen({
                 <SyncStatusBadge status={view.sync} />
               </View>
             </View>
+
+            {view.sync === 'failed' ? (
+              <SyncFailure
+                view={view}
+                busy={busy}
+                onRetry={() => void retrySync()}
+                onDiscard={() => {
+                  setDialog('discard');
+                }}
+              />
+            ) : null}
 
             <Details ticket={view.ticket} />
 
@@ -252,6 +338,19 @@ export function TicketDetailScreen({
         destructive
         loading={busy}
         onConfirm={() => void remove()}
+        onCancel={() => {
+          setDialog('none');
+        }}
+      />
+      <ConfirmDialog
+        visible={dialog === 'discard'}
+        title="Descartar alteração?"
+        message="O chamado volta a ficar como está no servidor. O que não foi enviado se perde."
+        confirmLabel="Descartar"
+        destructive
+        loading={busy}
+        testID="confirm-discard"
+        onConfirm={() => void discard()}
         onCancel={() => {
           setDialog('none');
         }}

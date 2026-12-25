@@ -1,12 +1,39 @@
 import { useQuery } from '@tanstack/react-query';
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
+import { AppState } from 'react-native';
 
 import { devLogger } from '@/core/logger';
 import { useSession } from '@/features/auth';
-import { TicketsProvider } from '@/features/tickets';
-import { ErrorState, Screen, ScreenState } from '@/ui';
+import { syncNoticeMessage, TicketsProvider } from '@/features/tickets';
+import type { SyncEngine } from '@/sync';
+import { ErrorState, Screen, ScreenState, useFeedback } from '@/ui';
 
 import { useAppServices } from './AppServicesContext';
+
+// A fila roda enquanto há usuário logado: começa ao entrar, sincroniza ao voltar para o app.
+function useSyncLifecycle(sync: SyncEngine | undefined): void {
+  const feedback = useFeedback();
+
+  useEffect(() => {
+    if (sync === undefined) return;
+    void sync.start();
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') void sync.syncNow({ pull: true });
+    });
+    return () => {
+      subscription.remove();
+      sync.stop();
+    };
+  }, [sync]);
+
+  useEffect(() => {
+    if (sync === undefined) return;
+    return sync.onNotice((notice) => {
+      const message = syncNoticeMessage(notice.code);
+      if (message !== null) feedback.show({ message });
+    });
+  }, [sync, feedback]);
+}
 
 // Abre o banco local do usuário (migrações e troca de dono) antes de qualquer tela ler dados.
 export function SignedInGate({ children }: { readonly children: ReactNode }): React.JSX.Element {
@@ -27,10 +54,11 @@ export function SignedInGate({ children }: { readonly children: ReactNode }): Re
     retry: false,
     networkMode: 'always',
   });
+  useSyncLifecycle(query.data?.sync);
 
   if (query.data !== undefined) {
     return (
-      <TicketsProvider service={query.data.tickets} changes={changes}>
+      <TicketsProvider service={query.data.tickets} sync={query.data.ticketSync} changes={changes}>
         {children}
       </TicketsProvider>
     );
