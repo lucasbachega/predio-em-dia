@@ -1,14 +1,9 @@
 import type { OutboxOp } from '@/sync';
 
-import { createMemoryStore } from '../../../tests/fakes/memory-store';
+import { createFakeSupabase, type FakeReply } from '../../../tests/fakes/supabase-fetch';
 
-import { createSupabase } from './client';
 import { createSupabaseSyncTransport } from './sync-transport';
 
-const CONFIG = {
-  supabaseUrl: 'https://projeto-teste.supabase.co',
-  supabasePublishableKey: 'sb_publishable_chave_de_teste_123',
-};
 const ID = 'aaaaaaaa-0000-4000-8000-000000000001';
 const OP_ID = '00000000-0000-4000-8000-000000000001';
 
@@ -49,29 +44,9 @@ function op(overrides: Partial<OutboxOp> = {}): OutboxOp {
   };
 }
 
-type Reply = { status: number; body?: unknown } | 'network_error';
-
-function setup(reply: (url: URL, body: unknown) => Reply) {
-  const requests: { url: URL; body: unknown }[] = [];
-  const fetchImpl: typeof fetch = (input, init) => {
-    const url = new URL(
-      typeof input === 'string' ? input : input instanceof URL ? input.href : input.url,
-    );
-    const body: unknown = typeof init?.body === 'string' ? JSON.parse(init.body) : null;
-    requests.push({ url, body });
-    const answer = reply(url, body);
-    if (answer === 'network_error') return Promise.reject(new TypeError('Network request failed'));
-    return Promise.resolve(
-      new Response(answer.body === undefined ? null : JSON.stringify(answer.body), {
-        status: answer.status,
-        headers: { 'Content-Type': 'application/json' },
-      }),
-    );
-  };
-  const transport = createSupabaseSyncTransport(
-    createSupabase(CONFIG, createMemoryStore(), fetchImpl),
-  );
-  return { transport, requests };
+function setup(reply: (url: URL, body: unknown) => FakeReply) {
+  const { client, requests } = createFakeSupabase((request) => reply(request.url, request.body));
+  return { transport: createSupabaseSyncTransport(client), requests };
 }
 
 describe('transporte Supabase da fila', () => {
