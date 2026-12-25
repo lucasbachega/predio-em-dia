@@ -4,6 +4,7 @@ import { AppState } from 'react-native';
 
 import { devLogger } from '@/core/logger';
 import { useSession } from '@/features/auth';
+import { OrdersProvider } from '@/features/orders';
 import { syncNoticeMessage, TicketsProvider } from '@/features/tickets';
 import type { SyncEngine } from '@/sync';
 import { ErrorState, Screen, ScreenState, useFeedback } from '@/ui';
@@ -59,7 +60,7 @@ export function SignedInGate({ children }: { readonly children: ReactNode }): Re
   if (query.data !== undefined) {
     return (
       <TicketsProvider service={query.data.tickets} sync={query.data.ticketSync} changes={changes}>
-        {children}
+        <OrdersProvider service={query.data.orders}>{children}</OrdersProvider>
       </TicketsProvider>
     );
   }

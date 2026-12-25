@@ -3,11 +3,11 @@ import { fireEvent, screen } from '@testing-library/react-native';
 
 import { createFakeAuthService, SESSION } from '../../tests/fakes/auth-service';
 import { renderWithUi } from '../../tests/render-ui';
-import { createSyncHarness } from '../../tests/support/sync';
+import { createSyncHarness, userServicesFor } from '../../tests/support/sync';
 import { TICKET_FORM } from '../../tests/support/tickets';
 import { createChangeBus } from '@/core/change-bus';
 import { AuthProvider, useAuth } from '@/features/auth';
-import { createTicketSyncControls, useTicketService } from '@/features/tickets';
+import { useTicketService } from '@/features/tickets';
 import { Text } from '@/ui';
 
 import { AppServicesContext, type SignedInServices } from './AppServicesContext';
@@ -46,11 +46,7 @@ async function renderGate(
 describe('SignedInGate', () => {
   it('abre os dados do usuário da sessão antes de mostrar as telas', async () => {
     const harness = await createSyncHarness();
-    const services = {
-      tickets: harness.service,
-      sync: harness.engine,
-      ticketSync: createTicketSyncControls(harness.engine),
-    };
+    const { services } = userServicesFor(harness);
     const open = jest.fn(() => Promise.resolve(services));
 
     await renderGate(open);
@@ -62,11 +58,7 @@ describe('SignedInGate', () => {
   it('falha ao abrir mostra erro com tentar de novo', async () => {
     jest.spyOn(console, 'warn').mockImplementation(() => undefined);
     const harness = await createSyncHarness();
-    const services = {
-      tickets: harness.service,
-      sync: harness.engine,
-      ticketSync: createTicketSyncControls(harness.engine),
-    };
+    const { services } = userServicesFor(harness);
     const open = jest
       .fn<Promise<typeof services>, [string]>()
       .mockRejectedValueOnce(new Error('sem espaço'))
@@ -85,11 +77,7 @@ describe('SignedInGate', () => {
     await harness.engine.syncNow();
     harness.server.editElsewhere(ticket.id, { deletedAt: '2026-12-24T15:00:00.000Z' });
     await harness.service.update(ticket.id, { ...TICKET_FORM, title: 'Editado aqui' });
-    const services = {
-      tickets: harness.service,
-      sync: harness.engine,
-      ticketSync: createTicketSyncControls(harness.engine),
-    };
+    const { services } = userServicesFor(harness);
 
     await renderGate(() => Promise.resolve(services), harness.changes);
 

@@ -7,6 +7,11 @@ import type { ConnectivityMonitor } from '@/core/connectivity';
 import { readRuntimeConfig } from '@/core/env';
 import { devLogger } from '@/core/logger';
 import {
+  createOrderService,
+  createSupabaseOrdersGateway,
+  type OrderService,
+} from '@/features/orders';
+import {
   createAuthService,
   createDeviceSessionStorage,
   createSupabaseAuthGateway,
@@ -35,6 +40,7 @@ export interface UserServices {
   readonly tickets: TicketService;
   readonly sync: SyncEngine;
   readonly ticketSync: TicketSyncControls;
+  readonly orders: OrderService;
 }
 
 export interface AppServices {
@@ -64,6 +70,7 @@ export function createAppServices(): AppServices {
   });
   const connectivity = createNetInfoConnectivity();
   const transport = createSupabaseSyncTransport(supabase);
+  const ordersGateway = createSupabaseOrdersGateway(supabase);
   let activeSync: SyncEngine | null = null;
 
   const outbox = createOutboxStore({
@@ -104,6 +111,14 @@ export function createAppServices(): AppServices {
       tickets: createTicketService({ db, repository, outbox, changes, newId: randomUUID, now }),
       sync,
       ticketSync: createTicketSyncControls(sync),
+      orders: createOrderService({
+        gateway: ordersGateway,
+        sync: {
+          flushTicket: (id) => sync.flushEntity(TICKET_ENTITY, id),
+          refresh: () => sync.syncNow({ pull: true }),
+        },
+        isOnline: connectivity.isOnline,
+      }),
     };
   };
 

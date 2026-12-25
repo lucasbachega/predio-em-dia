@@ -12,6 +12,12 @@ export default function TicketDetailRoute(): React.JSX.Element {
         router.push({ pathname: '/tickets/[id]/edit', params: { id } });
       }}
       onDeleted={router.back}
+      onRequestProfessional={() => {
+        router.push({ pathname: '/tickets/[id]/professionals', params: { id } });
+      }}
+      onViewOrder={() => {
+        router.push({ pathname: '/tickets/[id]/order', params: { id } });
+      }}
     />
   );
 }
