@@ -181,6 +181,28 @@ export type Database = {
     };
     Functions: {
       apply_ticket_op: { Args: { p_op: Json }; Returns: Json };
+      cancel_service: {
+        Args: { p_order_id: string };
+        Returns: {
+          created_at: string;
+          id: string;
+          notes: string | null;
+          preferred_date: string;
+          preferred_period: string;
+          price_from_cents: number;
+          professional_id: string;
+          protocol: string | null;
+          status: string;
+          ticket_id: string;
+          user_id: string;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'service_orders';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       pull_tickets: {
         Args: { p_after_id?: string; p_after_updated_at?: string; p_limit?: number };
         Returns: Json;

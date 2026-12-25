@@ -499,4 +499,51 @@ describe('SyncEngine (SQLite real + servidor falso)', () => {
     expect(harness.server.tickets.get(ticket.id)?.title).toBe('Segunda edição');
     expect((await harness.service.get(ticket.id))?.ticket.title).toBe('Segunda edição');
   });
+
+  describe('flushEntity', () => {
+    it('sobe na hora todas as ops do chamado e confirma que ele chegou ao servidor', async () => {
+      const harness = await startOffline();
+      const ticket = await harness.service.create(TICKET_FORM);
+      await harness.service.resolve(ticket.id, { costCents: null, note: null });
+      harness.connectivity.set(true);
+
+      expect(await harness.engine.flushEntity('ticket', ticket.id)).toEqual({
+        ok: true,
+        value: undefined,
+      });
+
+      expect(harness.server.tickets.get(ticket.id)?.status).toBe('resolved');
+      harness.engine.stop();
+    });
+
+    it('sem nada na fila responde na hora; offline não tenta', async () => {
+      const harness = await createSyncHarness();
+      const ticket = await createSynced(harness);
+      const pushes = harness.server.pushes.length;
+
+      expect(await harness.engine.flushEntity('ticket', ticket.id)).toEqual({
+        ok: true,
+        value: undefined,
+      });
+      expect(harness.server.pushes).toHaveLength(pushes);
+
+      harness.connectivity.set(false);
+      expect(await harness.engine.flushEntity('ticket', ticket.id)).toEqual({
+        ok: false,
+        error: 'offline',
+      });
+    });
+
+    it.each([
+      [{ kind: 'definitive', detail: 'invalid_request' } as const, 'failed'],
+      [{ kind: 'temporary', detail: 'http_503' } as const, 'unavailable'],
+      [{ kind: 'unauthorized' } as const, 'unauthorized'],
+    ])('falha %o vira %s', async (failure, error) => {
+      const harness = await createSyncHarness();
+      const ticket = await harness.service.create(TICKET_FORM);
+      harness.server.fail(failure);
+
+      expect(await harness.engine.flushEntity('ticket', ticket.id)).toEqual({ ok: false, error });
+    });
+  });
 });

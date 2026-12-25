@@ -36,6 +36,7 @@ export interface SyncEngineDeps {
 }
 
 export type DiscardError = 'offline' | 'unavailable';
+export type FlushError = 'offline' | 'failed' | 'unavailable' | 'unauthorized';
 
 export interface SyncEngine {
   readonly start: () => Promise<void>;
@@ -45,6 +46,8 @@ export interface SyncEngine {
   readonly syncNow: (options?: { readonly pull?: boolean }) => Promise<void>;
   readonly retry: (entity: string, entityId: string) => Promise<void>;
   readonly discard: (entity: string, entityId: string) => Promise<Result<void, DiscardError>>;
+  // Sobe agora as ops de uma entidade e diz se ela chegou ao servidor (ex.: antes do pedido).
+  readonly flushEntity: (entity: string, entityId: string) => Promise<Result<void, FlushError>>;
   readonly getStatus: () => SyncStatus;
   readonly subscribe: (listener: () => void) => () => void;
   readonly onNotice: (listener: (notice: SyncNotice) => void) => () => void;
@@ -364,6 +367,17 @@ export function createSyncEngine(deps: SyncEngineDeps): SyncEngine {
       changes.emit(entity);
       await refreshStatus(false);
       return ok(undefined);
+    },
+
+    flushEntity: async (entity, entityId) => {
+      if (!connectivity.isOnline()) return err('offline');
+      if (!(await outbox.hasOps(db, entity, entityId))) return ok(undefined);
+      await outbox.expedite(db, entity, entityId);
+      await syncNow();
+      const ops = await outbox.opsFor(db, entity, entityId);
+      if (ops.length === 0) return ok(undefined);
+      if (paused) return err('unauthorized');
+      return err(ops.some((op) => op.status === 'failed') ? 'failed' : 'unavailable');
     },
 
     getStatus: () => status,

@@ -43,6 +43,7 @@ export interface OutboxStore {
   readonly fail: (tx: SqlRunner, seq: number, error: string) => Promise<void>;
   readonly replace: (tx: SqlRunner, seq: number, payload: JsonObject) => Promise<void>;
   readonly retryFailed: (tx: SqlRunner, entity: string, entityId: string) => Promise<number>;
+  readonly expedite: (db: SqlRunner, entity: string, entityId: string) => Promise<void>;
   readonly opsFor: (
     db: SqlRunner,
     entity: string,
@@ -262,6 +263,14 @@ export function createOutboxStore({ newId, now, rules }: Options): OutboxStore {
           [entity, entityId],
         )
       ).changes,
+
+    // Antecipa o que estava esperando (backoff ou janela de desfazer) para sair agora.
+    expedite: async (db, entity, entityId) => {
+      await db.run(
+        "UPDATE outbox SET next_attempt_at = 0 WHERE entity = ? AND entity_id = ? AND status = 'pending'",
+        [entity, entityId],
+      );
+    },
 
     opsFor: async (db, entity, entityId) =>
       (
