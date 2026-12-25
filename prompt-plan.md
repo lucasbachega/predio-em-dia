@@ -944,6 +944,30 @@ Cada etapa termina com: critérios de pronto atendidos, CI verde e a revisão cr
 
 **Pronto quando:** testes do `RetryPolicy` (relógio e aleatório falsos), do resolvedor de conflitos (tabela) e do engine contra SQLite real e um transporte falso cobrindo I2 a I7: ack com rebase, `duplicate`, conflito, rejeição, 401, falha temporária com backoff, app morto com op `in_flight`, pull paginado com cursor na mesma transação e pull sem sobrescrever pendência.
 
+### 11.4 Etapa 6 em detalhe
+
+**Entrega:** do chamado aberto, o síndico vê os profissionais da mesma categoria (busca por nome), escolhe data e turno, confirma e recebe o resumo com protocolo. O pedido é uma simulação (RN09): nada de pagamento ou aviso a profissional real.
+
+**Peças:**
+
+| Camada                  | O quê                                                                                                                                                                  |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Banco                   | `cancel_service` (RF17/RN14, desejável, mas fecha o ciclo: chamado em andamento não pode ser excluído, então precisa de uma saída) com pgTAP                           |
+| `sync`                  | `flushEntity(entity, id)`: sobe agora as ops daquele chamado e diz se ele chegou ao servidor (`offline`, `failed`, `unavailable`, `unauthorized`)                      |
+| `orders/domain`         | tipos, busca sem acento e sem diferenciar maiúsculas, datas disponíveis, schema do formulário                                                                          |
+| `orders/application`    | porta `OrdersGateway` e `OrderService`: checa rede → `flushEntity` → `request_service` → pull para trazer "em andamento"                                               |
+| `orders/infrastructure` | gateway Supabase (catálogo, RPCs, pedido ativo com o profissional) e tradução dos erros do Postgres                                                                    |
+| `orders/presentation`   | lista de profissionais, confirmação do pedido, resumo com cancelar                                                                                                     |
+| Rotas                   | `tickets/[id]/professionals`, `tickets/[id]/request`, `tickets/[id]/order`; a rota busca o chamado e passa um resumo para a tela, então `orders` não importa `tickets` |
+
+**Decisões:**
+
+1. **Data a partir de amanhã, em chips com os próximos 14 dias.** O banco compara com `current_date` em UTC; às 22h em São Paulo já é o dia seguinte em UTC e "hoje" seria recusado. Amanhã no fuso local nunca é passado em UTC. Os chips também evitam uma dependência de seletor de data.
+2. **Catálogo e pedido só online**, com cache do TanStack Query para voltar à lista sem recarregar. Offline, a tela explica e o botão "Chamar profissional" fica desabilitado com o motivo (RN05).
+3. **O resumo é buscado pelo chamado** (pedido ativo mais recente). Assim a mesma tela atende "depois de confirmar" e "Ver pedido" no detalhe (RF16).
+
+**Pronto quando:** o teste de integração cria o chamado offline, reconecta, faz o pedido e vê o chamado local "em andamento" com o nome do profissional; telas com carregando, vazio, erro e offline.
+
 ## 12. Revisão crítica
 
 ### 12.1 Checklist ao fim de cada etapa
