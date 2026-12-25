@@ -1,7 +1,7 @@
 # Prédio em Dia — plano de execução
 
 > Documento vivo. Toda decisão nova entra aqui antes de virar código.
-> Status: **Etapas 1 a 6 concluídas em 2026-12-24.** Próximo passo: Etapa 7 (E2E com Maestro e endurecimento).
+> Status: **Etapas 1 a 6 concluídas em 2026-12-24.** Em andamento: Etapa 7 (revisão visual e de texto). Depois: Etapa 8 (E2E e endurecimento) e Etapa 9 (entrega).
 
 ## 0. Contexto e ponto de partida
 
@@ -856,18 +856,19 @@ Quando o CD for ativado, basta ligar a variável e cadastrar os segredos; os pas
 
 Cada etapa termina com: critérios de pronto atendidos, CI verde e a revisão crítica da seção 12 registrada no registro de decisões (seção 14).
 
-| Etapa | Entrega                                                                                                                                              | Pronto quando                                                                          | Estimativa |
-| ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- | ---------- |
-| 1     | Fundação (detalhada em 11.1)                                                                                                                         | CI verde com um teste de cada tipo; os dois spikes registrados                         | 2h         |
-| 2     | Design system: tokens, tema, adapter do Paper, 13 primitivos, 8 patterns, `useFeedback`                                                              | Testes de contrato dos primitivos verdes; nenhuma importação do Paper fora de `src/ui` | 1h45       |
-| 3     | Autenticação: sessão cifrada, login, guard de rotas, logout com limpeza e aviso de pendências                                                        | Login persiste offline; testes de sessão verdes                                        | 1h         |
-| 4     | Chamados locais: domínio, porta `SqlExecutor` + adapters (expo-sqlite e better-sqlite3), migrações, repositório, `TicketService`, telas, UI otimista | CRUD completo offline com estados de tela; integração local verde                      | 2h30       |
-| 5     | Offline Queue: outbox, agrupamento, processador, retry, conflito, pull, `flushEntity`, `sync-push`, pgTAP de idempotência                            | Invariantes I1–I7 testados; roteiro manual offline passa                               | 3h30       |
-| 6     | Profissionais e pedidos: busca com estados, confirmação, `request_service` via `OrdersGateway`, resumo                                               | Pedido de chamado criado offline funciona após reconectar                              | 1h30       |
-| 7     | E2E e endurecimento: 2 fluxos Maestro, cenários extremos, acessibilidade, revisão de segurança                                                       | Fluxos verdes no emulador Android                                                      | 1h         |
-| 8     | Entrega: APK de homologação, README com os 5 itens do PDF e o tempo real gasto, ADRs, vídeo curto                                                    | APK instalado num aparelho limpo                                                       | 45min      |
+| Etapa | Entrega                                                                                                                                                 | Pronto quando                                                                             | Estimativa |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- | ---------- |
+| 1     | Fundação (detalhada em 11.1)                                                                                                                            | CI verde com um teste de cada tipo; os dois spikes registrados                            | 2h         |
+| 2     | Design system: tokens, tema, adapter do Paper, 13 primitivos, 8 patterns, `useFeedback`                                                                 | Testes de contrato dos primitivos verdes; nenhuma importação do Paper fora de `src/ui`    | 1h45       |
+| 3     | Autenticação: sessão cifrada, login, guard de rotas, logout com limpeza e aviso de pendências                                                           | Login persiste offline; testes de sessão verdes                                           | 1h         |
+| 4     | Chamados locais: domínio, porta `SqlExecutor` + adapters (expo-sqlite e better-sqlite3), migrações, repositório, `TicketService`, telas, UI otimista    | CRUD completo offline com estados de tela; integração local verde                         | 2h30       |
+| 5     | Offline Queue: outbox, agrupamento, processador, retry, conflito, pull, `flushEntity`, `sync-push`, pgTAP de idempotência                               | Invariantes I1–I7 testados; roteiro manual offline passa                                  | 3h30       |
+| 6     | Profissionais e pedidos: busca com estados, confirmação, `request_service` via `OrdersGateway`, resumo                                                  | Pedido de chamado criado offline funciona após reconectar                                 | 1h30       |
+| 7     | Revisão visual e de texto: guia de escrita, contraste e tokens (tipografia, elevação, cores de estado), cartões, listas, detalhe, estados vazios, login | Checklist de UI aplicado nas telas reais; textos revisados pelo guia; contraste AA medido | 1h30       |
+| 8     | E2E e endurecimento: 2 fluxos Maestro, cenários extremos, acessibilidade, revisão de segurança                                                          | Fluxos verdes no emulador Android                                                         | 1h         |
+| 9     | Entrega: APK de homologação, README com os 5 itens do PDF e o tempo real gasto, ADRs, vídeo curto                                                       | APK instalado num aparelho limpo                                                          | 45min      |
 
-**Total estimado: ~14h.**
+**Total estimado: ~15h30.** (A etapa 7 entrou depois do plano original, a pedido, antes do E2E: os fluxos do Maestro dependem dos textos e rótulos finais.)
 
 ### 11.1 Etapa 1 em detalhe
 
@@ -967,6 +968,30 @@ Cada etapa termina com: critérios de pronto atendidos, CI verde e a revisão cr
 3. **O resumo é buscado pelo chamado** (pedido ativo mais recente). Assim a mesma tela atende "depois de confirmar" e "Ver pedido" no detalhe (RF16).
 
 **Pronto quando:** o teste de integração cria o chamado offline, reconecta, faz o pedido e vê o chamado local "em andamento" com o nome do profissional; telas com carregando, vazio, erro e offline.
+
+### 11.5 Etapa 7 em detalhe (revisão visual e de texto)
+
+**Por que antes do E2E:** os fluxos do Maestro localizam elementos por texto e rótulo; revisar a escrita depois quebraria os fluxos.
+
+**Escrita (guia em `docs/escrita.md`):**
+
+1. Fala com o síndico, em "você", com as palavras dele: "chamado", "enviado", "neste celular". Nada de "sincronização", "servidor", "op", "dados locais" na tela; esses termos ficam no código.
+2. Botão é verbo + objeto ("Salvar chamado", "Chamar profissional"). Título de diálogo é a pergunta; o corpo diz só a consequência.
+3. Uma ideia por frase, sem ponto e vírgula, sem "o app precisa...", sem explicar o óbvio. Erro diz o que aconteceu e o que fazer, em até duas frases curtas.
+4. Mensagens de sucesso curtas e no passado ("Chamado criado"). Nada de exclamação, exceto o estado vazio principal.
+
+**Visual (checklist da skill ui-ux-pro-max, prioridades 1 a 8):**
+
+1. Contraste AA medido: o âmbar de "atenção" (3,6:1) e o verde em fundo cinza (4,2:1) reprovam e mudam de tom.
+2. Tipografia: corpo em 16, legenda em 13, altura de linha 1,4 a 1,5.
+3. Elevação: cartões com sombra leve em vez de borda; FAB com sombra média; tokens de sombra no tema.
+4. Cartão do chamado: hierarquia título → local → selos, faixa lateral pela urgência (sempre com texto junto), toque com retorno visual.
+5. Detalhe: dados agrupados em uma seção, ação principal destacada, ações destrutivas separadas e discretas.
+6. Estados vazio/erro com ícone, uma frase e uma ação.
+7. Login com identidade: nome, uma linha do que o app faz.
+8. Alvos de toque de 44×44 ou mais, espaçamento de 8 entre alvos.
+
+**Pronto quando:** cada tela revisada com captura antes e depois no emulador, textos passados pelo guia, contraste recalculado e testes atualizados para os textos novos.
 
 ## 12. Revisão crítica
 
