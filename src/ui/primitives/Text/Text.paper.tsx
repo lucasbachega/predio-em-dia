@@ -20,6 +20,7 @@ export function Text({
   tone = 'default',
   align = 'left',
   numberOfLines,
+  selectable,
   testID,
 }: TextProps): React.JSX.Element {
   const theme = useAppTheme();
@@ -35,6 +36,7 @@ export function Text({
         fontWeight: variant === 'bodyStrong' ? theme.typography.weight.bold : undefined,
       }}
       numberOfLines={numberOfLines}
+      selectable={selectable}
       accessibilityRole={isHeading ? 'header' : undefined}
       testID={testID}
     >

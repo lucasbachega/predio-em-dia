@@ -10,5 +10,7 @@ export interface TextProps {
   readonly tone?: IconTone | 'onPrimary';
   readonly align?: 'left' | 'center' | 'right';
   readonly numberOfLines?: number;
+  // Permite copiar o texto (ex.: protocolo do pedido).
+  readonly selectable?: boolean;
   readonly testID?: string;
 }
