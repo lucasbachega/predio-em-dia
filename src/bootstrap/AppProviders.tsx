@@ -1,6 +1,7 @@
 import { QueryClientProvider } from '@tanstack/react-query';
+import * as SplashScreen from 'expo-splash-screen';
 import { useEffect, useState, type ReactNode } from 'react';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { initialWindowMetrics, SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { ConnectivityProvider } from '@/core/ConnectivityProvider';
 import { AuthProvider } from '@/features/auth';
@@ -28,12 +29,16 @@ export function AppProviders({ children }: { readonly children: ReactNode }): Re
   const [state] = useState(boot);
 
   useEffect(() => {
-    if (!state.ok) return undefined;
+    // Sem configuração, o RootNavigator não monta e não esconderia a splash: a tela de erro ficaria atrás dela.
+    if (!state.ok) {
+      void SplashScreen.hideAsync();
+      return undefined;
+    }
     return bindAutoRefresh(state.services.supabase);
   }, [state]);
 
   return (
-    <SafeAreaProvider>
+    <SafeAreaProvider initialMetrics={initialWindowMetrics}>
       <ThemeProvider>
         <FeedbackProvider>
           {state.ok ? (
