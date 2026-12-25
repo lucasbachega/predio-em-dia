@@ -65,6 +65,10 @@ function values(ticket: Ticket): SqlValue[] {
 }
 
 const INSERT_SQL = `INSERT INTO tickets (id, ${COLUMNS.join(', ')}) VALUES (?, ${COLUMNS.map(() => '?').join(', ')})`;
+const UPSERT_SQL = `INSERT INTO tickets (id, ${COLUMNS.join(', ')}, server_version)
+  VALUES (?, ${COLUMNS.map(() => '?').join(', ')}, ?)
+  ON CONFLICT (id) DO UPDATE SET ${COLUMNS.map((column) => `${column} = excluded.${column}`).join(', ')},
+    server_version = excluded.server_version`;
 const UPDATE_SQL = `UPDATE tickets SET ${COLUMNS.map((column) => `${column} = ?`).join(', ')} WHERE id = ?`;
 
 export function createSqliteTicketRepository(): TicketRepository {
@@ -86,6 +90,14 @@ export function createSqliteTicketRepository(): TicketRepository {
     save: async (tx, ticket) => {
       const { changes } = await tx.run(UPDATE_SQL, [...values(ticket), ticket.id]);
       if (changes !== 1) throw new Error('Chamado não existe mais no banco local');
+    },
+
+    saveServerState: async (tx, ticket, serverVersion) => {
+      await tx.run(UPSERT_SQL, [ticket.id, ...values(ticket), serverVersion]);
+    },
+
+    remove: async (tx, id) => {
+      await tx.run('DELETE FROM tickets WHERE id = ?', [id]);
     },
   };
 }

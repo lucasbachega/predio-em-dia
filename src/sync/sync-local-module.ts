@@ -1,7 +1,7 @@
 import type { LocalModule } from '@/infra/sqlite';
 
-export const outboxLocalModule: LocalModule = {
-  tables: ['outbox'],
+export const syncLocalModule: LocalModule = {
+  tables: ['outbox', 'sync_state'],
   migrations: [
     {
       id: 'sync/001_outbox',
@@ -23,6 +23,10 @@ CREATE TABLE outbox (
 CREATE INDEX idx_outbox_ready ON outbox (status, next_attempt_at, seq);
 CREATE INDEX idx_outbox_entity ON outbox (entity, entity_id, seq);
 `,
+    },
+    {
+      id: 'sync/002_sync_state',
+      sql: 'CREATE TABLE sync_state (entity TEXT PRIMARY KEY, cursor TEXT NOT NULL);',
     },
   ],
 };

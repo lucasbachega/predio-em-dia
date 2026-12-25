@@ -2,7 +2,7 @@ import { createLocalDatabase, type SqlExecutor } from '@/infra/sqlite';
 
 import { openNodeSqlite } from '../../tests/support/node-sqlite';
 
-import { outboxLocalModule } from './local-module';
+import { syncLocalModule } from './sync-local-module';
 import { createOutboxStore } from './outbox-store';
 
 const ENTITY = 'ticket';
@@ -13,7 +13,7 @@ async function setup() {
   let id = 0;
   const db: SqlExecutor = await createLocalDatabase({
     connect: () => Promise.resolve(openNodeSqlite()),
-    modules: [outboxLocalModule],
+    modules: [syncLocalModule],
     now: () => 0,
   }).open();
   const outbox = createOutboxStore({

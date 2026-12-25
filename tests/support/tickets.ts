@@ -8,11 +8,11 @@ import {
 import { createSqliteTicketRepository } from '@/features/tickets/infrastructure/sqlite-ticket-repository';
 import { ticketsLocalModule } from '@/features/tickets/infrastructure/local-module';
 import { createLocalDatabase, type SqlExecutor } from '@/infra/sqlite';
-import { createOutboxStore, outboxLocalModule, type OutboxStore } from '@/sync';
+import { createOutboxStore, syncLocalModule, type OutboxStore } from '@/sync';
 
 import { openNodeSqlite } from './node-sqlite';
 
-export const LOCAL_MODULES = [outboxLocalModule, ticketsLocalModule];
+export const LOCAL_MODULES = [syncLocalModule, ticketsLocalModule];
 
 export interface TicketsHarness {
   readonly db: SqlExecutor;
@@ -60,3 +60,25 @@ export const TICKET_FORM = {
   category: 'gates',
   urgency: 'high',
 } as const;
+
+export function createManualTimers() {
+  let nextHandle = 0;
+  const pending = new Map<number, { readonly callback: () => void; readonly ms: number }>();
+  return {
+    timers: {
+      setTimeout: (callback: () => void, ms: number) => {
+        pending.set(++nextHandle, { callback, ms });
+        return nextHandle;
+      },
+      clearTimeout: (handle: unknown) => {
+        pending.delete(handle as number);
+      },
+    },
+    scheduled: () => [...pending.values()].map((timer) => timer.ms),
+    runAll: () => {
+      const due = [...pending.values()];
+      pending.clear();
+      for (const timer of due) timer.callback();
+    },
+  };
+}

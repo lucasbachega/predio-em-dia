@@ -24,7 +24,7 @@ import { createNetInfoConnectivity } from '@/infra/network/netinfo-connectivity'
 import { createLocalDatabase } from '@/infra/sqlite';
 import { openExpoSqlite } from '@/infra/sqlite/expo-sqlite-executor';
 import { AUTH_STORAGE_KEY, createSupabase, type AppSupabaseClient } from '@/infra/supabase/client';
-import { createOutboxStore, outboxLocalModule } from '@/sync';
+import { createOutboxStore, syncLocalModule } from '@/sync';
 
 // Serviços que dependem dos dados locais do usuário: só existem depois do login.
 export interface UserServices {
@@ -53,7 +53,7 @@ export function createAppServices(): AppServices {
   const changes = createChangeBus();
   const localData = createLocalDatabase({
     connect: () => openExpoSqlite(LOCAL_DATABASE_NAME),
-    modules: [outboxLocalModule, ticketsLocalModule],
+    modules: [syncLocalModule, ticketsLocalModule],
     now: Date.now,
   });
   const outbox = createOutboxStore({
