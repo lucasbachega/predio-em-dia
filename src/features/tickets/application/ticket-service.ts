@@ -40,11 +40,16 @@ export interface TicketView {
   readonly sync: EntitySyncState;
 }
 
+export interface TicketDetailView extends TicketView {
+  // Código do último erro quando o envio falhou de vez (ex.: "invalid_transition").
+  readonly syncError: string | null;
+}
+
 export type TicketResult = Result<Ticket, AppError>;
 
 export interface TicketService {
   readonly list: () => Promise<readonly TicketView[]>;
-  readonly get: (id: TicketId) => Promise<TicketView | null>;
+  readonly get: (id: TicketId) => Promise<TicketDetailView | null>;
   readonly create: (values: TicketFormValues) => Promise<Ticket>;
   readonly update: (id: TicketId, values: TicketFormValues) => Promise<TicketResult>;
   readonly resolve: (id: TicketId, resolution: ResolutionValues) => Promise<TicketResult>;
@@ -126,7 +131,9 @@ export function createTicketService({
     get: async (id) => {
       const stored = await repository.find(db, id);
       if (stored === null || stored.ticket.deletedAt !== null) return null;
-      return { ticket: stored.ticket, sync: await outbox.stateOf(db, TICKET_ENTITY, id) };
+      const sync = await outbox.stateOf(db, TICKET_ENTITY, id);
+      const syncError = sync === 'failed' ? await outbox.failureOf(db, TICKET_ENTITY, id) : null;
+      return { ticket: stored.ticket, sync, syncError };
     },
 
     create: async (values) => {

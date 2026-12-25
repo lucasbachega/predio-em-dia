@@ -456,4 +456,20 @@ describe('SyncEngine (SQLite real + servidor falso)', () => {
     expect(notice).not.toHaveBeenCalled();
     harness.engine.stop();
   });
+
+  it('parar no meio do envio não aplica a resposta e devolve a op para a fila', async () => {
+    const harness = await createSyncHarness();
+    await harness.service.create(TICKET_FORM);
+    harness.server.onBeforeRespond(() => {
+      harness.engine.stop();
+      return Promise.resolve();
+    });
+
+    const run = harness.engine.syncNow();
+    await harness.engine.idle();
+    await run;
+
+    expect((await harness.outbox.list(harness.db))[0]?.status).toBe('pending');
+    await expect(harness.engine.idle()).resolves.toBeUndefined();
+  });
 });

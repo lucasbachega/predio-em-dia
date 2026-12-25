@@ -40,6 +40,8 @@ export type DiscardError = 'offline' | 'unavailable';
 export interface SyncEngine {
   readonly start: () => Promise<void>;
   readonly stop: () => void;
+  // Resolve quando a execução em andamento termina (usado antes de apagar os dados no logout).
+  readonly idle: () => Promise<void>;
   readonly syncNow: (options?: { readonly pull?: boolean }) => Promise<void>;
   readonly retry: (entity: string, entityId: string) => Promise<void>;
   readonly discard: (entity: string, entityId: string) => Promise<Result<void, DiscardError>>;
@@ -72,6 +74,8 @@ export function createSyncEngine(deps: SyncEngineDeps): SyncEngine {
   const statusListeners = new Set<() => void>();
   const noticeListeners = new Set<(notice: SyncNotice) => void>();
   const unsubscribers: (() => void)[] = [];
+
+  const isStopped = () => stopped;
 
   const adapterFor = (entity: string): SyncEntityAdapter => {
     const adapter = adapters.get(entity);
@@ -178,6 +182,11 @@ export function createSyncEngine(deps: SyncEngineDeps): SyncEngine {
       );
       await refreshStatus(true);
       const result = await transport.push(ops);
+      // stop() pode ter sido chamado enquanto a requisição estava no ar (ex.: logout).
+      if (isStopped()) {
+        await outbox.releaseInFlight(db);
+        return 'done';
+      }
 
       if (!result.ok) {
         const failure = result.error;
@@ -318,12 +327,15 @@ export function createSyncEngine(deps: SyncEngineDeps): SyncEngine {
 
     stop: () => {
       stopped = true;
+      started = false;
       for (const unsubscribe of unsubscribers.splice(0)) unsubscribe();
       for (const timer of [wakeTimer, debounceTimer])
         if (timer !== null) timers.clearTimeout(timer);
       wakeTimer = null;
       debounceTimer = null;
     },
+
+    idle: () => running ?? Promise.resolve(),
 
     syncNow,
 

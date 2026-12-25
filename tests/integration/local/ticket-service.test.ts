@@ -49,7 +49,7 @@ describe('TicketService com SQLite real', () => {
 
     const reopened = harness.rebuild();
 
-    expect(await reopened.get(ticket.id)).toEqual({ ticket, sync: 'pending' });
+    expect(await reopened.get(ticket.id)).toEqual({ ticket, sync: 'pending', syncError: null });
   });
 
   it('edições antes do envio entram no create; resolver vira uma op separada', async () => {
