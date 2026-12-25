@@ -2,7 +2,7 @@
 
 Os consertos do prédio numa lista só, mesmo sem sinal. App para síndicos de prédios pequenos registrarem chamados de manutenção offline e chamarem um profissional por um catálogo simulado do Gisul.
 
-> **Status:** Etapas 1 a 5 concluídas (fundação, design system, autenticação, chamados offline e sincronização com o servidor). O plano completo, as decisões e o andamento estão em [`prompt-plan.md`](prompt-plan.md).
+> **Status:** Etapas 1 a 6 concluídas (fundação, design system, autenticação, chamados offline, sincronização e pedido simulado ao Gisul). O plano completo, as decisões e o andamento estão em [`prompt-plan.md`](prompt-plan.md).
 
 ## Requisitos
 
