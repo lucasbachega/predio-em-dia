@@ -1,7 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 
 import { Icon, type IconName, type IconTone } from '../primitives/Icon';
-import { toneColor } from '../primitives/Icon/tone';
+import { toneContainer } from '../primitives/Icon/tone';
 import { Text } from '../primitives/Text';
 import { useAppTheme } from '../theme/ThemeProvider';
 
@@ -31,15 +31,15 @@ export function Tag({
         styles.root,
         {
           gap: theme.spacing.xs,
-          paddingHorizontal: theme.spacing.sm,
-          paddingVertical: 2,
+          paddingHorizontal: theme.spacing.sm + 2,
+          paddingVertical: theme.spacing.xs - 1,
           borderRadius: theme.radius.pill,
-          borderColor: toneColor(theme.colors, tone),
+          backgroundColor: toneContainer(theme.colors, tone),
         },
       ]}
     >
       {icon === undefined ? null : <Icon name={icon} size={14} tone={tone} />}
-      <Text variant="caption" tone={tone}>
+      <Text variant="label" tone={tone} numberOfLines={1}>
         {label}
       </Text>
     </View>
@@ -47,5 +47,5 @@ export function Tag({
 }
 
 const styles = StyleSheet.create({
-  root: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', borderWidth: 1 },
+  root: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start' },
 });

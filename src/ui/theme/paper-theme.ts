@@ -18,6 +18,10 @@ export function toPaperTheme(theme: AppTheme): MD3Theme {
       onSurface: theme.colors.text,
       onSurfaceVariant: theme.colors.textMuted,
       outline: theme.colors.border,
+      outlineVariant: theme.colors.border,
+      surfaceVariant: theme.colors.surfaceMuted,
+      secondaryContainer: theme.colors.primaryContainer,
+      onSecondaryContainer: theme.colors.primary,
       error: theme.colors.danger,
     },
   };

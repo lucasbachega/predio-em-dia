@@ -16,8 +16,11 @@ export function Card({
   const theme = useAppTheme();
   const card = (
     <PaperCard
-      mode="outlined"
-      style={{ backgroundColor: theme.colors.surface, borderRadius: theme.radius.md }}
+      mode="contained"
+      style={[
+        theme.elevation.card,
+        { backgroundColor: theme.colors.surface, borderRadius: theme.radius.lg },
+      ]}
       testID={onPress ? undefined : testID}
     >
       <PaperCard.Content style={[styles.content, { gap: theme.spacing.sm }]}>
@@ -42,6 +45,6 @@ export function Card({
 }
 
 const styles = StyleSheet.create({
-  content: { paddingVertical: 12 },
-  pressed: { opacity: 0.85 },
+  content: { paddingVertical: 14 },
+  pressed: { opacity: 0.9, transform: [{ scale: 0.99 }] },
 });

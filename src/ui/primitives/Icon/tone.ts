@@ -18,3 +18,20 @@ export function toneColor(colors: AppColors, tone: IconTone): string {
       return colors.success;
   }
 }
+
+// Fundo suave que acompanha a cor do tom (selos e avisos); o texto continua no tom e passa AA.
+export function toneContainer(colors: AppColors, tone: IconTone): string {
+  switch (tone) {
+    case 'primary':
+      return colors.primaryContainer;
+    case 'danger':
+      return colors.dangerContainer;
+    case 'warning':
+      return colors.warningContainer;
+    case 'success':
+      return colors.successContainer;
+    case 'default':
+    case 'muted':
+      return colors.surfaceMuted;
+  }
+}

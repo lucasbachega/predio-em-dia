@@ -28,12 +28,14 @@ export function OfflineBanner({
           gap: theme.spacing.sm,
           paddingHorizontal: theme.spacing.lg,
           paddingVertical: theme.spacing.sm,
-          backgroundColor: theme.colors.primaryContainer,
+          backgroundColor: theme.colors.warningContainer,
         },
       ]}
     >
       <Icon name="offline" size={18} tone="warning" />
-      <Text variant="caption">{message}</Text>
+      <Text variant="caption" tone="warning">
+        {message}
+      </Text>
     </View>
   );
 }

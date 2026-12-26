@@ -1,4 +1,4 @@
-import { motion, palette, radius, spacing, typography } from './tokens';
+import { elevation, motion, palette, radius, spacing, typography } from './tokens';
 
 export interface AppColors {
   readonly primary: string;
@@ -6,12 +6,16 @@ export interface AppColors {
   readonly primaryContainer: string;
   readonly background: string;
   readonly surface: string;
+  readonly surfaceMuted: string;
   readonly text: string;
   readonly textMuted: string;
   readonly border: string;
   readonly danger: string;
+  readonly dangerContainer: string;
   readonly warning: string;
+  readonly warningContainer: string;
   readonly success: string;
+  readonly successContainer: string;
 }
 
 export interface AppTheme {
@@ -20,25 +24,31 @@ export interface AppTheme {
   readonly spacing: typeof spacing;
   readonly radius: typeof radius;
   readonly typography: typeof typography;
+  readonly elevation: typeof elevation;
   readonly motion: typeof motion;
 }
 
-const shared = { spacing, radius, typography, motion } as const;
+const shared = { spacing, radius, typography, elevation, motion } as const;
 
+// Cores de estado escolhidas para passar AA (4,5:1) como texto sobre o fundo e sobre o próprio container.
 export const lightTheme: AppTheme = {
   mode: 'light',
   colors: {
     primary: palette.blue700,
     onPrimary: palette.white,
-    primaryContainer: palette.blue100,
+    primaryContainer: palette.blue50,
     background: palette.gray100,
     surface: palette.white,
+    surfaceMuted: palette.gray100,
     text: palette.gray900,
     textMuted: palette.gray600,
-    border: palette.gray300,
+    border: palette.gray200,
     danger: palette.red600,
-    warning: palette.amber600,
-    success: palette.green600,
+    dangerContainer: palette.red50,
+    warning: palette.amber700,
+    warningContainer: palette.amber50,
+    success: palette.green700,
+    successContainer: palette.green50,
   },
   ...shared,
 };
@@ -48,15 +58,19 @@ export const darkTheme: AppTheme = {
   colors: {
     primary: palette.blue100,
     onPrimary: palette.gray900,
-    primaryContainer: palette.blue700,
+    primaryContainer: '#1E3448',
     background: palette.gray900,
-    surface: '#232A36',
+    surface: palette.gray800,
+    surfaceMuted: palette.gray700,
     text: palette.gray100,
     textMuted: palette.gray300,
-    border: palette.gray600,
-    danger: '#E57373',
+    border: palette.gray700,
+    danger: '#F08A80',
+    dangerContainer: '#3B2424',
     warning: '#F6C26B',
-    success: '#68D391',
+    warningContainer: '#3A2F1C',
+    success: '#7AD9A1',
+    successContainer: '#1F3A2C',
   },
   ...shared,
 };

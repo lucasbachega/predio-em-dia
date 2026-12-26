@@ -14,6 +14,22 @@ const PAPER_VARIANT = {
   label: 'labelLarge',
 } as const satisfies Record<TextVariant, string>;
 
+const SIZE = {
+  headline: 'headline',
+  title: 'title',
+  body: 'body',
+  bodyStrong: 'body',
+  caption: 'caption',
+  label: 'label',
+} as const satisfies Record<TextVariant, string>;
+
+const WEIGHT: Partial<Record<TextVariant, 'medium' | 'semibold' | 'bold'>> = {
+  headline: 'bold',
+  title: 'semibold',
+  bodyStrong: 'semibold',
+  label: 'medium',
+};
+
 export function Text({
   children,
   variant = 'body',
@@ -33,7 +49,10 @@ export function Text({
       style={{
         color,
         textAlign: align,
-        fontWeight: variant === 'bodyStrong' ? theme.typography.weight.bold : undefined,
+        fontSize: theme.typography.size[SIZE[variant]],
+        lineHeight: theme.typography.lineHeight[SIZE[variant]],
+        fontWeight:
+          WEIGHT[variant] === undefined ? undefined : theme.typography.weight[WEIGHT[variant]],
       }}
       numberOfLines={numberOfLines}
       selectable={selectable}
