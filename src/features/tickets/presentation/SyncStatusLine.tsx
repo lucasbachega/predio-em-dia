@@ -25,7 +25,7 @@ function describe({ phase, pending, failed }: SyncStatus): Line | null {
       return {
         icon: 'syncError',
         tone: 'danger',
-        text: `${pendingLabel(failed)} não ${failed === 1 ? 'pôde' : 'puderam'} ser ${failed === 1 ? 'enviada' : 'enviadas'}. Abra o chamado para resolver.`,
+        text: `${pendingLabel(failed)} não ${failed === 1 ? 'foi enviada' : 'foram enviadas'}. Abra o chamado marcado para resolver.`,
       };
     case 'offline':
     case 'idle':
@@ -33,7 +33,10 @@ function describe({ phase, pending, failed }: SyncStatus): Line | null {
       return {
         icon: 'pending',
         tone: 'muted',
-        text: `${pendingLabel(pending)} ${phase === 'offline' ? 'aguardando conexão' : 'aguardando envio'}`,
+        text:
+          phase === 'offline'
+            ? `${pendingLabel(pending)} para enviar quando a internet voltar`
+            : `${pendingLabel(pending)} esperando envio`,
       };
   }
 }

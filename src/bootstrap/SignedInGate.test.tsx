@@ -66,7 +66,7 @@ describe('SignedInGate', () => {
 
     await renderGate(open);
 
-    expect(await screen.findByText('Não foi possível abrir os dados')).toBeOnTheScreen();
+    expect(await screen.findByText('Não foi possível abrir seus chamados')).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: 'Tentar de novo' }));
     expect(await screen.findByText('Dados prontos')).toBeOnTheScreen();
   });
@@ -82,9 +82,7 @@ describe('SignedInGate', () => {
     await renderGate(() => Promise.resolve(services), harness.changes);
 
     expect(
-      await screen.findByText(
-        'Um chamado foi excluído em outro aparelho; a sua edição foi descartada.',
-      ),
+      await screen.findByText('Um chamado que você editou foi excluído em outro celular.'),
     ).toBeOnTheScreen();
     expect(await harness.service.get(ticket.id)).toBeNull();
   });

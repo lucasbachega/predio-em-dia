@@ -12,7 +12,7 @@ const PRESENTATION: Record<
 > = {
   pending: { icon: 'pending', tone: 'muted', label: 'Pendente' },
   syncing: { icon: 'sync', tone: 'primary', label: 'Enviando' },
-  failed: { icon: 'syncError', tone: 'danger', label: 'Falhou ao enviar' },
+  failed: { icon: 'syncError', tone: 'danger', label: 'Não enviado' },
 };
 
 export function SyncStatusBadge({
@@ -28,7 +28,7 @@ export function SyncStatusBadge({
     <View
       style={[styles.root, { gap: theme.spacing.xs }]}
       accessible
-      accessibilityLabel={`Sincronização: ${label}`}
+      accessibilityLabel={`Envio: ${label}`}
       testID={`sync-${status}`}
     >
       <Icon name={icon} size={14} tone={tone} />

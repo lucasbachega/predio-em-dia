@@ -191,7 +191,7 @@ export function RequestServiceScreen({
             />
 
             <Text variant="caption" tone="muted">
-              Simulação: nenhum profissional real é avisado e não há pagamento.
+              Demonstração: nenhum profissional é avisado e nada é cobrado.
             </Text>
             <Button
               label="Confirmar pedido"

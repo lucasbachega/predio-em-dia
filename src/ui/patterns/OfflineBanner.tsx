@@ -11,7 +11,7 @@ export interface OfflineBannerProps {
 
 export function OfflineBanner({
   visible,
-  message = 'Sem conexão: as alterações serão enviadas depois.',
+  message = 'Sem internet. Suas alterações ficam salvas e são enviadas depois.',
 }: OfflineBannerProps): React.JSX.Element | null {
   const theme = useAppTheme();
   if (!visible) return null;

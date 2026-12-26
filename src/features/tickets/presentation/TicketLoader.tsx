@@ -23,10 +23,7 @@ export function TicketLoader({
           {null}
         </ScreenState>
       ) : (
-        <ErrorState
-          title="Chamado não encontrado"
-          message="Ele pode ter sido excluído neste ou em outro aparelho."
-        />
+        <ErrorState title="Chamado não encontrado" message="Ele pode ter sido excluído." />
       )}
     </Screen>
   );

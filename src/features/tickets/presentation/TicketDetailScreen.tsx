@@ -104,7 +104,7 @@ function SyncFailure({
       testID="sync-failure"
     >
       <Text variant="bodyStrong" tone="danger">
-        Não foi possível enviar esta alteração
+        Esta alteração não foi enviada
       </Text>
       <Text>{syncErrorMessage(view.syncError)}</Text>
       <View style={[styles.row, { gap: theme.spacing.sm }]}>
@@ -263,8 +263,8 @@ export function TicketDetailScreen({
         feedback.show({
           message:
             result.error === 'offline'
-              ? 'Conecte-se à internet para descartar: o app precisa buscar a versão do servidor.'
-              : 'Não foi possível falar com o servidor agora. Tente de novo.',
+              ? 'Sem internet. Conecte-se para descartar a alteração.'
+              : 'Não foi possível completar agora. Tente de novo.',
           tone: 'error',
         });
     } finally {
@@ -282,7 +282,7 @@ export function TicketDetailScreen({
         empty={{ title: '' }}
         error={{
           title: 'Chamado não encontrado',
-          message: 'Ele pode ter sido excluído neste ou em outro aparelho.',
+          message: 'Ele pode ter sido excluído.',
         }}
       >
         {view === null ? null : (
@@ -359,7 +359,7 @@ export function TicketDetailScreen({
                 variant="danger"
                 disabled={busy || !canDelete(view.ticket)}
                 accessibilityHint={
-                  canDelete(view.ticket) ? undefined : 'Chamado em andamento não pode ser excluído'
+                  canDelete(view.ticket) ? undefined : 'Para excluir, primeiro resolva o chamado'
                 }
                 onPress={() => {
                   setDialog('delete');
@@ -368,7 +368,7 @@ export function TicketDetailScreen({
               />
               {canDelete(view.ticket) ? null : (
                 <Text variant="caption" tone="muted">
-                  Chamado em andamento não pode ser excluído. Resolva primeiro.
+                  Para excluir, primeiro resolva o chamado.
                 </Text>
               )}
             </View>
@@ -387,7 +387,7 @@ export function TicketDetailScreen({
         visible={dialog === 'delete'}
         title="Excluir chamado?"
         testID="confirm-delete"
-        message="Você pode desfazer logo depois de excluir."
+        message="Dá para desfazer logo em seguida."
         confirmLabel="Excluir"
         destructive
         loading={busy}
@@ -399,7 +399,7 @@ export function TicketDetailScreen({
       <ConfirmDialog
         visible={dialog === 'discard'}
         title="Descartar alteração?"
-        message="O chamado volta a ficar como está no servidor. O que não foi enviado se perde."
+        message="O chamado volta a ficar como estava antes desta alteração."
         confirmLabel="Descartar"
         destructive
         loading={busy}

@@ -2,9 +2,9 @@ import type { AppError, RuleCode } from '@/core/errors';
 
 const RULE_MESSAGE: Partial<Record<RuleCode, string>> = {
   invalid_transition: 'Essa mudança de status não é permitida para este chamado.',
-  ticket_in_progress: 'Chamado em andamento não pode ser excluído. Resolva primeiro.',
+  ticket_in_progress: 'Para excluir, primeiro resolva o chamado.',
   ticket_deleted: 'Este chamado foi excluído.',
-  undo_unavailable: 'Não deu mais para desfazer: a exclusão já foi enviada.',
+  undo_unavailable: 'Não dá mais para desfazer. A exclusão já foi enviada.',
 };
 
 export function ticketErrorMessage(error: AppError): string {
@@ -15,27 +15,26 @@ export function ticketErrorMessage(error: AppError): string {
   return 'Não foi possível concluir. Tente de novo.';
 }
 
-export const UNEXPECTED_SAVE_ERROR = 'Não foi possível salvar neste aparelho. Tente de novo.';
+export const UNEXPECTED_SAVE_ERROR = 'Não foi possível salvar. Tente de novo.';
 
 const SYNC_ERROR_MESSAGE: Readonly<Record<string, string>> = {
-  invalid_transition: 'O servidor não aceitou a mudança de status.',
+  invalid_transition: 'Essa mudança de status não é mais possível.',
   ticket_in_progress: 'O chamado está em andamento e não pode ser excluído.',
-  invalid_local_op: 'A alteração ficou num formato que o servidor não aceita.',
+  invalid_local_op: 'Esta alteração não pôde ser enviada.',
 };
 
 export function syncErrorMessage(code: string | null): string {
   return (
     (code === null ? undefined : SYNC_ERROR_MESSAGE[code]) ??
-    'O servidor recusou esta alteração várias vezes.'
+    'Tentamos enviar várias vezes, sem sucesso.'
   );
 }
 
 const SYNC_NOTICE_MESSAGE: Readonly<Record<string, string>> = {
-  deleted_elsewhere: 'Um chamado foi excluído em outro aparelho; a sua edição foi descartada.',
+  deleted_elsewhere: 'Um chamado que você editou foi excluído em outro celular.',
   status_changed_elsewhere:
-    'O status de um chamado mudou em outro aparelho; o resto da sua edição foi mantido.',
-  delete_cancelled_in_progress:
-    'Um chamado entrou em andamento antes da exclusão chegar; ele foi mantido.',
+    'O status de um chamado mudou em outro celular. Suas outras alterações foram mantidas.',
+  delete_cancelled_in_progress: 'Um chamado já estava com um profissional e não foi excluído.',
 };
 
 export function syncNoticeMessage(code: string): string | null {

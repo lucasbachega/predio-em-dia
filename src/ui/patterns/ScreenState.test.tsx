@@ -60,6 +60,6 @@ describe('ScreenState', () => {
         <Text>x</Text>
       </ScreenState>,
     );
-    expect(screen.getByText('Não foi possível carregar os dados.')).toBeOnTheScreen();
+    expect(screen.getByText('Não foi possível carregar.')).toBeOnTheScreen();
   });
 });

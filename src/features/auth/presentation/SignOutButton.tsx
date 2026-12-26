@@ -38,7 +38,7 @@ export function SignOutButton({
     <>
       <Button
         label={label}
-        accessibilityHint="Sai da conta e apaga os dados deste aparelho"
+        accessibilityHint="Sai e apaga os chamados salvos neste celular"
         icon="logout"
         variant="tertiary"
         onPress={() => void askToSignOut()}

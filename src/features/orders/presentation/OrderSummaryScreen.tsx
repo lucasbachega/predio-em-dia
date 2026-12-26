@@ -63,7 +63,7 @@ function Summary({ order }: { readonly order: OrderSummary }) {
       {order.notes === null ? null : <Field label="Observação" value={order.notes} />}
       <Field label="Pedido feito em" value={formatDateTime(order.createdAt)} />
       <Text variant="caption" tone="muted">
-        Simulação: nenhum profissional real é avisado e não há pagamento.
+        Demonstração: nenhum profissional é avisado e nada é cobrado.
       </Text>
     </View>
   );
@@ -120,10 +120,7 @@ export function OrderSummaryScreen({
     <Screen scrollable banner={<OfflineBanner visible={!online} />} testID="order-summary">
       <ScreenState
         status={status}
-        empty={{
-          title: 'Nenhum pedido ativo para este chamado',
-          message: 'Se o pedido foi cancelado, o chamado volta para aberto.',
-        }}
+        empty={{ title: 'Nenhum pedido ativo para este chamado' }}
         error={{ message: queryErrorMessage(order.error), onRetry: () => void order.refetch() }}
       >
         {data === null ? null : (

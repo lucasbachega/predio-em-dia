@@ -69,8 +69,8 @@ export function SignedInGate({ children }: { readonly children: ReactNode }): Re
     <Screen>
       {query.isError ? (
         <ErrorState
-          title="Não foi possível abrir os dados"
-          message="Os chamados deste aparelho não puderam ser lidos."
+          title="Não foi possível abrir seus chamados"
+          message="Tente de novo em alguns segundos."
           onRetry={() => void query.refetch()}
         />
       ) : (

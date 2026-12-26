@@ -30,12 +30,7 @@ export function LoginScreen(): React.JSX.Element {
   return (
     <Screen
       scrollable
-      banner={
-        <OfflineBanner
-          visible={!online}
-          message="Sem conexão. Conecte-se para entrar pela primeira vez."
-        />
-      }
+      banner={<OfflineBanner visible={!online} message="Sem internet. Conecte-se para entrar." />}
     >
       <View style={[styles.header, { gap: theme.spacing.sm, marginVertical: theme.spacing.xxl }]}>
         <Text variant="headline">Prédio em Dia</Text>
@@ -74,7 +69,7 @@ export function LoginScreen(): React.JSX.Element {
         onPress={() => void onSubmit()}
         loading={formState.isSubmitting}
         disabled={!online}
-        accessibilityHint={online ? undefined : 'Disponível quando houver conexão'}
+        accessibilityHint={online ? undefined : 'Precisa de internet'}
         testID="login-submit"
       />
     </Screen>

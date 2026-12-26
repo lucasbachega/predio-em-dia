@@ -6,9 +6,9 @@ import { SyncStatusBadge } from './SyncStatusBadge';
 
 describe('SyncStatusBadge', () => {
   it.each([
-    ['pending', 'Sincronização: Pendente'],
-    ['syncing', 'Sincronização: Enviando'],
-    ['failed', 'Sincronização: Falhou ao enviar'],
+    ['pending', 'Envio: Pendente'],
+    ['syncing', 'Envio: Enviando'],
+    ['failed', 'Envio: Não enviado'],
   ] as const)('%s tem rótulo acessível', async (status, label) => {
     await renderWithUi(<SyncStatusBadge status={status} />);
     expect(screen.getByLabelText(label)).toBeOnTheScreen();

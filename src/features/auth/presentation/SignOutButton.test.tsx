@@ -21,7 +21,7 @@ describe('SignOutButton', () => {
 
     expect(
       await screen.findByText(
-        '2 alterações ainda não foram enviadas. Se sair agora, elas serão apagadas deste aparelho.',
+        'Você tem 2 alterações que ainda não foram enviadas. Se sair agora, elas se perdem.',
       ),
     ).toBeOnTheScreen();
     expect(service.signOut).not.toHaveBeenCalled();

@@ -5,17 +5,14 @@ export function signInErrorMessage(error: SignInError): string {
     case 'invalid_credentials':
       return 'E-mail ou senha incorretos.';
     case 'network':
-      return 'Sem conexão. Conecte-se à internet para entrar.';
+      return 'Sem internet. Conecte-se para entrar.';
     case 'unexpected':
-      return 'Não foi possível entrar agora. Tente de novo em instantes.';
+      return 'Não foi possível entrar agora. Tente de novo.';
   }
 }
 
 export function signOutWarning(pendingChanges: number): string {
-  if (pendingChanges === 0) return 'Você precisará entrar de novo para ver seus chamados.';
-  const plural =
-    pendingChanges === 1
-      ? 'alteração ainda não foi enviada'
-      : 'alterações ainda não foram enviadas';
-  return `${pendingChanges} ${plural}. Se sair agora, elas serão apagadas deste aparelho.`;
+  if (pendingChanges === 0) return 'Para ver seus chamados de novo, você vai precisar entrar.';
+  const changes = pendingChanges === 1 ? '1 alteração' : `${String(pendingChanges)} alterações`;
+  return `Você tem ${changes} que ainda não ${pendingChanges === 1 ? 'foi enviada' : 'foram enviadas'}. Se sair agora, elas se perdem.`;
 }

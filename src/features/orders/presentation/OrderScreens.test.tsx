@@ -71,9 +71,7 @@ describe('ProfessionalsScreen', () => {
       { harness },
     );
 
-    expect(
-      await screen.findByText('Sem conexão. Chamar um profissional precisa de internet.'),
-    ).toBeOnTheScreen();
+    expect(await screen.findByText('Sem internet. Conecte-se para continuar.')).toBeOnTheScreen();
 
     harness.connectivity.set(true);
     await fireEvent.press(screen.getByRole('button', { name: 'Tentar de novo' }));
@@ -135,7 +133,7 @@ describe('RequestServiceScreen', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Confirmar pedido' }));
 
     expect(
-      await screen.findByText('Este chamado não está mais aberto; talvez já tenha um pedido.'),
+      await screen.findByText('Este chamado não está mais aberto. Ele pode já ter um pedido.'),
     ).toBeOnTheScreen();
     expect(onDone).not.toHaveBeenCalled();
   });

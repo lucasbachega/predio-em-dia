@@ -92,7 +92,7 @@ export function TicketListScreen({ onOpen, onCreate }: TicketListScreenProps): R
               : empty
           }
           error={{
-            message: 'Não foi possível ler os chamados deste aparelho.',
+            message: 'Não foi possível carregar os chamados.',
             onRetry: () => void query.refetch(),
           }}
         >

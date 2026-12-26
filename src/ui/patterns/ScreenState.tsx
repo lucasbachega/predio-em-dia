@@ -52,7 +52,7 @@ export function ScreenState({
         </View>
       );
     case 'error':
-      return <ErrorState {...(error ?? { message: 'Não foi possível carregar os dados.' })} />;
+      return <ErrorState {...(error ?? { message: 'Não foi possível carregar.' })} />;
     case 'empty':
       return <EmptyState {...empty} />;
     case 'ready':

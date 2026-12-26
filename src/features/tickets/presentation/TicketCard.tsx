@@ -10,7 +10,7 @@ const SYNC_SPOKEN = {
   synced: '',
   pending: ', pendente de envio',
   syncing: ', enviando',
-  failed: ', falhou ao enviar',
+  failed: ', não enviado',
 };
 
 export function TicketCard({

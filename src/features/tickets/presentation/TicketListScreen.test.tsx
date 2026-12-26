@@ -84,9 +84,7 @@ describe('TicketListScreen', () => {
       harness,
     });
 
-    expect(
-      await screen.findByText('Não foi possível ler os chamados deste aparelho.'),
-    ).toBeOnTheScreen();
+    expect(await screen.findByText('Não foi possível carregar os chamados.')).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Tentar de novo' })).toBeOnTheScreen();
   });
 
@@ -98,7 +96,9 @@ describe('TicketListScreen', () => {
     await harness.service.create(TICKET_FORM);
     await harness.engine.syncNow();
 
-    expect(await screen.findByText('1 alteração aguardando conexão')).toBeOnTheScreen();
+    expect(
+      await screen.findByText('1 alteração para enviar quando a internet voltar'),
+    ).toBeOnTheScreen();
     expect(screen.getByLabelText(/pendente de envio$/)).toBeOnTheScreen();
 
     harness.connectivity.set(true);

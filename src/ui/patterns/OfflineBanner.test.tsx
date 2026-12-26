@@ -8,7 +8,9 @@ describe('OfflineBanner', () => {
   it('anuncia a falta de conexão quando visível', async () => {
     await renderWithUi(<OfflineBanner visible />);
     expect(screen.getByRole('alert')).toBeOnTheScreen();
-    expect(screen.getByText('Sem conexão: as alterações serão enviadas depois.')).toBeOnTheScreen();
+    expect(
+      screen.getByText('Sem internet. Suas alterações ficam salvas e são enviadas depois.'),
+    ).toBeOnTheScreen();
   });
 
   it('não ocupa espaço quando online', async () => {

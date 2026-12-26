@@ -25,7 +25,7 @@ describe('TicketDetailScreen', () => {
     await setup();
     expect(screen.getByLabelText('Status: Aberto')).toBeOnTheScreen();
     expect(screen.getByText('Urgência alta')).toBeOnTheScreen();
-    expect(screen.getByLabelText('Sincronização: Pendente')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Envio: Pendente')).toBeOnTheScreen();
     expect(screen.getByText('Portões e serralheria')).toBeOnTheScreen();
   });
 
@@ -63,9 +63,7 @@ describe('TicketDetailScreen', () => {
 
     await fireEvent.press(screen.getByRole('button', { name: 'Excluir' }));
     const dialog = await screen.findByTestId('confirm-delete');
-    expect(
-      within(dialog).getByText('Você pode desfazer logo depois de excluir.'),
-    ).toBeOnTheScreen();
+    expect(within(dialog).getByText('Dá para desfazer logo em seguida.')).toBeOnTheScreen();
     await fireEvent.press(within(dialog).getByRole('button', { name: 'Excluir' }));
 
     expect(onDeleted).toHaveBeenCalledTimes(1);
@@ -107,9 +105,7 @@ describe('TicketDetailScreen', () => {
 
     expect(await screen.findByText('Carlos Serralheiro')).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Excluir' })).toBeDisabled();
-    expect(
-      screen.getByText('Chamado em andamento não pode ser excluído. Resolva primeiro.'),
-    ).toBeOnTheScreen();
+    expect(screen.getByText('Para excluir, primeiro resolva o chamado.')).toBeOnTheScreen();
   });
 
   it('chamado inexistente mostra "não encontrado"', async () => {
@@ -141,7 +137,7 @@ describe('TicketDetailScreen', () => {
 
     it('explica o erro e "tentar de novo" envia', async () => {
       const { harness, ticket } = await failed();
-      expect(screen.getByText('O servidor não aceitou a mudança de status.')).toBeOnTheScreen();
+      expect(screen.getByText('Essa mudança de status não é mais possível.')).toBeOnTheScreen();
 
       await fireEvent.press(screen.getByRole('button', { name: 'Tentar de novo' }));
 
@@ -171,9 +167,7 @@ describe('TicketDetailScreen', () => {
       await fireEvent.press(within(dialog).getByRole('button', { name: 'Descartar' }));
 
       expect(
-        await screen.findByText(
-          'Conecte-se à internet para descartar: o app precisa buscar a versão do servidor.',
-        ),
+        await screen.findByText('Sem internet. Conecte-se para descartar a alteração.'),
       ).toBeOnTheScreen();
     });
   });
