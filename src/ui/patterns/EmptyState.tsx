@@ -24,7 +24,14 @@ export function EmptyState({
       style={[styles.root, { gap: theme.spacing.md, padding: theme.spacing.xl }]}
       testID="empty-state"
     >
-      <Icon name={icon} size={48} tone="muted" />
+      <View
+        style={[
+          styles.badge,
+          { backgroundColor: theme.colors.primaryContainer, borderRadius: theme.radius.pill },
+        ]}
+      >
+        <Icon name={icon} size={32} tone="primary" />
+      </View>
       <Text variant="title" align="center">
         {title}
       </Text>
@@ -40,4 +47,5 @@ export function EmptyState({
 
 const styles = StyleSheet.create({
   root: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  badge: { width: 72, height: 72, alignItems: 'center', justifyContent: 'center' },
 });

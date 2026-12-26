@@ -8,6 +8,9 @@ import { formatCents } from '@/core/money';
 import {
   Button,
   ConfirmDialog,
+  Icon,
+  InfoRow,
+  Section,
   OfflineBanner,
   Screen,
   ScreenState,
@@ -24,23 +27,19 @@ import { formatLongDate, formatRating, PERIOD_LABEL } from './labels';
 import { orderErrorMessage, queryErrorMessage } from './messages';
 import { orderKeys, useActiveOrder, useOrderService } from './OrdersProvider';
 
-function Field({ label, value }: { readonly label: string; readonly value: string }) {
-  return (
-    <View>
-      <Text variant="caption" tone="muted">
-        {label}
-      </Text>
-      <Text>{value}</Text>
-    </View>
-  );
-}
-
 function Summary({ order }: { readonly order: OrderSummary }) {
   const theme = useAppTheme();
   return (
-    <View style={{ gap: theme.spacing.md }}>
-      <View style={{ gap: theme.spacing.xs }}>
-        <Text variant="caption" tone="muted">
+    <View style={{ gap: theme.spacing.lg }}>
+      <View
+        style={{
+          gap: theme.spacing.xs,
+          padding: theme.spacing.lg,
+          borderRadius: theme.radius.lg,
+          backgroundColor: theme.colors.primaryContainer,
+        }}
+      >
+        <Text variant="caption" tone="primary">
           Protocolo
         </Text>
         <Text variant="headline" selectable testID="order-protocol">
@@ -48,21 +47,26 @@ function Summary({ order }: { readonly order: OrderSummary }) {
         </Text>
         <Tag label="Solicitado" tone="primary" accessibilityLabel="Status do pedido: solicitado" />
       </View>
-      <Field
-        label="Profissional"
-        value={`${order.professional.name} · ${formatRating(order.professional.rating)} · ${order.professional.region}`}
-      />
-      <Field
-        label="Data e turno preferidos"
-        value={`${formatLongDate(order.preferredDate)} · ${PERIOD_LABEL[order.preferredPeriod]}`}
-      />
-      <Field
-        label="Preço de referência"
-        value={`A partir de ${formatCents(order.priceFromCents)}`}
-      />
-      {order.notes === null ? null : <Field label="Observação" value={order.notes} />}
-      <Field label="Pedido feito em" value={formatDateTime(order.createdAt)} />
-      <Text variant="caption" tone="muted">
+      <Section title="Pedido">
+        <InfoRow
+          icon={<Icon name="professional" size={20} tone="muted" />}
+          label="Profissional"
+          value={`${order.professional.name} · ${formatRating(order.professional.rating)} · ${order.professional.region}`}
+        />
+        <InfoRow
+          icon={<Icon name="calendar" size={20} tone="muted" />}
+          label="Data e turno preferidos"
+          value={`${formatLongDate(order.preferredDate)} · ${PERIOD_LABEL[order.preferredPeriod]}`}
+        />
+        <InfoRow
+          icon={<Icon name="receipt" size={20} tone="muted" />}
+          label="Preço de referência"
+          value={`A partir de ${formatCents(order.priceFromCents)}`}
+        />
+        {order.notes === null ? null : <InfoRow label="Observação" value={order.notes} />}
+        <InfoRow label="Pedido feito em" value={formatDateTime(order.createdAt)} />
+      </Section>
+      <Text variant="caption" tone="muted" align="center">
         Demonstração: nenhum profissional é avisado e nada é cobrado.
       </Text>
     </View>
@@ -128,7 +132,7 @@ export function OrderSummaryScreen({
             <Summary order={data} />
             <Button
               label="Cancelar pedido"
-              variant="danger"
+              variant="destructive"
               disabled={busy || !online}
               accessibilityHint={online ? undefined : 'Precisa de internet para cancelar'}
               onPress={() => {

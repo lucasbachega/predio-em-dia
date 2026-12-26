@@ -14,6 +14,7 @@ import {
   OfflineBanner,
   Screen,
   ScreenState,
+  Section,
   SegmentedControl,
   Text,
   useAppTheme,
@@ -165,7 +166,7 @@ export function RequestServiceScreen({
       >
         {professional === undefined ? null : (
           <View style={{ gap: theme.spacing.lg }}>
-            <View style={{ gap: theme.spacing.xs }}>
+            <Section>
               <Text variant="title">{professional.name}</Text>
               <Text variant="caption" tone="muted">
                 {`${formatRating(professional.rating, professional.reviewsCount)} · ${professional.region}`}
@@ -175,7 +176,7 @@ export function RequestServiceScreen({
                 tone="primary"
               >{`A partir de ${formatCents(professional.priceFromCents)}`}</Text>
               <Text variant="caption" tone="muted">{`Chamado: ${ticket.title}`}</Text>
-            </View>
+            </Section>
 
             <DateField control={control} dates={dates} />
             <PeriodField control={control} />
@@ -190,7 +191,7 @@ export function RequestServiceScreen({
               testID="order-notes"
             />
 
-            <Text variant="caption" tone="muted">
+            <Text variant="caption" tone="muted" align="center">
               Demonstração: nenhum profissional é avisado e nada é cobrado.
             </Text>
             <Button

@@ -4,7 +4,7 @@ import { useForm } from 'react-hook-form';
 import { StyleSheet, View } from 'react-native';
 
 import { useIsOnline } from '@/core/ConnectivityProvider';
-import { Button, FormTextField, OfflineBanner, Screen, Text, useAppTheme } from '@/ui';
+import { Button, FormTextField, Icon, OfflineBanner, Screen, Text, useAppTheme } from '@/ui';
 
 import { credentialsSchema, type Credentials, type CredentialsInput } from '../domain';
 
@@ -32,9 +32,19 @@ export function LoginScreen(): React.JSX.Element {
       scrollable
       banner={<OfflineBanner visible={!online} message="Sem internet. Conecte-se para entrar." />}
     >
-      <View style={[styles.header, { gap: theme.spacing.sm, marginVertical: theme.spacing.xxl }]}>
-        <Text variant="headline">Prédio em Dia</Text>
-        <Text tone="muted">Os consertos do prédio numa lista só, mesmo sem sinal.</Text>
+      <View style={[styles.header, { gap: theme.spacing.md, marginVertical: theme.spacing.xxl }]}>
+        <View
+          style={[
+            styles.mark,
+            { backgroundColor: theme.colors.primaryContainer, borderRadius: theme.radius.lg },
+          ]}
+        >
+          <Icon name="building" size={32} tone="primary" />
+        </View>
+        <View style={{ gap: theme.spacing.xs }}>
+          <Text variant="headline">Prédio em Dia</Text>
+          <Text tone="muted">Os consertos do prédio numa lista só, mesmo sem sinal.</Text>
+        </View>
       </View>
 
       <FormTextField
@@ -78,4 +88,5 @@ export function LoginScreen(): React.JSX.Element {
 
 const styles = StyleSheet.create({
   header: { alignItems: 'flex-start' },
+  mark: { width: 56, height: 56, alignItems: 'center', justifyContent: 'center' },
 });

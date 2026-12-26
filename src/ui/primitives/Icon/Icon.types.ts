@@ -25,6 +25,8 @@ export const ICONS = {
   gates: 'gate',
   painting: 'format-paint',
   cleaning: 'broom',
+  building: 'office-building-outline',
+  receipt: 'receipt-text-outline',
 } as const;
 
 export type IconName = keyof typeof ICONS;

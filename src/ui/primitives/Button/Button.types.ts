@@ -1,6 +1,7 @@
 import type { IconName } from '../Icon/Icon.types';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'tertiary' | 'danger';
+// destructive: ação destrutiva secundária (texto em vermelho, sem preenchimento).
+export type ButtonVariant = 'primary' | 'secondary' | 'tertiary' | 'danger' | 'destructive';
 
 export interface ButtonProps {
   readonly label: string;

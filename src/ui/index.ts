@@ -25,5 +25,6 @@ export * from './patterns/FormField';
 export * from './patterns/OfflineBanner';
 export * from './patterns/Screen';
 export * from './patterns/ScreenState';
+export * from './patterns/Section';
 export * from './patterns/SyncStatusBadge';
 export * from './patterns/Tag';

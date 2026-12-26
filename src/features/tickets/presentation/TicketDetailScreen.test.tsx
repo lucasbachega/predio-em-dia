@@ -61,7 +61,7 @@ describe('TicketDetailScreen', () => {
   it('exclui depois de confirmar e permite desfazer', async () => {
     const { harness, ticket, onDeleted } = await setup();
 
-    await fireEvent.press(screen.getByRole('button', { name: 'Excluir' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Excluir chamado' }));
     const dialog = await screen.findByTestId('confirm-delete');
     expect(within(dialog).getByText('Dá para desfazer logo em seguida.')).toBeOnTheScreen();
     await fireEvent.press(within(dialog).getByRole('button', { name: 'Excluir' }));
@@ -78,7 +78,7 @@ describe('TicketDetailScreen', () => {
   it('cancelar a exclusão mantém o chamado', async () => {
     const { harness, ticket, onDeleted } = await setup();
 
-    await fireEvent.press(screen.getByRole('button', { name: 'Excluir' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Excluir chamado' }));
     const dialog = await screen.findByTestId('confirm-delete');
     await fireEvent.press(within(dialog).getByRole('button', { name: 'Cancelar' }));
 
@@ -88,7 +88,7 @@ describe('TicketDetailScreen', () => {
 
   it('editar chama a navegação', async () => {
     const { onEdit } = await setup();
-    await fireEvent.press(screen.getByRole('button', { name: 'Editar' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Editar chamado' }));
     expect(onEdit).toHaveBeenCalledTimes(1);
   });
 
@@ -104,7 +104,7 @@ describe('TicketDetailScreen', () => {
     );
 
     expect(await screen.findByText('Carlos Serralheiro')).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: 'Excluir' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Excluir chamado' })).toBeDisabled();
     expect(screen.getByText('Para excluir, primeiro resolva o chamado.')).toBeOnTheScreen();
   });
 

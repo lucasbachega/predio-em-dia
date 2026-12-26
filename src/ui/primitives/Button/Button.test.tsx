@@ -36,7 +36,7 @@ describe('Button', () => {
     expect(button).toBeDisabled();
   });
 
-  it.each(['primary', 'secondary', 'tertiary', 'danger'] as const)(
+  it.each(['primary', 'secondary', 'tertiary', 'danger', 'destructive'] as const)(
     'renderiza a variante %s',
     async (variant) => {
       await renderWithUi(<Button label="Ação" onPress={jest.fn()} variant={variant} icon="add" />);

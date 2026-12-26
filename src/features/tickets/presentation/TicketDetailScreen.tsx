@@ -8,6 +8,9 @@ import { formatCents } from '@/core/money';
 import {
   Button,
   ConfirmDialog,
+  Icon,
+  InfoRow,
+  Section,
   OfflineBanner,
   Screen,
   ScreenState,
@@ -36,47 +39,62 @@ import { useTicket, useTicketService, useTicketSync } from './TicketsProvider';
 
 const UNDO_SNACKBAR_MS = 6_000;
 
-function Field({ label, value }: { readonly label: string; readonly value: string }) {
+function Details({ ticket }: { readonly ticket: Ticket }) {
   return (
-    <View>
-      <Text variant="caption" tone="muted">
-        {label}
-      </Text>
-      <Text>{value}</Text>
-    </View>
+    <Section title="Detalhes">
+      <InfoRow
+        icon={<Icon name="location" size={20} tone="muted" />}
+        label="Local"
+        value={ticket.location}
+      />
+      <InfoRow
+        icon={<Icon name={ticket.category} size={20} tone="muted" />}
+        label="Categoria"
+        value={CATEGORY_LABEL[ticket.category]}
+      />
+      <InfoRow
+        icon={<Icon name="calendar" size={20} tone="muted" />}
+        label="Aberto em"
+        value={formatDateTime(ticket.createdAt)}
+      />
+      {ticket.assignedProfessionalName === null ? null : (
+        <InfoRow
+          icon={<Icon name="professional" size={20} tone="muted" />}
+          label="Profissional"
+          value={ticket.assignedProfessionalName}
+        />
+      )}
+      {ticket.description === null ? null : (
+        <InfoRow label="Descrição" value={ticket.description} />
+      )}
+    </Section>
   );
 }
 
-function Details({ ticket }: { readonly ticket: Ticket }) {
-  const theme = useAppTheme();
+function Resolution({ ticket }: { readonly ticket: Ticket }) {
+  if (ticket.status !== 'resolved') return null;
   return (
-    <View style={{ gap: theme.spacing.md }}>
-      <Field label="Local" value={ticket.location} />
-      <Field label="Categoria" value={CATEGORY_LABEL[ticket.category]} />
-      <Field label="Aberto em" value={formatDateTime(ticket.createdAt)} />
-      {ticket.description === null ? null : <Field label="Descrição" value={ticket.description} />}
-      {ticket.assignedProfessionalName === null ? null : (
-        <Field label="Profissional" value={ticket.assignedProfessionalName} />
+    <Section title="Resolução">
+      {ticket.resolvedAt === null ? null : (
+        <InfoRow
+          icon={<Icon name="check" size={20} tone="success" />}
+          label="Resolvido em"
+          value={formatDateTime(ticket.resolvedAt)}
+        />
       )}
-      {ticket.status === 'resolved' ? (
-        <>
-          {ticket.resolvedAt === null ? null : (
-            <Field label="Resolvido em" value={formatDateTime(ticket.resolvedAt)} />
-          )}
-          <Field
-            label="Custo"
-            value={
-              ticket.resolutionCostCents === null
-                ? 'Não informado'
-                : formatCents(ticket.resolutionCostCents)
-            }
-          />
-          {ticket.resolutionNote === null ? null : (
-            <Field label="Observação" value={ticket.resolutionNote} />
-          )}
-        </>
-      ) : null}
-    </View>
+      <InfoRow
+        icon={<Icon name="receipt" size={20} tone="muted" />}
+        label="Custo"
+        value={
+          ticket.resolutionCostCents === null
+            ? 'Não informado'
+            : formatCents(ticket.resolutionCostCents)
+        }
+      />
+      {ticket.resolutionNote === null ? null : (
+        <InfoRow label="Observação" value={ticket.resolutionNote} />
+      )}
+    </Section>
   );
 }
 
@@ -96,16 +114,18 @@ function SyncFailure({
     <View
       style={{
         gap: theme.spacing.sm,
-        padding: theme.spacing.md,
-        borderRadius: theme.radius.md,
-        borderWidth: 1,
-        borderColor: theme.colors.danger,
+        padding: theme.spacing.lg,
+        borderRadius: theme.radius.lg,
+        backgroundColor: theme.colors.dangerContainer,
       }}
       testID="sync-failure"
     >
-      <Text variant="bodyStrong" tone="danger">
-        Esta alteração não foi enviada
-      </Text>
+      <View style={[styles.row, { gap: theme.spacing.sm }]}>
+        <Icon name="syncError" size={20} tone="danger" />
+        <Text variant="bodyStrong" tone="danger">
+          Esta alteração não foi enviada
+        </Text>
+      </View>
       <Text>{syncErrorMessage(view.syncError)}</Text>
       <View style={[styles.row, { gap: theme.spacing.sm }]}>
         <Button
@@ -315,8 +335,9 @@ export function TicketDetailScreen({
             ) : null}
 
             <Details ticket={view.ticket} />
+            <Resolution ticket={view.ticket} />
 
-            <View style={{ gap: theme.spacing.sm }}>
+            <View style={{ gap: theme.spacing.sm, marginTop: theme.spacing.xs }}>
               <ProfessionalAction
                 ticket={view.ticket}
                 online={online}
@@ -346,7 +367,7 @@ export function TicketDetailScreen({
                 />
               ) : null}
               <Button
-                label="Editar"
+                label="Editar chamado"
                 icon="edit"
                 variant="secondary"
                 disabled={busy}
@@ -354,9 +375,9 @@ export function TicketDetailScreen({
                 testID="ticket-edit"
               />
               <Button
-                label="Excluir"
+                label="Excluir chamado"
                 icon="delete"
-                variant="danger"
+                variant="destructive"
                 disabled={busy || !canDelete(view.ticket)}
                 accessibilityHint={
                   canDelete(view.ticket) ? undefined : 'Para excluir, primeiro resolva o chamado'
@@ -367,7 +388,7 @@ export function TicketDetailScreen({
                 testID="ticket-delete"
               />
               {canDelete(view.ticket) ? null : (
-                <Text variant="caption" tone="muted">
+                <Text variant="caption" tone="muted" align="center">
                   Para excluir, primeiro resolva o chamado.
                 </Text>
               )}

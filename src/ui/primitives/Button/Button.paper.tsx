@@ -11,6 +11,7 @@ const MODE = {
   secondary: 'outlined',
   tertiary: 'text',
   danger: 'contained',
+  destructive: 'text',
 } as const satisfies Record<ButtonVariant, 'contained' | 'outlined' | 'text'>;
 
 export function Button({
@@ -36,7 +37,13 @@ export function Button({
       loading={loading}
       disabled={disabled || loading}
       buttonColor={isDanger ? theme.colors.danger : undefined}
-      textColor={isDanger ? theme.colors.onPrimary : undefined}
+      textColor={
+        isDanger
+          ? theme.colors.onPrimary
+          : variant === 'destructive'
+            ? theme.colors.danger
+            : undefined
+      }
       contentStyle={size === 'lg' ? styles.large : styles.medium}
       style={fullWidth ? styles.fullWidth : undefined}
       // O Paper sobrescreve accessibilityState, então o "ocupado" vai no rótulo.
