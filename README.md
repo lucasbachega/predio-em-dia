@@ -130,7 +130,7 @@ O perfil `preview` gera um APK de distribuição interna com o nome "Prédio em 
 | **Regras de negócio no Postgres**                                                    | Transições de status, limites de campos e o "um pedido ativo por chamado" ficam em funções SQL e constraints. O app valida para dar uma boa experiência, mas quem decide é o banco.                                                                                                                                                                                                                            |
 | **Supabase**                                                                         | Auth, Postgres com RLS e Edge Functions num serviço só, com plano grátis e CLI para migrações. Evita escrever e hospedar uma API do zero para um MVP.                                                                                                                                                                                                                                                          |
 | **Uma Edge Function (`sync-push`) para as escritas da fila**                         | Recebe o lote, valida com os mesmos contratos zod que o app usa e chama a função SQL. O pedido ao Gisul usa RPC direto, porque é uma chamada só e online.                                                                                                                                                                                                                                                      |
-| **Features com pastas por papel: screens, components, hooks, model, services, data** | Regras puras ficam testáveis sem React nem banco. Portas só nas fronteiras de I/O (banco local, rede, backend). As fronteiras são verificadas pelo ESLint: uma feature não importa outra, e só `src/components` importa o React Native Paper.                                                                                                                                                                  |
+| **Features com pastas por papel: screens, components, hooks, model, services, data** | Regras puras (`model`) ficam testáveis sem React nem banco. Portas só nas fronteiras de I/O. O ESLint barra feature importando outra feature, `model` importando React ou banco, e o Paper fora de `src/components`.                                                                                                                                                                                           |
 | **React Native Paper atrás de uma camada própria (`src/components`)**                | As telas usam `Button`, `TextField`, `Card` etc. do app. Trocar o Paper pelo design system do Gisul mexe em uma pasta, não nas telas.                                                                                                                                                                                                                                                                          |
 | **TanStack Query para leitura, com atualização otimista no cache**                   | As telas leem por queries. Depois de cada escrita, o resultado entra no cache na hora e uma releitura do SQLite confirma em seguida.                                                                                                                                                                                                                                                                           |
 | **TypeScript estrito e zod nas fronteiras**                                          | `strict-type-checked` no lint, tipos com marca para IDs e validação em runtime de tudo que vem da rede ou do banco.                                                                                                                                                                                                                                                                                            |
@@ -219,38 +219,21 @@ Transições de status permitidas: `open → resolved`, `in_progress → resolve
 
 ## 5. Como eu mediria o sucesso
 
-**Métrica principal:** chamados resolvidos por prédio ativo por mês. Ela só cresce se o síndico registra, acompanha e fecha os consertos pelo app.
-
-**Uso e retenção**
-
-- Ativação: síndicos que criam 3 ou mais chamados na primeira semana.
-- Retenção: prédios com pelo menos um chamado novo em cada um dos últimos 3 meses.
-- Tempo até resolver: mediana entre abertura e resolução, por urgência.
-
-**Impacto para o Gisul**
-
-- Conversão: percentual de chamados que viram pedido no Gisul.
-- Recorrência: pedidos por prédio por trimestre e percentual de prédios com mais de um pedido.
-- Pedidos cancelados ou refeitos com outro profissional, como sinal de problema na escolha.
-
-**Saúde técnica**
-
-- Percentual de operações que chegam ao servidor na primeira tentativa e tempo médio na fila.
-- Operações que terminam em falha definitiva ou conflito (deveria ficar perto de zero).
-- Taxa de crash e tempo de abertura do app.
-
-Para medir, eu registraria eventos de produto (chamado criado, resolvido, pedido feito) sem conteúdo dos chamados, e usaria um serviço de crash como o Sentry.
+- **Principal:** chamados resolvidos por prédio ativo por mês.
+- **Retenção:** prédios com chamado novo em cada um dos últimos 3 meses.
+- **Para o Gisul:** percentual de chamados que viram pedido e pedidos por prédio por trimestre.
+- **Saúde técnica:** operações enviadas na primeira tentativa, falhas definitivas da fila e taxa de crash.
 
 ## Requisitos do desafio
 
-| Requisito                                       | Onde está                                                                                            |
-| ----------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| Login com sessão guardada de forma segura       | Supabase Auth + sessão cifrada com chave no Keychain/Keystore (`src/features/auth`)                  |
-| Cadastro no backend com criar, editar e excluir | Chamados (`src/features/tickets`), sincronizados com o Postgres. A exclusão tem "Desfazer"           |
-| Pelo menos um fluxo offline                     | Criar, editar, resolver, reabrir e excluir funcionam sem internet (`src/modules/offline`)            |
-| Estados de carregando, vazio e erro             | `ScreenState` em todas as telas, com skeleton, vazio com ação e erro com "Tentar de novo"            |
-| Testes nas partes críticas                      | Fila, regras do domínio, conflitos, sessão cifrada, telas principais e banco (ver [Testes](#testes)) |
-| iOS e Android                                   | Expo SDK 58 com development build nas duas plataformas. APK pelo EAS (perfil `preview`)              |
+| Requisito                                       | Onde está                                                                                              |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Login com sessão guardada de forma segura       | Supabase Auth + sessão cifrada com chave no Keychain/Keystore (`src/features/auth`)                    |
+| Cadastro no backend com criar, editar e excluir | Chamados (`src/features/tickets`), sincronizados com o Postgres. A exclusão tem "Desfazer"             |
+| Pelo menos um fluxo offline                     | Criar, editar, resolver, reabrir e excluir funcionam sem internet (`src/modules/offline`)              |
+| Estados de carregando, vazio e erro             | `ScreenState` em todas as telas, com skeleton, vazio com ação e erro com "Tentar de novo"              |
+| Testes nas partes críticas                      | Fila, regras de negócio, conflitos, sessão cifrada, telas, componentes e banco (ver [Testes](#testes)) |
+| iOS e Android                                   | Expo SDK 58 com development build nas duas plataformas. APK pelo EAS (perfil `preview`)                |
 
 ## Arquitetura
 
@@ -301,27 +284,6 @@ TicketCard/
 
 Arquivos sem tela (`model`, `services`, `data`, `modules`) ficam soltos, com o teste ao lado: `rules.ts` e `rules.test.ts`.
 
-**Onde colocar código novo**
-
-| Vou criar...                           | Fica em                                                                        |
-| -------------------------------------- | ------------------------------------------------------------------------------ |
-| Uma tela                               | `features/<feature>/screens/<Nome>Screen/` e uma rota em `src/app` que a monta |
-| Um componente usado só por uma feature | `features/<feature>/components/<Nome>/`                                        |
-| Um componente visual genérico          | `components/primitives/<Nome>/` ou `components/patterns/<Nome>/`               |
-| Uma regra de negócio ou validação      | `features/<feature>/model/`                                                    |
-| Um caso de uso                         | `features/<feature>/services/`                                                 |
-| Acesso a banco, API ou SDK             | `features/<feature>/data/`                                                     |
-| Um texto da interface                  | `features/<feature>/labels.ts` ou `messages.ts`                                |
-| Algo de infraestrutura sem tela        | `modules/<nome>/`                                                              |
-| Uma feature nova                       | Copie o formato de `features/orders` e exporte só o necessário no `index.ts`   |
-
-**Regras de dependência**, verificadas pelo ESLint:
-
-- `screens` e `components` usam `hooks` e `services`; `services` usa `model`; `data` implementa as portas de `services`.
-- `model` não importa React, Expo, Supabase nem SQLite.
-- Uma feature não importa outra. Quando uma tela precisa de duas features, a rota em `src/app` compõe as duas.
-- `components` e `modules` não importam features. Só `components` importa o React Native Paper.
-
 **Ambientes:** `development`, `preview` (homologação) e `production`, cada um com nome, bundle id e variáveis próprios (`app.config.ts` e `eas.json`).
 
 **CI:** a cada push e pull request, o GitHub Actions roda typecheck, lint, formatação e testes do app; checa e testa a Edge Function; sobe o Supabase, aplica as migrações, roda o pgTAP e confere se os tipos gerados batem com os do repositório.
@@ -330,14 +292,14 @@ Arquivos sem tela (`model`, `services`, `data`, `modules`) ficam soltos, com o t
 
 ## Testes
 
-| Camada        | Ferramenta                                          | O que cobre                                                                                                                |
-| ------------- | --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| Domínio       | Jest                                                | Transições de status, validação dos formulários, ordenação, conflitos, busca de profissionais, datas                       |
-| Fila offline  | Jest + SQLite real (`node:sqlite`) + servidor falso | Agrupamento de edições, retry, idempotência, conflito, sessão expirada, corrida entre envio e nova edição, pull com cursor |
-| Sessão        | Jest                                                | Cifragem, chave nova a cada gravação, limpeza no logout                                                                    |
-| Telas         | Jest + Testing Library                              | Lista, detalhe, formulários, pedido, login e estados de tela, usando os serviços reais sobre SQLite                        |
-| Banco         | pgTAP                                               | RLS, permissões, transições, idempotência, pedido e cancelamento                                                           |
-| Edge Function | Deno test                                           | Token ausente ou expirado, lote inválido, ordem das operações, conflito e rejeição definitiva                              |
+| Camada              | Ferramenta                                          | O que cobre                                                                                                                |
+| ------------------- | --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Regras              | Jest                                                | Transições de status, validação dos formulários, ordenação, conflitos, busca de profissionais, datas                       |
+| Fila offline        | Jest + SQLite real (`node:sqlite`) + servidor falso | Agrupamento de edições, retry, idempotência, conflito, sessão expirada, corrida entre envio e nova edição, pull com cursor |
+| Sessão              | Jest                                                | Cifragem, chave nova a cada gravação, limpeza no logout                                                                    |
+| Telas e componentes | Jest + Testing Library                              | Todas as telas e componentes, usando os serviços reais sobre SQLite                                                        |
+| Banco               | pgTAP                                               | RLS, permissões, transições, idempotência, pedido e cancelamento                                                           |
+| Edge Function       | Deno test                                           | Token ausente ou expirado, lote inválido, ordem das operações, conflito e rejeição definitiva                              |
 
 ```bash
 npm test             # app
