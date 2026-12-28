@@ -5,10 +5,10 @@ import { createFakeAuthService, SESSION } from '@tests/fakes/auth-service';
 import { renderWithUi } from '@tests/render-ui';
 import { createSyncHarness, userServicesFor } from '@tests/support/sync';
 import { TICKET_FORM } from '@tests/support/tickets';
-import { createChangeBus } from '@/shared/lib/change-bus';
+import { createChangeBus } from '@/modules/core/change-bus';
 import { AuthProvider, useAuth } from '@/features/auth';
 import { useTicketService } from '@/features/tickets';
-import { Text } from '@/shared/ui';
+import { Text } from '@/components';
 
 import { AppServicesContext, type SignedInServices } from '../AppServicesContext';
 import { SignedInGate } from './SignedInGate';

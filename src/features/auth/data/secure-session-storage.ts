@@ -1,6 +1,6 @@
 import aesjs from 'aes-js';
 
-import type { KeyValueStore } from '@/shared/lib/key-value-store';
+import type { KeyValueStore } from '@/modules/core/key-value-store';
 
 export interface SecureSessionStorageDeps {
   // Keychain/Keystore: guarda só a chave (32 bytes), bem abaixo do limite de ~2 KB.

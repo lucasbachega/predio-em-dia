@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { FlatList, RefreshControl, StyleSheet, View } from 'react-native';
 
-import { useIsOnline } from '@/shared/connectivity/ConnectivityProvider';
+import { useIsOnline } from '@/modules/connectivity/ConnectivityProvider';
 import {
   ActivityBar,
   AnimatedItem,
@@ -12,7 +12,7 @@ import {
   Text,
   useAppTheme,
   type ScreenStatus,
-} from '@/shared/ui';
+} from '@/components';
 
 import type { TicketView } from '../../services';
 import { compareForStatus, TICKET_STATUSES, type TicketId, type TicketStatus } from '../../model';

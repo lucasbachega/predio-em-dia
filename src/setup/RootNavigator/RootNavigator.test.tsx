@@ -4,7 +4,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { createFakeAuthService, SESSION } from '@tests/fakes/auth-service';
 import { AuthProvider, type AuthService } from '@/features/auth';
-import { Text, ThemeProvider } from '@/shared/ui';
+import { Text, ThemeProvider } from '@/components';
 
 import { RootNavigator } from './RootNavigator';
 

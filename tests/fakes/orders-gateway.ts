@@ -1,4 +1,4 @@
-import { err, ok } from '@/shared/lib/result';
+import { err, ok } from '@/modules/core/result';
 import type { OrdersGateway } from '@/features/orders/services';
 import type { OrderId, OrderSummary, Professional, ProfessionalId } from '@/features/orders/model';
 

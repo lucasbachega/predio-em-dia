@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet } from 'react-native';
 
-import { Button, ConfirmDialog, Text, useAppTheme, useFeedback } from '@/shared/ui';
+import { Button, ConfirmDialog, Text, useAppTheme, useFeedback } from '@/components';
 
 import { useAuth } from '../../hooks/AuthProvider';
 import { signOutWarning } from '../../messages';

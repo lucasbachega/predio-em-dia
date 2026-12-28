@@ -6,7 +6,7 @@ import {
   readText,
   type SqlRow,
   type SqlValue,
-} from '@/shared/db';
+} from '@/modules/database';
 
 import type { TicketRepository } from '../services/ticket-repository';
 import type { Ticket, TicketId } from '../model';

@@ -1,4 +1,4 @@
-import type { Brand } from '@/shared/lib/brand';
+import type { Brand } from '@/modules/core/brand';
 
 export type UserId = Brand<string, 'UserId'>;
 

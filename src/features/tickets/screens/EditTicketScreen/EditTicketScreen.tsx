@@ -1,6 +1,6 @@
-import { useIsOnline } from '@/shared/connectivity/ConnectivityProvider';
-import { devLogger } from '@/shared/lib/logger';
-import { OfflineBanner, Screen, ScreenState, useFeedback, type ScreenStatus } from '@/shared/ui';
+import { useIsOnline } from '@/modules/connectivity/ConnectivityProvider';
+import { devLogger } from '@/modules/core/logger';
+import { OfflineBanner, Screen, ScreenState, useFeedback, type ScreenStatus } from '@/components';
 
 import type { TicketFormValues, TicketId } from '../../model';
 

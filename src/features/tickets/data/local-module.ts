@@ -1,4 +1,4 @@
-import type { LocalModule } from '@/shared/db';
+import type { LocalModule } from '@/modules/database';
 
 export const ticketsLocalModule: LocalModule = {
   tables: ['tickets'],

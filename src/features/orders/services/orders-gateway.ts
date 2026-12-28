@@ -1,6 +1,6 @@
 import type { TicketCategory } from '@contracts/ticket.ts';
 
-import type { Result } from '@/shared/lib/result';
+import type { Result } from '@/modules/core/result';
 
 import type {
   OrderId,

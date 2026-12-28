@@ -11,7 +11,7 @@ import {
   Text,
   useAppTheme,
   type TextFieldHandle,
-} from '@/shared/ui';
+} from '@/components';
 
 import {
   ticketFormSchema,

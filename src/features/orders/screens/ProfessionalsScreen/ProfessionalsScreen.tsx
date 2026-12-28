@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { FlatList, View } from 'react-native';
 
-import { useIsOnline } from '@/shared/connectivity/ConnectivityProvider';
+import { useIsOnline } from '@/modules/connectivity/ConnectivityProvider';
 import {
   AnimatedItem,
   OfflineBanner,
@@ -11,7 +11,7 @@ import {
   Text,
   useAppTheme,
   type ScreenStatus,
-} from '@/shared/ui';
+} from '@/components';
 
 import { searchProfessionals, type ProfessionalId, type TicketForOrder } from '../../model';
 

@@ -3,7 +3,7 @@ import { useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { View } from 'react-native';
 
-import { Dialog, FormTextField, useAppTheme, type TextFieldHandle } from '@/shared/ui';
+import { Dialog, FormTextField, useAppTheme, type TextFieldHandle } from '@/components';
 
 import { resolutionFormSchema, type ResolutionInput, type ResolutionValues } from '../../model';
 

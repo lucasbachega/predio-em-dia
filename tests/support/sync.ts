@@ -2,7 +2,7 @@ import { createOrderService } from '@/features/orders/services';
 import { createTicketSyncControls } from '@/features/tickets/services';
 import { createTicketSyncAdapter } from '@/features/tickets/data/ticket-sync-adapter';
 import { createSqliteTicketRepository } from '@/features/tickets/data/sqlite-ticket-repository';
-import { createSyncEngine, type SyncEngine } from '@/shared/offline';
+import { createSyncEngine, type SyncEngine } from '@/modules/offline';
 
 import { createFakeConnectivity } from '../fakes/auth-service';
 import { createFakeOrdersGateway } from '../fakes/orders-gateway';

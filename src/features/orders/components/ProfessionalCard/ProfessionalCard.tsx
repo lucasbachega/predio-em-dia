@@ -1,7 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 
-import { formatCents } from '@/shared/lib/money';
-import { Card, Icon, Text, useAppTheme } from '@/shared/ui';
+import { formatCents } from '@/modules/core/money';
+import { Card, Icon, Text, useAppTheme } from '@/components';
 
 import type { Professional } from '../../model';
 

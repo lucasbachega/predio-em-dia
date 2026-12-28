@@ -14,7 +14,7 @@ module.exports = defineConfig([
       'node_modules/*',
       'supabase/functions/**',
       'coverage/*',
-      'src/shared/api/database.types.ts',
+      'src/modules/api/database.types.ts',
     ],
   },
   {
@@ -51,7 +51,7 @@ module.exports = defineConfig([
             {
               group: ['react-native-paper', 'react-native-paper/*'],
               message:
-                'Telas e features usam os componentes de @/shared/ui. O Paper só aparece dentro de src/shared/ui.',
+                'Telas e features usam os componentes de @/components. O Paper só aparece dentro de src/components.',
             },
           ],
         },
@@ -61,35 +61,36 @@ module.exports = defineConfig([
         {
           zones: [
             {
-              target: './src/shared/offline',
+              target: './src/modules/offline',
               from: './src/features',
               message: 'A fila é genérica e não conhece features.',
             },
             {
-              target: './src/shared/ui',
+              target: './src/components',
               from: [
                 './src/features',
-                './src/shared/offline',
-                './src/shared/db',
-                './src/shared/api',
+                './src/modules/offline',
+                './src/modules/database',
+                './src/modules/api',
               ],
-              message: 'O design system não depende de regras de negócio nem de infraestrutura.',
+              message: 'Os componentes não dependem de regras de negócio nem de infraestrutura.',
             },
             {
-              target: './src/shared/lib',
+              target: './src/modules/core',
               from: [
                 './src/features',
-                './src/shared/offline',
-                './src/shared/db',
-                './src/shared/api',
-                './src/shared/ui',
+                './src/components',
+                './src/modules/offline',
+                './src/modules/database',
+                './src/modules/api',
+                './src/modules/connectivity',
               ],
-              message: 'lib é a base: não importa nada acima dela.',
+              message: 'core é a base: não importa nada acima dele.',
             },
             {
-              target: './src/shared',
+              target: ['./src/modules', './src/components'],
               from: ['./src/features', './src/setup', './src/app'],
-              message: 'shared serve as features, nunca o contrário.',
+              message: 'components e modules servem as features, nunca o contrário.',
             },
             {
               target: './src/features',
@@ -109,10 +110,10 @@ module.exports = defineConfig([
             {
               target: './src/features/*/model/**/*',
               from: [
-                './src/shared/db',
-                './src/shared/offline',
-                './src/shared/ui',
-                './src/shared/api',
+                './src/modules/database',
+                './src/modules/offline',
+                './src/modules/api',
+                './src/components',
                 './src/app',
               ],
               message: 'O model é puro: só tipos, regras e schemas.',
@@ -139,7 +140,7 @@ module.exports = defineConfig([
     },
   },
   {
-    files: ['src/shared/ui/**/*.{ts,tsx}'],
+    files: ['src/components/**/*.{ts,tsx}'],
     rules: { 'no-restricted-imports': 'off' },
   },
   {

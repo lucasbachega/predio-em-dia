@@ -1,7 +1,7 @@
 import type { TicketPatch } from '@contracts/ticket.ts';
 
-import type { RuleCode } from '@/shared/lib/errors';
-import { err, ok, type Result } from '@/shared/lib/result';
+import type { RuleCode } from '@/modules/core/errors';
+import { err, ok, type Result } from '@/modules/core/result';
 
 import { canDelete, canTransition } from './rules';
 import type { ResolutionValues, TicketFormValues } from './schema';

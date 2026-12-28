@@ -1,8 +1,8 @@
 import { TicketCategory } from '@contracts/ticket.ts';
 import { z } from 'zod';
 
-import { err, ok } from '@/shared/lib/result';
-import type { AppSupabaseClient } from '@/shared/api/client';
+import { err, ok } from '@/modules/core/result';
+import type { AppSupabaseClient } from '@/modules/api/client';
 
 import type { OrderError, OrdersGateway } from '../services';
 import {

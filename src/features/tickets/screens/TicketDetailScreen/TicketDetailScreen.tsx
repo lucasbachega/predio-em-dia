@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { useIsOnline } from '@/shared/connectivity/ConnectivityProvider';
-import { formatDateTime } from '@/shared/lib/date';
-import { devLogger } from '@/shared/lib/logger';
-import { formatCents } from '@/shared/lib/money';
+import { useIsOnline } from '@/modules/connectivity/ConnectivityProvider';
+import { formatDateTime } from '@/modules/core/date';
+import { devLogger } from '@/modules/core/logger';
+import { formatCents } from '@/modules/core/money';
 import {
   Button,
   ConfirmDialog,
@@ -21,7 +21,7 @@ import {
   useAppTheme,
   useFeedback,
   type ScreenStatus,
-} from '@/shared/ui';
+} from '@/components';
 
 import type { TicketDetailView, TicketResult } from '../../services';
 import {

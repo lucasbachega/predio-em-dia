@@ -1,6 +1,6 @@
 # ADR-0002: Módulos por feature com portas só nas fronteiras de I/O
 
-- **Status:** aceita (2026-12-24). Nomes das pastas atualizados pela [ADR-0012](0012-pastas-features-shared-setup.md).
+- **Status:** aceita (2026-12-24). Nomes das pastas atualizados pela [ADR-0012](0012-pastas-app-components-features-modules-setup.md).
 
 ## Contexto
 

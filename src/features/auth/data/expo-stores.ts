@@ -2,7 +2,7 @@ import { getRandomBytes } from 'expo-crypto';
 import * as SecureStore from 'expo-secure-store';
 import Storage from 'expo-sqlite/kv-store';
 
-import type { KeyValueStore } from '@/shared/lib/key-value-store';
+import type { KeyValueStore } from '@/modules/core/key-value-store';
 
 import { createSecureSessionStorage } from './secure-session-storage';
 

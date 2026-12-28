@@ -4,9 +4,9 @@ import { useState } from 'react';
 import { useController, useForm, type Control } from 'react-hook-form';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
-import { useIsOnline } from '@/shared/connectivity/ConnectivityProvider';
-import { devLogger } from '@/shared/lib/logger';
-import { formatCents } from '@/shared/lib/money';
+import { useIsOnline } from '@/modules/connectivity/ConnectivityProvider';
+import { devLogger } from '@/modules/core/logger';
+import { formatCents } from '@/modules/core/money';
 import {
   Button,
   Chip,
@@ -20,7 +20,7 @@ import {
   useAppTheme,
   useFeedback,
   type ScreenStatus,
-} from '@/shared/ui';
+} from '@/components';
 
 import {
   availableDates,

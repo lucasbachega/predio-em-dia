@@ -5,7 +5,7 @@ import {
   TEST_USER,
   type FakeAuthMode,
 } from '@tests/fakes/supabase-auth-server';
-import { AUTH_STORAGE_KEY, createSupabase } from '@/shared/api/client';
+import { AUTH_STORAGE_KEY, createSupabase } from '@/modules/api/client';
 
 import { createSupabaseAuthGateway } from './supabase-auth-gateway';
 

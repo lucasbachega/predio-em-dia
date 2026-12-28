@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react-native';
 import * as SplashScreen from 'expo-splash-screen';
 
-import { Text } from '@/shared/ui';
+import { Text } from '@/components';
 
 import { AppProviders } from './AppProviders';
 

@@ -1,4 +1,4 @@
-import type { EmptyStateProps, IconTone, SelectOption } from '@/shared/ui';
+import type { EmptyStateProps, IconTone, SelectOption } from '@/components';
 
 import {
   TICKET_CATEGORIES,

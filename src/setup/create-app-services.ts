@@ -2,10 +2,10 @@ import { QueryClient } from '@tanstack/react-query';
 import { randomUUID } from 'expo-crypto';
 import { AppState } from 'react-native';
 
-import { createChangeBus, type ChangeBus } from '@/shared/lib/change-bus';
-import type { ConnectivityMonitor } from '@/shared/connectivity';
-import { readRuntimeConfig } from '@/shared/lib/env';
-import { devLogger } from '@/shared/lib/logger';
+import { createChangeBus, type ChangeBus } from '@/modules/core/change-bus';
+import type { ConnectivityMonitor } from '@/modules/connectivity';
+import { readRuntimeConfig } from '@/modules/core/env';
+import { devLogger } from '@/modules/core/logger';
 import {
   createOrderService,
   createSupabaseOrdersGateway,
@@ -28,17 +28,17 @@ import {
   type TicketService,
   type TicketSyncControls,
 } from '@/features/tickets';
-import { createNetInfoConnectivity } from '@/shared/connectivity/netinfo-connectivity';
-import { createLocalDatabase } from '@/shared/db';
-import { openExpoSqlite } from '@/shared/db/expo-sqlite-executor';
-import { AUTH_STORAGE_KEY, createSupabase, type AppSupabaseClient } from '@/shared/api/client';
-import { createSupabaseSyncTransport } from '@/shared/api/sync-transport';
+import { createNetInfoConnectivity } from '@/modules/connectivity/netinfo-connectivity';
+import { createLocalDatabase } from '@/modules/database';
+import { openExpoSqlite } from '@/modules/database/expo-sqlite-executor';
+import { AUTH_STORAGE_KEY, createSupabase, type AppSupabaseClient } from '@/modules/api/client';
+import { createSupabaseSyncTransport } from '@/modules/api/sync-transport';
 import {
   createOutboxStore,
   createSyncEngine,
   syncLocalModule,
   type SyncEngine,
-} from '@/shared/offline';
+} from '@/modules/offline';
 
 // Serviços que dependem dos dados locais do usuário: só existem depois do login.
 export interface UserServices {

@@ -3,7 +3,7 @@ import { useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { StyleSheet, View } from 'react-native';
 
-import { useIsOnline } from '@/shared/connectivity/ConnectivityProvider';
+import { useIsOnline } from '@/modules/connectivity/ConnectivityProvider';
 import {
   Button,
   FormTextField,
@@ -13,7 +13,7 @@ import {
   Text,
   useAppTheme,
   type TextFieldHandle,
-} from '@/shared/ui';
+} from '@/components';
 
 import { credentialsSchema, type Credentials, type CredentialsInput } from '../../model';
 

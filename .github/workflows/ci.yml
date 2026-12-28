@@ -46,5 +46,5 @@ jobs:
       - name: Tipos gerados sem divergência
         run: |
           npx supabase gen types typescript --local --schema public > /tmp/database.types.ts
-          npx prettier --stdin-filepath src/shared/api/database.types.ts < /tmp/database.types.ts > /tmp/database.formatted.ts
-          diff -u src/shared/api/database.types.ts /tmp/database.formatted.ts
+          npx prettier --stdin-filepath src/modules/api/database.types.ts < /tmp/database.types.ts > /tmp/database.formatted.ts
+          diff -u src/modules/api/database.types.ts /tmp/database.formatted.ts

@@ -1,5 +1,5 @@
-import type { Result } from '@/shared/lib/result';
-import type { DiscardError, SyncEngine, SyncStatus } from '@/shared/offline';
+import type { Result } from '@/modules/core/result';
+import type { DiscardError, SyncEngine, SyncStatus } from '@/modules/offline';
 
 import type { TicketId } from '../model';
 

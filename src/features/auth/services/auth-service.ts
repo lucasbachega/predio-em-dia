@@ -1,4 +1,4 @@
-import type { Result } from '@/shared/lib/result';
+import type { Result } from '@/modules/core/result';
 
 import type { AuthSession, Credentials } from '../model';
 

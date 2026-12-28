@@ -1,11 +1,11 @@
 import type { TicketCreateData } from '@contracts/ticket.ts';
 
-import type { ChangeBus } from '@/shared/lib/change-bus';
-import type { AppError, RuleCode } from '@/shared/lib/errors';
-import type { JsonObject } from '@/shared/lib/json';
-import { err, ok, type Result } from '@/shared/lib/result';
-import type { SqlExecutor, SqlRunner } from '@/shared/db';
-import type { EntitySyncState, OpKind, OutboxStore } from '@/shared/offline';
+import type { ChangeBus } from '@/modules/core/change-bus';
+import type { AppError, RuleCode } from '@/modules/core/errors';
+import type { JsonObject } from '@/modules/core/json';
+import { err, ok, type Result } from '@/modules/core/result';
+import type { SqlExecutor, SqlRunner } from '@/modules/database';
+import type { EntitySyncState, OpKind, OutboxStore } from '@/modules/offline';
 
 import {
   createTicket,

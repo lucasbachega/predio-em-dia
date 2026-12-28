@@ -1,7 +1,7 @@
 import type { TicketRecord } from '@contracts/ticket.ts';
 
 import type { TicketId } from '@/features/tickets/model';
-import { MAX_ATTEMPTS, type SyncNotice } from '@/shared/offline';
+import { MAX_ATTEMPTS, type SyncNotice } from '@/modules/offline';
 
 import { createSyncHarness, type SyncHarness } from '../../support/sync';
 import { TICKET_FORM } from '../../support/tickets';

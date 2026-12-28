@@ -1,4 +1,4 @@
-import { createSupabase } from '@/shared/api/client';
+import { createSupabase } from '@/modules/api/client';
 
 import { createMemoryStore } from './memory-store';
 

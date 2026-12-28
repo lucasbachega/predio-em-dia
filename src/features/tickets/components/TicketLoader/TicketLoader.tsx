@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-import { ErrorState, Screen, ScreenState } from '@/shared/ui';
+import { ErrorState, Screen, ScreenState } from '@/components';
 
 import type { Ticket, TicketId } from '../../model';
 

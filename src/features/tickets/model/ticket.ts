@@ -1,6 +1,6 @@
 import type { TicketCategory, TicketStatus, TicketUrgency } from '@contracts/ticket.ts';
 
-import type { Brand } from '@/shared/lib/brand';
+import type { Brand } from '@/modules/core/brand';
 
 export type { TicketCategory, TicketStatus, TicketUrgency } from '@contracts/ticket.ts';
 export { TICKET_CATEGORIES, TICKET_STATUSES, TICKET_URGENCIES } from '@contracts/ticket.ts';

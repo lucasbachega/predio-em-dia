@@ -15,6 +15,6 @@ module.exports = {
   collectCoverageFrom: ['src/**/*.{ts,tsx}', '!src/app/**', '!**/*.types.ts', '!**/index.ts'],
   coverageThreshold: {
     './src/features/*/model/**/*.ts': { lines: 90, branches: 90 },
-    './src/shared/offline/': { lines: 90, branches: 90 },
+    './src/modules/offline/': { lines: 90, branches: 90 },
   },
 };

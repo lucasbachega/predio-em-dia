@@ -1,7 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 
-import { formatRelative } from '@/shared/lib/date';
-import { Card, Icon, SyncStatusBadge, Tag, Text, toneContainer, useAppTheme } from '@/shared/ui';
+import { formatRelative } from '@/modules/core/date';
+import { Card, Icon, SyncStatusBadge, Tag, Text, toneContainer, useAppTheme } from '@/components';
 
 import type { TicketView } from '../../services';
 import type { TicketId } from '../../model';

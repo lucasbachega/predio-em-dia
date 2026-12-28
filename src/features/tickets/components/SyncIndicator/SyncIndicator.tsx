@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet } from 'react-native';
 
-import type { SyncStatus } from '@/shared/offline';
+import type { SyncStatus } from '@/modules/offline';
 import {
   Icon,
   useAppTheme,
@@ -10,7 +10,7 @@ import {
   type IconName,
   type IconTone,
   toneContainer,
-} from '@/shared/ui';
+} from '@/components';
 
 import { pendingLabel } from '../../messages';
 

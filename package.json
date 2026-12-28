@@ -59,7 +59,7 @@
     "format:check": "prettier --check .",
     "test": "NODE_OPTIONS=--disable-warning=ExperimentalWarning jest",
     "test:ci": "NODE_OPTIONS=--disable-warning=ExperimentalWarning jest --ci --coverage",
-    "db:types": "supabase gen types typescript --local --schema public > src/shared/api/database.types.ts && prettier --write src/shared/api/database.types.ts",
+    "db:types": "supabase gen types typescript --local --schema public > src/modules/api/database.types.ts && prettier --write src/modules/api/database.types.ts",
     "check": "npm run typecheck && npm run lint && npm run test",
     "db:test": "supabase test db",
     "functions:check": "deno check --config supabase/functions/sync-push/deno.json supabase/functions/sync-push/*.ts && deno lint --config supabase/functions/sync-push/deno.json supabase/functions/ && deno test --config supabase/functions/sync-push/deno.json supabase/functions/sync-push/",

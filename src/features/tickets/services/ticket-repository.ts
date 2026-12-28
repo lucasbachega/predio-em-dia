@@ -1,4 +1,4 @@
-import type { SqlRunner } from '@/shared/db';
+import type { SqlRunner } from '@/modules/database';
 
 import type { Ticket, TicketId } from '../model';
 

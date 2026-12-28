@@ -1,7 +1,7 @@
 import type { TicketCategory } from '@contracts/ticket.ts';
 
-import { err, ok, type Result } from '@/shared/lib/result';
-import type { FlushError } from '@/shared/offline';
+import { err, ok, type Result } from '@/modules/core/result';
+import type { FlushError } from '@/modules/offline';
 
 import type { OrderId, OrderSummary, Professional } from '../model';
 

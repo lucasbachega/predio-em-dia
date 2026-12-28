@@ -3,9 +3,9 @@ import * as SplashScreen from 'expo-splash-screen';
 import { useEffect, useState, type ReactNode } from 'react';
 import { initialWindowMetrics, SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { ConnectivityProvider } from '@/shared/connectivity/ConnectivityProvider';
+import { ConnectivityProvider } from '@/modules/connectivity/ConnectivityProvider';
 import { AuthProvider } from '@/features/auth';
-import { ErrorState, FeedbackProvider, Screen, ThemeProvider } from '@/shared/ui';
+import { ErrorState, FeedbackProvider, Screen, ThemeProvider } from '@/components';
 
 import { AppServicesContext } from '../AppServicesContext';
 import { bindAutoRefresh, createAppServices, type AppServices } from '../create-app-services';

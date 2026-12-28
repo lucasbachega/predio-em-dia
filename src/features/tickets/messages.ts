@@ -1,4 +1,4 @@
-import type { AppError, RuleCode } from '@/shared/lib/errors';
+import type { AppError, RuleCode } from '@/modules/core/errors';
 
 const RULE_MESSAGE: Partial<Record<RuleCode, string>> = {
   invalid_transition: 'Essa mudança de status não é permitida para este chamado.',

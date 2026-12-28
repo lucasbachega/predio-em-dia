@@ -5,8 +5,8 @@ import {
 } from '@supabase/supabase-js';
 import { z } from 'zod';
 
-import type { KeyValueStore } from '@/shared/lib/key-value-store';
-import { err, ok } from '@/shared/lib/result';
+import type { KeyValueStore } from '@/modules/core/key-value-store';
+import { err, ok } from '@/modules/core/result';
 
 import type { AuthGateway } from '../services/auth-gateway';
 import type { AuthSession, UserId } from '../model';

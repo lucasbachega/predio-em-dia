@@ -2,9 +2,9 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { View } from 'react-native';
 
-import { useIsOnline } from '@/shared/connectivity/ConnectivityProvider';
-import { formatDateTime } from '@/shared/lib/date';
-import { formatCents } from '@/shared/lib/money';
+import { useIsOnline } from '@/modules/connectivity/ConnectivityProvider';
+import { formatDateTime } from '@/modules/core/date';
+import { formatCents } from '@/modules/core/money';
 import {
   Button,
   ConfirmDialog,
@@ -19,7 +19,7 @@ import {
   useAppTheme,
   useFeedback,
   type ScreenStatus,
-} from '@/shared/ui';
+} from '@/components';
 
 import type { OrderSummary, TicketForOrder } from '../../model';
 
