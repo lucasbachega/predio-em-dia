@@ -1,6 +1,13 @@
 import { useState } from 'react';
 import { FlatList, View } from 'react-native';
 
+import {
+  CATEGORY_LABEL,
+  TICKET_NOT_FOUND,
+  useTicket,
+  type Ticket,
+  type TicketId,
+} from '@/features/tickets';
 import { useIsOnline } from '@/lib/network';
 import {
   AnimatedItem,
@@ -13,24 +20,40 @@ import {
   screenStatus,
 } from '@/components';
 
-import { searchProfessionals } from '../model/search';
-import type { ProfessionalId, TicketForOrder } from '../model/order';
-
+import { searchProfessionals, type ProfessionalId } from '../model/order';
 import { orderErrorMessage } from '../messages';
 import { ProfessionalCard } from '../components/ProfessionalCard';
 import { useProfessionals } from '../hooks/queries';
 
 export interface ProfessionalsScreenProps {
-  readonly ticket: TicketForOrder;
-  readonly categoryLabel: string;
+  readonly ticketId: TicketId;
   readonly onSelect: (professionalId: ProfessionalId) => void;
 }
 
 export function ProfessionalsScreen({
-  ticket,
-  categoryLabel,
+  ticketId,
   onSelect,
 }: ProfessionalsScreenProps): React.JSX.Element {
+  const ticket = useTicket(ticketId);
+  if (!ticket.data) {
+    return (
+      <Screen>
+        <ScreenState status={ticket.isPending ? 'loading' : 'error'} error={TICKET_NOT_FOUND}>
+          {null}
+        </ScreenState>
+      </Screen>
+    );
+  }
+  return <ProfessionalList ticket={ticket.data.ticket} onSelect={onSelect} />;
+}
+
+function ProfessionalList({
+  ticket,
+  onSelect,
+}: {
+  readonly ticket: Ticket;
+  readonly onSelect: (professionalId: ProfessionalId) => void;
+}) {
   const theme = useAppTheme();
   const online = useIsOnline();
   const [query, setQuery] = useState('');
@@ -43,7 +66,10 @@ export function ProfessionalsScreen({
   return (
     <Screen padded={false} banner={<OfflineBanner visible={!online} />} testID="professionals">
       <View style={{ padding: theme.spacing.lg, gap: theme.spacing.sm }}>
-        <Text variant="caption" tone="muted">{`${categoryLabel} · para "${ticket.title}"`}</Text>
+        <Text
+          variant="caption"
+          tone="muted"
+        >{`${CATEGORY_LABEL[ticket.category]} · para "${ticket.title}"`}</Text>
         <SearchField
           value={query}
           onChangeText={setQuery}

@@ -2,14 +2,12 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { useFeedback } from '@/components';
 import { devLogger } from '@/lib/logger';
+import { useUserSession } from '@/setup/session-context';
 import { ServiceError, valueOrThrow } from '@/utils/result';
 
 import { orderErrorMessage } from '../messages';
-import type { OrderId } from '../model/order';
-import type { RequestServiceInput } from '../services/ports';
-
-import { orderKeys } from './keys';
-import { useOrderService } from './OrdersProvider';
+import type { OrderId, RequestServiceInput } from '../model/order';
+import { orderKeys } from './queries';
 
 // Pedidos dependem do servidor: a tela só muda depois da resposta.
 
@@ -23,24 +21,24 @@ function useShowOrderError(logMessage: string) {
 }
 
 export function useRequestService(ticketId: string) {
-  const orderService = useOrderService();
+  const { orders } = useUserSession();
   const queryClient = useQueryClient();
   const showError = useShowOrderError('Falha ao pedir profissional');
   return useMutation({
     mutationFn: async (request: RequestServiceInput) =>
-      valueOrThrow(await orderService.requestService(request)),
+      valueOrThrow(await orders.requestService(request)),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: orderKeys.active(ticketId) }),
     onError: showError,
   });
 }
 
 export function useCancelOrder(ticketId: string) {
-  const orderService = useOrderService();
+  const { orders } = useUserSession();
   const queryClient = useQueryClient();
   const showError = useShowOrderError('Falha ao cancelar pedido');
   return useMutation({
     mutationFn: async (orderId: OrderId) => {
-      valueOrThrow(await orderService.cancel(orderId));
+      valueOrThrow(await orders.cancel(orderId));
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: orderKeys.active(ticketId) }),
     onError: showError,

@@ -1,12 +1,11 @@
 import { aTicket } from '@tests/factories/ticket';
-
 import {
   canDelete,
   canRequestProfessional,
   canTransition,
   compareForOpenList,
   compareForStatus,
-} from '@/features/tickets/model/rules';
+} from '@/features/tickets/model/ticket';
 
 describe('canTransition', () => {
   it.each([

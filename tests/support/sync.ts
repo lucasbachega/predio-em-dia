@@ -2,15 +2,14 @@ import type { SyncEngine } from '@/lib/offline';
 import { createUserSession, type UserSession } from '@/setup/user-session';
 
 import { createFakeConnectivity } from '../fakes/auth-service';
-import { createFakeOrdersGateway } from '../fakes/orders-gateway';
+import { createFakeOrdersApi } from '../fakes/orders-api';
 import { createFakeSyncServer, type FakeSyncServer } from '../fakes/sync-server';
-
 import { createManualTimers, createTicketsHarness, type TicketsHarness } from './tickets';
 
 export interface SyncHarness extends TicketsHarness {
   readonly engine: SyncEngine;
   readonly session: UserSession;
-  readonly fakeOrders: ReturnType<typeof createFakeOrdersGateway>;
+  readonly fakeOrders: ReturnType<typeof createFakeOrdersApi>;
   readonly server: FakeSyncServer;
   readonly connectivity: ReturnType<typeof createFakeConnectivity>;
   readonly timers: ReturnType<typeof createManualTimers>;
@@ -36,7 +35,7 @@ export async function createSyncHarness({
   const refreshSession = jest.fn<Promise<boolean>, []>(() => Promise.resolve(false));
   const logger = { warn: jest.fn(), error: jest.fn() };
 
-  const fakeOrders = createFakeOrdersGateway(server);
+  const fakeOrders = createFakeOrdersApi(server);
 
   // A mesma montagem do app (setup/user-session.ts), com os fakes no lugar do Supabase e do relógio.
   const session = createUserSession({
@@ -44,7 +43,7 @@ export async function createSyncHarness({
     outbox: tickets.outbox,
     changes: tickets.changes,
     transport: server.transport,
-    ordersGateway: fakeOrders.gateway,
+    ordersApi: fakeOrders.api,
     connectivity,
     refreshSession,
     logger,
@@ -70,9 +69,4 @@ export async function createSyncHarness({
       tickets.clock.now = new Date(tickets.clock.now.getTime() + ms);
     },
   };
-}
-
-// Os serviços que as telas recebem depois do login, sobre a fila real e os servidores falsos.
-export function userServicesFor(harness: SyncHarness) {
-  return { services: harness.session, fakeOrders: harness.fakeOrders };
 }

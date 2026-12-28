@@ -1,20 +1,20 @@
 import { QueryClientProvider } from '@tanstack/react-query';
+import type { ErrorBoundaryProps } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { createContext, use, useEffect, useState, type ReactNode } from 'react';
 import { initialWindowMetrics, SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { AuthProvider } from '@/features/auth';
 import { ErrorState, FeedbackProvider, Screen, ThemeProvider } from '@/components';
+import { AuthProvider } from '@/features/auth';
+import { devLogger } from '@/lib/logger';
 
 import { createAppServices, type AppServices } from './app-services';
 
-// O que as telas logadas precisam da montagem do app: abrir a sessão do usuário.
-export type SignedInServices = Pick<AppServices, 'openUserSession'>;
+// Só o SignedInGate usa: é por aqui que ele abre a sessão do usuário que entrou.
+const AppServicesContext = createContext<AppServices | null>(null);
 
-export const AppServicesContext = createContext<SignedInServices | null>(null);
-
-export function useAppServices(): SignedInServices {
-  const services = useContext(AppServicesContext);
+export function useAppServices(): AppServices {
+  const services = use(AppServicesContext);
   if (services === null) throw new Error('useAppServices precisa do AppProviders');
   return services;
 }
@@ -62,6 +62,29 @@ export function AppProviders({ children }: { readonly children: ReactNode }): Re
             </Screen>
           )}
         </FeedbackProvider>
+      </ThemeProvider>
+    </SafeAreaProvider>
+  );
+}
+
+// Última rede de proteção: um erro inesperado ao desenhar uma tela mostra esta saída
+// em vez de travar o app. Traz os próprios providers porque substitui o layout inteiro.
+export function AppErrorBoundary({ error, retry }: ErrorBoundaryProps): React.JSX.Element {
+  useEffect(() => {
+    devLogger.error('Erro inesperado na tela', error);
+    void SplashScreen.hideAsync();
+  }, [error]);
+
+  return (
+    <SafeAreaProvider initialMetrics={initialWindowMetrics}>
+      <ThemeProvider>
+        <Screen>
+          <ErrorState
+            title="Algo deu errado"
+            message="Tente de novo. Se continuar, feche e abra o app."
+            onRetry={() => void retry()}
+          />
+        </Screen>
       </ThemeProvider>
     </SafeAreaProvider>
   );

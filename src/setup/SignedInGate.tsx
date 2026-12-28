@@ -1,17 +1,41 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, type ReactNode } from 'react';
 import { AppState } from 'react-native';
 
-import { devLogger } from '@/lib/logger';
-import { useSession } from '@/features/auth';
-import { OrdersProvider } from '@/features/orders';
-import { syncNoticeMessage, TicketsProvider } from '@/features/tickets';
-import type { SyncEngine } from '@/lib/offline';
 import { ErrorState, Screen, ScreenState, useFeedback } from '@/components';
+import { useSession } from '@/features/auth';
+import { syncNoticeMessage, TICKET_ENTITY, ticketKeys } from '@/features/tickets';
+import { devLogger } from '@/lib/logger';
+import type { SyncEngine } from '@/lib/offline';
 
 import { useAppServices } from './AppProviders';
+import { UserSessionContext } from './session-context';
+import type { UserSession } from './user-session';
 
-// A fila roda enquanto há usuário logado: começa ao entrar, sincroniza ao voltar para o app.
+// Entrega a sessão às telas. Quando o banco local muda (escrita, envio ou pull), o cache dos
+// chamados é invalidado e as telas releem do SQLite. Os testes de tela usam este provider direto.
+export function UserSessionProvider({
+  session,
+  children,
+}: {
+  readonly session: UserSession;
+  readonly children: ReactNode;
+}): React.JSX.Element {
+  const queryClient = useQueryClient();
+
+  useEffect(
+    () =>
+      session.changes.subscribe(TICKET_ENTITY, () => {
+        void queryClient.invalidateQueries({ queryKey: ticketKeys.all });
+      }),
+    [session, queryClient],
+  );
+
+  return <UserSessionContext value={session}>{children}</UserSessionContext>;
+}
+
+// A fila roda enquanto há usuário logado: começa ao entrar, sincroniza ao voltar para o app e
+// mostra os avisos de conflito (ex.: chamado excluído em outro celular).
 function useSyncLifecycle(sync: SyncEngine | undefined): void {
   const feedback = useFeedback();
 
@@ -57,17 +81,8 @@ export function SignedInGate({ children }: { readonly children: ReactNode }): Re
   });
   useSyncLifecycle(query.data?.sync);
 
-  const session = query.data;
-  if (session !== undefined) {
-    return (
-      <TicketsProvider
-        service={session.tickets}
-        sync={session.ticketSync}
-        changes={session.changes}
-      >
-        <OrdersProvider service={session.orders}>{children}</OrdersProvider>
-      </TicketsProvider>
-    );
+  if (query.data !== undefined) {
+    return <UserSessionProvider session={query.data}>{children}</UserSessionProvider>;
   }
 
   return (

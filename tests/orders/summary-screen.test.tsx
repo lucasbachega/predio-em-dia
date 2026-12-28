@@ -2,16 +2,13 @@ import { fireEvent, screen, within } from '@testing-library/react-native';
 
 import { PINHEIRO, setupOrderTicket } from '@tests/support/orders';
 import { renderWithTickets } from '@tests/render-tickets';
-import { userServicesFor } from '@tests/support/sync';
-
 import { OrderSummaryScreen } from '@/features/orders/screens/OrderSummaryScreen';
 
 describe('OrderSummaryScreen', () => {
   async function withOrder() {
     const { harness, ticket } = await setupOrderTicket();
     await harness.engine.syncNow();
-    const user = userServicesFor(harness);
-    const created = await user.fakeOrders.gateway.requestService({
+    const created = await harness.fakeOrders.api.requestService({
       ticketId: ticket.id,
       professionalId: PINHEIRO.id,
       preferredDate: '2026-12-26',
@@ -20,9 +17,8 @@ describe('OrderSummaryScreen', () => {
     });
     if (!created.ok) throw new Error('pedido de teste falhou');
     const onCancelled = jest.fn();
-    await renderWithTickets(<OrderSummaryScreen ticket={ticket} onCancelled={onCancelled} />, {
+    await renderWithTickets(<OrderSummaryScreen ticketId={ticket.id} onCancelled={onCancelled} />, {
       harness,
-      user,
     });
     await screen.findByTestId('order-protocol');
     return { harness, ticket, protocol: created.value.protocol, onCancelled };
@@ -30,7 +26,7 @@ describe('OrderSummaryScreen', () => {
 
   it('sem pedido ativo, explica', async () => {
     const { harness, ticket } = await setupOrderTicket();
-    await renderWithTickets(<OrderSummaryScreen ticket={ticket} onCancelled={jest.fn()} />, {
+    await renderWithTickets(<OrderSummaryScreen ticketId={ticket.id} onCancelled={jest.fn()} />, {
       harness,
     });
     expect(await screen.findByText('Nenhum pedido ativo para este chamado')).toBeOnTheScreen();

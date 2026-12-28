@@ -1,8 +1,6 @@
 import type { TicketPatch, TicketRecord } from '@contracts/ticket.ts';
-
 import { aTicket } from '@tests/factories/ticket';
-
-import { applyPatch, fromRecord, resolveTicketConflict } from '@/features/tickets/model/sync';
+import { applyPatch, fromRecord, resolveTicketConflict } from '@/features/tickets/data/sync';
 
 const NOW = '2026-12-24T12:00:00.000Z';
 

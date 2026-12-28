@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useController, useForm, type Control } from 'react-hook-form';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
+import { TICKET_NOT_FOUND, useTicket, type Ticket, type TicketId } from '@/features/tickets';
 import { useIsOnline } from '@/lib/network';
 import { formatCents } from '@/utils/money';
 import {
@@ -19,10 +20,14 @@ import {
   screenStatus,
 } from '@/components';
 
-import { availableDates } from '../model/dates';
-import { orderFormSchema, type OrderFormInput, type OrderFormValues } from '../model/schema';
-import type { PreferredPeriod, ProfessionalId, TicketForOrder } from '../model/order';
-
+import {
+  availableDates,
+  orderFormSchema,
+  type OrderFormInput,
+  type OrderFormValues,
+  type PreferredPeriod,
+  type ProfessionalId,
+} from '../model/order';
 import { formatRating, formatShortDate, PERIOD_OPTIONS } from '../labels';
 import { orderErrorMessage } from '../messages';
 import { useRequestService } from '../hooks/mutations';
@@ -88,18 +93,35 @@ function PeriodField({ control }: { readonly control: FormControl }) {
 }
 
 export interface RequestServiceScreenProps {
-  readonly ticket: TicketForOrder;
+  readonly ticketId: TicketId;
   readonly professionalId: ProfessionalId;
   readonly today?: Date;
   readonly onDone: () => void;
 }
 
 export function RequestServiceScreen({
+  ticketId,
+  ...props
+}: RequestServiceScreenProps): React.JSX.Element {
+  const ticket = useTicket(ticketId);
+  if (!ticket.data) {
+    return (
+      <Screen>
+        <ScreenState status={ticket.isPending ? 'loading' : 'error'} error={TICKET_NOT_FOUND}>
+          {null}
+        </ScreenState>
+      </Screen>
+    );
+  }
+  return <RequestForm ticket={ticket.data.ticket} {...props} />;
+}
+
+function RequestForm({
   ticket,
   professionalId,
   today,
   onDone,
-}: RequestServiceScreenProps): React.JSX.Element {
+}: Omit<RequestServiceScreenProps, 'ticketId'> & { readonly ticket: Ticket }) {
   const theme = useAppTheme();
   const online = useIsOnline();
   const request = useRequestService(ticket.id);

@@ -2,6 +2,14 @@ import { ServiceError } from '@/utils/result';
 
 import type { TicketError } from './model/ticket';
 
+// Textos de erro e de aviso dos chamados. Os rótulos de enums ficam em labels.ts.
+
+// Para telas que abrem um chamado que não existe mais (detalhe, edição e as telas do pedido).
+export const TICKET_NOT_FOUND = {
+  title: 'Chamado não encontrado',
+  message: 'Ele pode ter sido excluído.',
+} as const;
+
 const TICKET_ERROR_MESSAGE: Readonly<Record<TicketError, string>> = {
   not_found: 'Chamado não encontrado. Ele pode ter sido excluído.',
   invalid_transition: 'Essa mudança de status não é permitida para este chamado.',
@@ -22,6 +30,14 @@ export function ticketErrorMessage(error: unknown): string {
     return TICKET_ERROR_MESSAGE[error.reason];
   }
   return UNEXPECTED_SAVE_ERROR;
+}
+
+export const DISCARDED = 'Alteração descartada';
+
+export function discardErrorMessage(error: unknown): string {
+  return error instanceof ServiceError && error.reason === 'offline'
+    ? 'Sem internet. Conecte-se para descartar a alteração.'
+    : 'Não foi possível completar agora. Tente de novo.';
 }
 
 const SYNC_ERROR_MESSAGE: Readonly<Record<string, string>> = {

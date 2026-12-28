@@ -3,7 +3,6 @@ import { fireEvent, screen } from '@testing-library/react-native';
 import { createFakeAuthService, createFakeConnectivity, SESSION } from '@tests/fakes/auth-service';
 import { renderWithAuth } from '@tests/render-auth';
 import { Button, Text } from '@/components';
-
 import { useAuth } from '@/features/auth/hooks/AuthProvider';
 
 function Probe(): React.JSX.Element {
@@ -40,7 +39,7 @@ describe('AuthProvider', () => {
     expect(await screen.findByText('signedOut')).toBeOnTheScreen();
   });
 
-  it('segue as mudanças de sessão vindas do gateway', async () => {
+  it('segue as mudanças de sessão vindas do serviço', async () => {
     const service = createFakeAuthService({ getSession: () => Promise.resolve(SESSION) });
     await renderWithAuth(<Probe />, { service, connectivity: createFakeConnectivity() });
     await screen.findByText(`in:${SESSION.email}`);

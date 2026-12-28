@@ -2,7 +2,6 @@ import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 
 import { PINHEIRO, setupOrderTicket } from '@tests/support/orders';
 import { renderWithTickets } from '@tests/render-tickets';
-
 import { RequestServiceScreen } from '@/features/orders/screens/RequestServiceScreen';
 
 describe('RequestServiceScreen', () => {
@@ -13,7 +12,7 @@ describe('RequestServiceScreen', () => {
     const onDone = jest.fn();
     const view = await renderWithTickets(
       <RequestServiceScreen
-        ticket={ticket}
+        ticketId={ticket.id}
         professionalId={PINHEIRO.id}
         today={TODAY}
         onDone={onDone}

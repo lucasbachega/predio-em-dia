@@ -6,6 +6,7 @@ import { useTicket } from '../hooks/queries';
 import { useUpdateTicket } from '../hooks/mutations';
 import type { TicketFormValues } from '../model/schema';
 import type { TicketId } from '../model/ticket';
+import { TICKET_NOT_FOUND } from '../messages';
 
 export interface EditTicketScreenProps {
   readonly id: TicketId;
@@ -25,10 +26,7 @@ export function EditTicketScreen({ id, onDone }: EditTicketScreenProps): React.J
 
   return (
     <Screen scrollable banner={<OfflineBanner visible={!online} />}>
-      <ScreenState
-        status={status}
-        error={{ title: 'Chamado não encontrado', message: 'Ele pode ter sido excluído.' }}
-      >
+      <ScreenState status={status} error={TICKET_NOT_FOUND}>
         {ticket === null ? null : (
           <TicketForm
             defaultValues={{

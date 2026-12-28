@@ -1,11 +1,7 @@
 import { createChangeBus } from '@/lib/change-bus';
-import {
-  createTicketService,
-  type TicketService,
-} from '@/features/tickets/services/ticket-service';
-import { TICKET_CREATE_KEYS, TICKET_ENTITY } from '@/features/tickets/services/ticket-sync';
-import { createSqliteTicketRepository } from '@/features/tickets/data/sqlite-ticket-repository';
-import { ticketsLocalModule } from '@/features/tickets/data/local-module';
+import { createTicketService, type TicketService } from '@/features/tickets/data/service';
+import { TICKET_CREATE_KEYS, TICKET_ENTITY } from '@/features/tickets/data/sync';
+import { ticketsLocalModule } from '@/features/tickets/data/repository';
 import { createLocalDatabase, type SqlExecutor } from '@/lib/database';
 import { createOutboxStore, syncLocalModule, type OutboxStore } from '@/lib/offline';
 
@@ -43,7 +39,6 @@ export async function createTicketsHarness(): Promise<TicketsHarness> {
   const build = () =>
     createTicketService({
       db,
-      repository: createSqliteTicketRepository(),
       outbox,
       changes,
       newId: nextUuid,

@@ -1,7 +1,6 @@
 import { Button } from '@/components';
 
-import { canRequestProfessional } from '../model/rules';
-import type { Ticket } from '../model/ticket';
+import { canRequestProfessional, type Ticket } from '../model/ticket';
 
 // Próximo passo com o Gisul: chamar profissional (aberto) ou ver o pedido (em andamento).
 export function ProfessionalAction({

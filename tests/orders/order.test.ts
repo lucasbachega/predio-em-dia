@@ -1,7 +1,12 @@
-import { availableDates, toIsoDate } from '@/features/orders/model/dates';
-import type { Professional, ProfessionalId } from '@/features/orders/model/order';
-import { orderFormSchema } from '@/features/orders/model/schema';
-import { normalizeForSearch, searchProfessionals } from '@/features/orders/model/search';
+import {
+  availableDates,
+  toIsoDate,
+  orderFormSchema,
+  normalizeForSearch,
+  searchProfessionals,
+  type Professional,
+  type ProfessionalId,
+} from '@/features/orders/model/order';
 
 function pro(name: string, rating: number, reviewsCount = 10): Professional {
   return {

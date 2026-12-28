@@ -3,30 +3,30 @@ import { randomUUID } from 'expo-crypto';
 import { AppState } from 'react-native';
 
 import { createAuthService, createDeviceSessionStorage, type AuthService } from '@/features/auth';
-import { createSupabaseOrdersGateway } from '@/features/orders';
+import { createOrdersApi } from '@/features/orders';
 import {
-  createSupabaseTicketTransport,
+  createTicketTransport,
   TICKET_CREATE_KEYS,
   TICKET_ENTITY,
   ticketsLocalModule,
 } from '@/features/tickets';
-import {
-  AUTH_STORAGE_KEY,
-  createSupabase,
-  readRuntimeConfig,
-  type AppSupabaseClient,
-} from '@/lib/supabase';
+import { createChangeBus } from '@/lib/change-bus';
+import { createLocalDatabase } from '@/lib/database';
+import { openExpoSqlite } from '@/lib/expo-sqlite';
+import { devLogger } from '@/lib/logger';
 import {
   bindFocusManager,
   bindOnlineManager,
   createNetworkMonitor,
   type ConnectivityMonitor,
 } from '@/lib/network';
-import { createChangeBus } from '@/lib/change-bus';
-import { devLogger } from '@/lib/logger';
-import { createLocalDatabase } from '@/lib/database';
-import { openExpoSqlite } from '@/lib/expo-sqlite';
 import { createOutboxStore, syncLocalModule } from '@/lib/offline';
+import {
+  AUTH_STORAGE_KEY,
+  createSupabase,
+  readRuntimeConfig,
+  type AppSupabaseClient,
+} from '@/lib/supabase';
 
 import { createQueryClient } from './query-client';
 import { createUserSession, type UserSession } from './user-session';
@@ -70,8 +70,8 @@ export function createAppServices(): AppServices {
       db,
       outbox,
       changes: createChangeBus(),
-      transport: createSupabaseTicketTransport(supabase),
-      ordersGateway: createSupabaseOrdersGateway(supabase),
+      transport: createTicketTransport(supabase),
+      ordersApi: createOrdersApi(supabase),
       connectivity,
       refreshSession: async () => {
         const { data, error } = await supabase.auth.refreshSession();

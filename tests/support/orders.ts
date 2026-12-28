@@ -1,5 +1,4 @@
-import { PROFESSIONALS } from '../fakes/orders-gateway';
-
+import { PROFESSIONALS } from '../fakes/orders-api';
 import { createSyncHarness } from './sync';
 import { TICKET_FORM } from './tickets';
 

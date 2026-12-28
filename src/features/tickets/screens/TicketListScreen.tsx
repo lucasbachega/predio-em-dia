@@ -16,10 +16,13 @@ import {
   screenStatus,
 } from '@/components';
 
-import type { TicketView } from '../services/ticket-store';
-import { compareForStatus } from '../model/rules';
-import { TICKET_STATUSES, type TicketId, type TicketStatus } from '../model/ticket';
-
+import type { TicketView } from '../data/service';
+import {
+  compareForStatus,
+  TICKET_STATUSES,
+  type TicketId,
+  type TicketStatus,
+} from '../model/ticket';
 import { EMPTY_TAB, TAB_LABEL } from '../labels';
 import { SyncAlertButton, useLingering } from '../components/SyncIndicator';
 import { TicketCard } from '../components/TicketCard';

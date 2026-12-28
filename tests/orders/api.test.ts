@@ -1,10 +1,6 @@
 import { createFakeSupabase, type FakeReply } from '@tests/fakes/supabase-fetch';
 import type { OrderId, ProfessionalId } from '@/features/orders/model/order';
-
-import {
-  createSupabaseOrdersGateway,
-  toOrderError,
-} from '@/features/orders/data/supabase-orders-gateway';
+import { createOrdersApi, toOrderError } from '@/features/orders/data/api';
 
 const TICKET = 'aaaaaaaa-0000-4000-8000-000000000001';
 const PRO = 'bbbbbbbb-0000-4000-8000-000000000001';
@@ -12,7 +8,7 @@ const ORDER = 'cccccccc-0000-4000-8000-000000000001';
 
 function setup(reply: FakeReply) {
   const { client, requests } = createFakeSupabase(() => reply);
-  return { gateway: createSupabaseOrdersGateway(client), requests };
+  return { api: createOrdersApi(client), requests };
 }
 
 const input = {
@@ -23,9 +19,9 @@ const input = {
   notes: null,
 };
 
-describe('gateway de pedidos (Supabase)', () => {
+describe('API de pedidos (Supabase)', () => {
   it('lista os profissionais da categoria, convertendo a avaliação numérica', async () => {
-    const { gateway, requests } = setup({
+    const { api, requests } = setup({
       status: 200,
       body: [
         {
@@ -41,7 +37,7 @@ describe('gateway de pedidos (Supabase)', () => {
       ],
     });
 
-    const result = await gateway.listProfessionals('gates');
+    const result = await api.listProfessionals('gates');
 
     expect(requests[0]?.url.pathname).toBe('/rest/v1/professionals');
     expect(requests[0]?.url.searchParams.get('category')).toBe('eq.gates');
@@ -54,12 +50,12 @@ describe('gateway de pedidos (Supabase)', () => {
   });
 
   it('pede pela função request_service e devolve id e protocolo', async () => {
-    const { gateway, requests } = setup({
+    const { api, requests } = setup({
       status: 200,
       body: { id: ORDER, protocol: 'PD-CCCCCCCC', status: 'requested' },
     });
 
-    const result = await gateway.requestService({ ...input, notes: 'Portaria às 8h' });
+    const result = await api.requestService({ ...input, notes: 'Portaria às 8h' });
 
     expect(requests[0]?.url.pathname).toBe('/rest/v1/rpc/request_service');
     expect(requests[0]?.body).toEqual({
@@ -73,7 +69,7 @@ describe('gateway de pedidos (Supabase)', () => {
   });
 
   it('busca o pedido ativo com o profissional', async () => {
-    const { gateway, requests } = setup({
+    const { api, requests } = setup({
       status: 200,
       body: [
         {
@@ -91,7 +87,7 @@ describe('gateway de pedidos (Supabase)', () => {
       ],
     });
 
-    const result = await gateway.activeOrder(TICKET);
+    const result = await api.activeOrder(TICKET);
 
     expect(requests[0]?.url.searchParams.get('status')).toBe('eq.requested');
     expect(result).toEqual({
@@ -102,15 +98,15 @@ describe('gateway de pedidos (Supabase)', () => {
         professional: { name: 'Serralheria Pinheiro', region: 'Zona Oeste', rating: 4.8 },
       }),
     });
-    expect(await setup({ status: 200, body: [] }).gateway.activeOrder(TICKET)).toEqual({
+    expect(await setup({ status: 200, body: [] }).api.activeOrder(TICKET)).toEqual({
       ok: true,
       value: null,
     });
   });
 
   it('cancela pela função cancel_service', async () => {
-    const { gateway, requests } = setup({ status: 200, body: { id: ORDER } });
-    expect(await gateway.cancel(ORDER as OrderId)).toEqual({ ok: true, value: undefined });
+    const { api, requests } = setup({ status: 200, body: { id: ORDER } });
+    expect(await api.cancel(ORDER as OrderId)).toEqual({ ok: true, value: undefined });
     expect(requests[0]?.body).toEqual({ p_order_id: ORDER });
   });
 
@@ -123,7 +119,7 @@ describe('gateway de pedidos (Supabase)', () => {
     ['network_error', 'unavailable'],
     [{ status: 200, body: { nada: true } }, 'unavailable'],
   ] as const)('resposta %o vira %s', async (reply, error) => {
-    expect(await setup(reply).gateway.requestService(input)).toEqual({ ok: false, error });
+    expect(await setup(reply).api.requestService(input)).toEqual({ ok: false, error });
   });
 
   it('erro desconhecido do banco não vaza a mensagem', () => {

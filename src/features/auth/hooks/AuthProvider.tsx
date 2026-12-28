@@ -2,9 +2,7 @@ import { createContext, useContext, useEffect, useMemo, useState, type ReactNode
 
 import type { Result } from '@/utils/result';
 
-import type { AuthService, SignInError } from '../services/auth-service';
-import type { AuthSession } from '../model/session';
-import type { Credentials } from '../model/credentials';
+import type { AuthService, SignInError, AuthSession, Credentials } from '../data/auth-service';
 
 export type AuthState =
   | { readonly status: 'loading' }

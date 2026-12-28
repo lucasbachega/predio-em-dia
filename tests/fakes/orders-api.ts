@@ -1,5 +1,5 @@
 import { failure, success } from '@/utils/result';
-import type { OrdersGateway } from '@/features/orders/services/ports';
+import type { OrdersApi } from '@/features/orders/data/api';
 import type {
   OrderId,
   OrderSummary,
@@ -33,11 +33,11 @@ export const PROFESSIONALS: readonly Professional[] = [
 ];
 
 // Mesmas regras do request_service/cancel_service, sobre os chamados do servidor falso da fila.
-export function createFakeOrdersGateway(server: FakeSyncServer) {
+export function createFakeOrdersApi(server: FakeSyncServer) {
   const orders = new Map<string, OrderSummary>();
   let sequence = 0;
 
-  const gateway: OrdersGateway = {
+  const api: OrdersApi = {
     listProfessionals: (category) =>
       Promise.resolve(success(PROFESSIONALS.filter((pro) => pro.category === category))),
 
@@ -92,5 +92,5 @@ export function createFakeOrdersGateway(server: FakeSyncServer) {
     },
   };
 
-  return { gateway, orders };
+  return { api, orders };
 }

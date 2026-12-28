@@ -3,9 +3,8 @@ import { StyleSheet, View } from 'react-native';
 import { formatRelative } from '@/utils/date';
 import { Card, Icon, SyncStatusBadge, Tag, Text, toneContainer, useAppTheme } from '@/components';
 
-import type { TicketView } from '../services/ticket-store';
+import type { TicketView } from '../data/service';
 import type { TicketId } from '../model/ticket';
-
 import { CATEGORY_LABEL, URGENCY_LABEL, URGENCY_TONE } from '../labels';
 
 const SYNC_SPOKEN = {

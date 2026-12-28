@@ -1,7 +1,13 @@
+import { createOrderService, type OrderService, type OrdersApi } from '@/features/orders';
+import {
+  createTicketService,
+  createTicketSyncAdapter,
+  type TicketService,
+} from '@/features/tickets';
 import type { ChangeBus } from '@/lib/change-bus';
-import type { ConnectivityMonitor } from '@/lib/network';
-import type { Logger } from '@/lib/logger';
 import type { SqlExecutor } from '@/lib/database';
+import type { Logger } from '@/lib/logger';
+import type { ConnectivityMonitor } from '@/lib/network';
 import {
   createSyncEngine,
   type OutboxStore,
@@ -9,25 +15,16 @@ import {
   type SyncTransport,
   type Timers,
 } from '@/lib/offline';
-import { createOrderService, type OrderService, type OrdersGateway } from '@/features/orders';
-import {
-  createSqliteTicketRepository,
-  createTicketService,
-  createTicketSyncAdapter,
-  createTicketSyncControls,
-  type TicketService,
-  type TicketSyncControls,
-} from '@/features/tickets';
 
 // Tudo o que existe enquanto um usuário está logado: os chamados no banco local dele, a fila que
-// os envia e os pedidos. Nasce no login e morre no logout (ver app-services.ts).
+// os envia e os pedidos. Nasce no login e morre no logout (ver app-services.ts). As telas pegam
+// estes serviços com useUserSession().
 export interface UserSession {
   readonly tickets: TicketService;
-  readonly ticketSync: TicketSyncControls;
   readonly orders: OrderService;
-  // A fila em si: o SignedInGate liga e desliga, as telas usam o ticketSync.
+  // A fila offline: o SignedInGate liga e desliga, as telas leem o status e pedem reenvio.
   readonly sync: SyncEngine;
-  // Avisa as telas que o banco local mudou (escrita, envio ou pull).
+  // Avisa que o banco local mudou (escrita, envio ou pull) para as telas relerem.
   readonly changes: ChangeBus;
 }
 
@@ -36,7 +33,7 @@ export interface UserSessionDependencies {
   readonly outbox: OutboxStore;
   readonly changes: ChangeBus;
   readonly transport: SyncTransport;
-  readonly ordersGateway: OrdersGateway;
+  readonly ordersApi: OrdersApi;
   readonly connectivity: ConnectivityMonitor;
   // Tenta renovar a sessão do Supabase depois de um 401; true se conseguiu.
   readonly refreshSession: () => Promise<boolean>;
@@ -54,7 +51,7 @@ export function createUserSession({
   outbox,
   changes,
   transport,
-  ordersGateway,
+  ordersApi,
   connectivity,
   refreshSession,
   logger,
@@ -64,12 +61,11 @@ export function createUserSession({
   timers,
   pullLimit,
 }: UserSessionDependencies): UserSession {
-  const repository = createSqliteTicketRepository();
   const sync = createSyncEngine({
     db,
     outbox,
     transport,
-    adapters: [createTicketSyncAdapter({ repository, now })],
+    adapters: [createTicketSyncAdapter({ now })],
     connectivity,
     changes,
     refreshSession,
@@ -79,19 +75,10 @@ export function createUserSession({
     timers,
     ...(pullLimit === undefined ? {} : { pullLimit }),
   });
-  const ticketSync = createTicketSyncControls(sync);
 
   return {
-    tickets: createTicketService({ db, repository, outbox, changes, newId, now }),
-    ticketSync,
-    orders: createOrderService({
-      gateway: ordersGateway,
-      sync: {
-        flushTicket: ticketSync.flush,
-        refresh: ticketSync.refresh,
-      },
-      isOnline: connectivity.isOnline,
-    }),
+    tickets: createTicketService({ db, outbox, changes, newId, now }),
+    orders: createOrderService({ api: ordersApi, sync, isOnline: connectivity.isOnline }),
     sync,
     changes,
   };

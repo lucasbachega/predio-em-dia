@@ -6,14 +6,31 @@ import {
 import { z } from 'zod';
 
 import type { KeyValueStore } from '@/lib/supabase';
+import type { Brand } from '@/utils/brand';
 import { failure, success, type Result } from '@/utils/result';
 import { TIMED_OUT, withTimeout } from '@/utils/timeout';
 
-import type { Credentials } from '../model/credentials';
-import type { AuthSession, UserId } from '../model/session';
+// Login, sessão e logout com o Supabase Auth. As telas usam esta interface pelo AuthProvider
+// (e os testes de tela, um fake dela); a sessão em si fica cifrada no `storage`.
 
-// Login, sessão e logout com o Supabase Auth. As telas usam esta interface (e os testes de tela,
-// um fake dela); a sessão em si fica cifrada no `storage`.
+export type UserId = Brand<string, 'UserId'>;
+
+export interface AuthSession {
+  readonly userId: UserId;
+  readonly email: string;
+}
+
+export const credentialsSchema = z.object({
+  email: z
+    .string()
+    .trim()
+    .min(1, { error: 'Informe o e-mail' })
+    .pipe(z.email({ error: 'E-mail inválido' })),
+  password: z.string().min(1, { error: 'Informe a senha' }),
+});
+
+export type CredentialsInput = z.input<typeof credentialsSchema>;
+export type Credentials = z.output<typeof credentialsSchema>;
 
 export type SignInError = 'invalid_credentials' | 'network' | 'unexpected';
 

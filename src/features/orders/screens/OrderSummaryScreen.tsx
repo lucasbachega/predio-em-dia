@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { View } from 'react-native';
 
+import type { TicketId } from '@/features/tickets';
 import { useIsOnline } from '@/lib/network';
 import { formatDateTime } from '@/utils/date';
 import { formatCents } from '@/utils/money';
@@ -20,8 +21,7 @@ import {
   screenStatus,
 } from '@/components';
 
-import type { OrderSummary, TicketForOrder } from '../model/order';
-
+import type { OrderSummary } from '../model/order';
 import { formatLongDate, formatRating, PERIOD_LABEL } from '../labels';
 import { orderErrorMessage } from '../messages';
 import { useCancelOrder } from '../hooks/mutations';
@@ -86,19 +86,19 @@ function Summary({ order }: { readonly order: OrderSummary }) {
 }
 
 export interface OrderSummaryScreenProps {
-  readonly ticket: TicketForOrder;
+  readonly ticketId: TicketId;
   readonly onCancelled: () => void;
 }
 
 export function OrderSummaryScreen({
-  ticket,
+  ticketId,
   onCancelled,
 }: OrderSummaryScreenProps): React.JSX.Element {
   const theme = useAppTheme();
   const online = useIsOnline();
   const feedback = useFeedback();
-  const order = useActiveOrder(ticket.id);
-  const cancelOrder = useCancelOrder(ticket.id);
+  const order = useActiveOrder(ticketId);
+  const cancelOrder = useCancelOrder(ticketId);
   const [confirming, setConfirming] = useState(false);
   const busy = cancelOrder.isPending;
 

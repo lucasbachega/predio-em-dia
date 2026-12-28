@@ -1,8 +1,8 @@
-import { SyncPushResponse, TicketOp } from '@contracts/sync.ts';
-import { TicketRow } from '@contracts/ticket.ts';
 import { FunctionsHttpError } from '@supabase/supabase-js';
 import { z } from 'zod';
 
+import { SyncPushResponse, TicketOp } from '@contracts/sync.ts';
+import { TicketRow } from '@contracts/ticket.ts';
 import { failure, success, type Result } from '@/utils/result';
 import type {
   OperationOutcome,
@@ -10,7 +10,6 @@ import type {
   SyncTransport,
   TransportFailure,
 } from '@/lib/offline';
-
 import type { AppSupabaseClient } from '@/lib/supabase';
 
 const PushCursor = z.object({ updatedAt: z.string(), id: z.uuid() });
@@ -49,7 +48,7 @@ function functionFailure(error: unknown): TransportFailure {
 
 const INVALID_RESPONSE: TransportFailure = { kind: 'temporary', detail: 'invalid_response' };
 
-export function createSupabaseTicketTransport(
+export function createTicketTransport(
   client: AppSupabaseClient,
   { timeoutMs = 15_000 }: { readonly timeoutMs?: number } = {},
 ): SyncTransport {

@@ -3,10 +3,16 @@ import { useState } from 'react';
 import { Pressable, StyleSheet } from 'react-native';
 
 import { Button, ConfirmDialog, Text, useAppTheme, useFeedback } from '@/components';
+import { initials } from '@/utils/initials';
 
 import { useAuth } from '../hooks/AuthProvider';
-import { signOutWarning } from '../messages';
-import { initials } from '@/utils/initials';
+
+// Sair apaga os dados do celular: com alterações ainda na fila, o aviso diz que elas se perdem.
+function signOutWarning(pendingChanges: number): string {
+  if (pendingChanges === 0) return 'Para ver seus chamados de novo, você vai precisar entrar.';
+  const changes = pendingChanges === 1 ? '1 alteração' : `${String(pendingChanges)} alterações`;
+  return `Você tem ${changes} que ainda não ${pendingChanges === 1 ? 'foi enviada' : 'foram enviadas'}. Se sair agora, elas se perdem.`;
+}
 
 type DialogState = { readonly open: false } | { readonly open: true; readonly pending: number };
 

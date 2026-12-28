@@ -56,6 +56,7 @@ module.exports = defineConfig([
           ],
         },
       ],
+      // Quem pode importar quem. Cada zona é uma regra da seção "Arquitetura" do README.
       'import/no-restricted-paths': [
         'error',
         {
@@ -66,62 +67,42 @@ module.exports = defineConfig([
               message: 'utils são funções puras: não importam nada do app.',
             },
             {
-              target: './src/lib/offline',
-              from: './src/features',
-              message: 'A fila é genérica e não conhece features.',
+              target: ['./src/lib', './src/components'],
+              from: ['./src/features', './src/setup', './src/app'],
+              message: 'lib e components servem as features, nunca o contrário.',
             },
             {
               target: './src/components',
-              from: [
-                './src/features',
-                './src/lib/offline',
-                './src/lib/database.ts',
-                './src/lib/supabase.ts',
-              ],
-              message: 'Os componentes não dependem de regras de negócio nem de infraestrutura.',
-            },
-            {
-              target: ['./src/lib/change-bus.ts', './src/lib/logger.ts'],
-              from: [
-                './src/features',
-                './src/components',
-                './src/lib/offline',
-                './src/lib/database.ts',
-                './src/lib/supabase.ts',
-                './src/lib/network.ts',
-              ],
-              message: 'change-bus e logger são a base: não importam nada acima deles.',
-            },
-            {
-              target: ['./src/lib', './src/components'],
-              from: ['./src/features', './src/setup', './src/app'],
-              message: 'components e lib servem as features, nunca o contrário.',
+              from: './src/lib',
+              message: 'O design system não depende de infraestrutura.',
             },
             {
               target: './src/features',
-              from: ['./src/setup', './src/app'],
-              message: 'Features não conhecem a montagem do app nem as rotas.',
+              from: './src/app',
+              message: 'Features não conhecem as rotas: recebem ids e callbacks de navegação.',
             },
             {
-              target: './src/features/orders',
-              from: './src/features/tickets',
-              message: 'Features não se importam; a rota (src/app) compõe as duas.',
+              target: './src/features',
+              from: './src/setup',
+              except: ['./session-context.ts'],
+              message:
+                'Das features, só useUserSession (setup/session-context) conhece a montagem.',
             },
             {
               target: './src/features/tickets',
               from: './src/features/orders',
-              message: 'Features não se importam; a rota (src/app) compõe as duas.',
+              message: 'Pedidos dependem de chamados, nunca o contrário.',
             },
             {
-              target: './src/features/*/model/**/*',
-              from: [
-                './src/lib/database.ts',
-                './src/lib/offline',
-                './src/lib/supabase.ts',
-                './src/components',
-                './src/app',
-              ],
-              message: 'O model é puro: só tipos, regras e schemas.',
+              target: './src/features/orders',
+              from: './src/features/tickets',
+              except: ['./index.ts'],
+              message: 'Pedidos usam chamados só pelo index (@/features/tickets).',
+            },
+            {
+              target: './src/features/*/model',
+              from: ['./src/lib', './src/components', './src/setup', './src/app'],
+              message: 'model/ é puro: só tipos, regras e schemas.',
             },
           ],
         },

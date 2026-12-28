@@ -1,9 +1,6 @@
 import { aTicket } from '@tests/factories/ticket';
-
-import type { TicketDetailView, TicketView } from '@/features/tickets/services/ticket-store';
-
-import { ticketKeys } from '@/features/tickets/hooks/keys';
-import { putTicket } from '@/features/tickets/hooks/queries';
+import type { TicketDetailView, TicketView } from '@/features/tickets/data/service';
+import { ticketKeys, putTicket } from '@/features/tickets/hooks/queries';
 import { createTestQueryClient } from '@tests/support/query-client';
 
 function setup() {

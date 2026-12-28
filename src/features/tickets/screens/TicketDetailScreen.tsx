@@ -17,10 +17,9 @@ import {
   screenStatus,
 } from '@/components';
 
-import { canDelete, canTransition } from '../model/rules';
+import { canDelete, canTransition, type TicketId } from '../model/ticket';
 import type { ResolutionValues } from '../model/schema';
-import type { TicketId } from '../model/ticket';
-
+import { TICKET_NOT_FOUND } from '../messages';
 import { STATUS_LABEL, STATUS_TONE, URGENCY_LABEL, URGENCY_TONE } from '../labels';
 import { ProfessionalAction } from '../components/ProfessionalAction';
 import { ResolveTicketDialog } from '../components/ResolveTicketDialog';
@@ -97,13 +96,7 @@ export function TicketDetailScreen({
 
   return (
     <Screen scrollable banner={<OfflineBanner visible={!online} />} testID="ticket-detail">
-      <ScreenState
-        status={status}
-        error={{
-          title: 'Chamado não encontrado',
-          message: 'Ele pode ter sido excluído.',
-        }}
-      >
+      <ScreenState status={status} error={TICKET_NOT_FOUND}>
         {view === null ? null : (
           <View style={{ gap: theme.spacing.xl }}>
             <View style={{ gap: theme.spacing.md }}>

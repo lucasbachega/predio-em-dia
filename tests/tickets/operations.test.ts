@@ -1,5 +1,4 @@
 import { aTicket } from '@tests/factories/ticket';
-
 import {
   createTicket,
   deleteTicket,
@@ -7,8 +6,8 @@ import {
   reopenTicket,
   resolveTicket,
   restoreTicket,
-} from '@/features/tickets/model/operations';
-import type { TicketId } from '@/features/tickets/model/ticket';
+  type TicketId,
+} from '@/features/tickets/model/ticket';
 
 const NOW = '2026-12-24T12:00:00.000Z';
 const DELETED = aTicket({ deletedAt: '2026-12-23T00:00:00.000Z' });

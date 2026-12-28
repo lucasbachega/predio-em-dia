@@ -15,10 +15,19 @@ import {
   type TextFieldHandle,
 } from '@/components';
 
-import { credentialsSchema, type Credentials, type CredentialsInput } from '../model/credentials';
-
+import {
+  credentialsSchema,
+  type Credentials,
+  type CredentialsInput,
+  type SignInError,
+} from '../data/auth-service';
 import { useAuth } from '../hooks/AuthProvider';
-import { signInErrorMessage } from '../messages';
+
+const SIGN_IN_ERROR: Readonly<Record<SignInError, string>> = {
+  invalid_credentials: 'E-mail ou senha incorretos.',
+  network: 'Sem internet. Conecte-se para entrar.',
+  unexpected: 'Não foi possível entrar agora. Tente de novo.',
+};
 
 export function LoginScreen(): React.JSX.Element {
   const theme = useAppTheme();
@@ -34,7 +43,7 @@ export function LoginScreen(): React.JSX.Element {
   const onSubmit = handleSubmit(async (credentials) => {
     setSubmitError(null);
     const result = await signIn(credentials);
-    if (!result.ok) setSubmitError(signInErrorMessage(result.error));
+    if (!result.ok) setSubmitError(SIGN_IN_ERROR[result.error]);
   });
 
   return (

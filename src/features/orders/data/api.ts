@@ -1,17 +1,32 @@
-import { TicketCategory } from '@contracts/ticket.ts';
 import { z } from 'zod';
 
-import { failure, success } from '@/utils/result';
+import { TicketCategory } from '@contracts/ticket.ts';
 import type { AppSupabaseClient } from '@/lib/supabase';
+import { failure, success, type Result } from '@/utils/result';
 
-import type { OrderError, OrdersGateway } from '../services/ports';
 import {
   PREFERRED_PERIODS,
+  type CreatedOrder,
+  type OrderError,
   type OrderId,
   type OrderSummary,
   type Professional,
   type ProfessionalId,
+  type RequestServiceInput,
 } from '../model/order';
+
+// Os pedidos no servidor (Supabase: tabelas com RLS e funções SQL). Com a integração real do
+// Gisul, este é o arquivo que muda; o resto da feature continua igual.
+export interface OrdersApi {
+  readonly listProfessionals: (
+    category: TicketCategory,
+  ) => Promise<Result<readonly Professional[], OrderError>>;
+  readonly requestService: (
+    input: RequestServiceInput,
+  ) => Promise<Result<CreatedOrder, OrderError>>;
+  readonly activeOrder: (ticketId: string) => Promise<Result<OrderSummary | null, OrderError>>;
+  readonly cancel: (orderId: OrderId) => Promise<Result<void, OrderError>>;
+}
 
 const ProfessionalRow = z
   .object({
@@ -89,7 +104,7 @@ export function toOrderError({ error, status }: PostgrestFailure): OrderError {
 const ORDER_COLUMNS =
   'id, ticket_id, protocol, status, preferred_date, preferred_period, notes, price_from_cents, created_at, professionals (name, region, rating)';
 
-export function createSupabaseOrdersGateway(client: AppSupabaseClient): OrdersGateway {
+export function createOrdersApi(client: AppSupabaseClient): OrdersApi {
   return {
     listProfessionals: async (category) => {
       const response = await client

@@ -1,6 +1,6 @@
 import { createCipheriv, createDecipheriv, randomBytes } from 'node:crypto';
 
-import type { SessionCipher } from '@/features/auth/data/encrypted-session-storage';
+import type { SessionCipher } from '@/features/auth/data/session-storage';
 
 // AES-GCM do Node, com o mesmo comportamento do expo-crypto: decifrar com chave errada
 // ou conteúdo alterado rejeita.

@@ -1,6 +1,6 @@
 import { ServiceError } from '@/utils/result';
 
-import type { OrderError } from './services/ports';
+import type { OrderError } from './model/order';
 
 const MESSAGES: Readonly<Record<OrderError, string>> = {
   offline: 'Sem internet. Conecte-se para continuar.',

@@ -6,11 +6,7 @@ import {
   type FakeAuthMode,
 } from '@tests/fakes/supabase-auth-server';
 import { AUTH_STORAGE_KEY, createSupabase } from '@/lib/supabase';
-
-import {
-  createAuthService,
-  type AuthServiceDependencies,
-} from '@/features/auth/services/auth-service';
+import { createAuthService, type AuthServiceDependencies } from '@/features/auth/data/auth-service';
 
 const CONFIG = {
   supabaseUrl: 'https://projeto-teste.supabase.co',

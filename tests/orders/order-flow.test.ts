@@ -1,23 +1,18 @@
-import { createOrderService } from '@/features/orders/services/order-service';
-import type { OrdersGateway } from '@/features/orders/services/ports';
-import { createTicketSyncControls } from '@/features/tickets';
+import { createOrderService } from '@/features/orders/data/service';
+import type { OrdersApi } from '@/features/orders/data/api';
 
-import { createFakeOrdersGateway, PROFESSIONALS } from '../fakes/orders-gateway';
+import { createFakeOrdersApi, PROFESSIONALS } from '../fakes/orders-api';
 import { createSyncHarness, type SyncHarness } from '../support/sync';
 import { TICKET_FORM } from '../support/tickets';
 
 const PRO = PROFESSIONALS[1];
 if (PRO === undefined) throw new Error('catálogo de teste vazio');
 
-function setup(harness: SyncHarness, gateway?: OrdersGateway) {
-  const fake = createFakeOrdersGateway(harness.server);
-  const controls = createTicketSyncControls(harness.engine);
+function setup(harness: SyncHarness, api?: OrdersApi) {
+  const fake = createFakeOrdersApi(harness.server);
   const service = createOrderService({
-    gateway: gateway ?? fake.gateway,
-    sync: {
-      flushTicket: (id) => harness.engine.flushEntity('ticket', id),
-      refresh: controls.refresh,
-    },
+    api: api ?? fake.api,
+    sync: harness.engine,
     isOnline: harness.connectivity.isOnline,
   });
   return { service, fake };
@@ -86,18 +81,18 @@ describe('pedido ao Gisul com a fila real', () => {
 
   it('edição local feita durante o pedido: o servidor mantém "em andamento" e a edição é preservada', async () => {
     const harness = await createSyncHarness();
-    const fake = createFakeOrdersGateway(harness.server);
+    const fake = createFakeOrdersApi(harness.server);
     const ticket = await harness.service.create(TICKET_FORM);
-    const gateway: OrdersGateway = {
-      ...fake.gateway,
+    const api: OrdersApi = {
+      ...fake.api,
       requestService: async (input) => {
-        const result = await fake.gateway.requestService(input);
+        const result = await fake.api.requestService(input);
         // O síndico edita o chamado enquanto a resposta do pedido não chegou.
         await harness.service.update(ticket.id, { ...TICKET_FORM, urgency: 'low' });
         return result;
       },
     };
-    const { service } = setup(harness, gateway);
+    const { service } = setup(harness, api);
 
     await service.requestService(request(ticket.id));
     await harness.engine.syncNow();
@@ -114,14 +109,14 @@ describe('pedido ao Gisul com a fila real', () => {
 
   it('falha ao atualizar depois do pedido não desfaz o pedido', async () => {
     const harness = await createSyncHarness();
-    const fake = createFakeOrdersGateway(harness.server);
+    const fake = createFakeOrdersApi(harness.server);
     const ticket = await harness.service.create(TICKET_FORM);
     await harness.engine.syncNow();
     const service = createOrderService({
-      gateway: fake.gateway,
+      api: fake.api,
       sync: {
-        flushTicket: (id) => harness.engine.flushEntity('ticket', id),
-        refresh: () => Promise.reject(new Error('sem rede de novo')),
+        flushEntity: harness.engine.flushEntity,
+        syncNow: () => Promise.reject(new Error('sem rede de novo')),
       },
       isOnline: () => true,
     });

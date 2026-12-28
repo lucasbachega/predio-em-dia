@@ -1,7 +1,6 @@
 import { createMemoryStore } from '@tests/fakes/memory-store';
 import { createNodeCipher } from '@tests/fakes/node-cipher';
-
-import { createEncryptedSessionStorage } from '@/features/auth/data/encrypted-session-storage';
+import { createEncryptedSessionStorage } from '@/features/auth/data/session-storage';
 
 const KEY = 'predio-em-dia.auth';
 const SESSION = JSON.stringify({

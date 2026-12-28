@@ -1,17 +1,20 @@
 import type { TicketCategory } from '@contracts/ticket.ts';
-
+import { TICKET_ENTITY } from '@/features/tickets';
+import type { FlushError, SyncEngine } from '@/lib/offline';
 import { failure, success, type Result } from '@/utils/result';
-import type { FlushError } from '@/lib/offline';
 
-import type { OrderId, OrderSummary, Professional } from '../model/order';
+import type {
+  CreatedOrder,
+  OrderError,
+  OrderId,
+  OrderSummary,
+  Professional,
+  RequestServiceInput,
+} from '../model/order';
+import type { OrdersApi } from './api';
 
-import type { CreatedOrder, OrderError, OrdersGateway, RequestServiceInput } from './ports';
-
-// O que o pedido precisa da fila de chamados.
-export interface TicketSyncPort {
-  readonly flushTicket: (ticketId: string) => Promise<Result<void, FlushError>>;
-  readonly refresh: () => Promise<void>;
-}
+// Regras de um pedido em volta da API: só com internet, o chamado sobe antes do pedido e, depois
+// do pedido ou do cancelamento, o celular busca o status novo do chamado.
 
 export interface OrderService {
   readonly listProfessionals: (
@@ -25,8 +28,8 @@ export interface OrderService {
 }
 
 interface OrderServiceDependencies {
-  readonly gateway: OrdersGateway;
-  readonly sync: TicketSyncPort;
+  readonly api: OrdersApi;
+  readonly sync: Pick<SyncEngine, 'flushEntity' | 'syncNow'>;
   readonly isOnline: () => boolean;
 }
 
@@ -41,14 +44,14 @@ const ORDER_ERROR_BY_FLUSH_ERROR: Readonly<Record<FlushError, OrderError>> = {
 const OFFLINE = failure<OrderError>('offline');
 
 export function createOrderService({
-  gateway,
+  api,
   sync,
   isOnline,
 }: OrderServiceDependencies): OrderService {
-  // Depois do pedido ou do cancelamento, o pull traz o status novo do chamado para o aparelho.
+  // O pull traz o status novo do chamado ("em andamento" ou "aberto") para o celular.
   const refreshTickets = async () => {
     try {
-      await sync.refresh();
+      await sync.syncNow({ pull: true });
     } catch {
       // O próximo gatilho da fila traz o status; o pedido em si já foi feito.
     }
@@ -57,28 +60,28 @@ export function createOrderService({
   return {
     async listProfessionals(category) {
       if (!isOnline()) return OFFLINE;
-      return gateway.listProfessionals(category);
+      return api.listProfessionals(category);
     },
 
     async requestService(input) {
       if (!isOnline()) return OFFLINE;
       // Chamado criado offline ainda não existe no servidor: sobe ele antes de pedir.
-      const flushed = await sync.flushTicket(input.ticketId);
+      const flushed = await sync.flushEntity(TICKET_ENTITY, input.ticketId);
       if (!flushed.ok) return failure(ORDER_ERROR_BY_FLUSH_ERROR[flushed.error]);
 
-      const created = await gateway.requestService(input);
+      const created = await api.requestService(input);
       if (created.ok) await refreshTickets();
       return created;
     },
 
     async activeOrder(ticketId) {
       if (!isOnline()) return OFFLINE;
-      return gateway.activeOrder(ticketId);
+      return api.activeOrder(ticketId);
     },
 
     async cancel(orderId) {
       if (!isOnline()) return OFFLINE;
-      const cancelled = await gateway.cancel(orderId);
+      const cancelled = await api.cancel(orderId);
       if (!cancelled.ok) return cancelled;
       await refreshTickets();
       return success(undefined);
