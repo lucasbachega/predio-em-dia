@@ -1,6 +1,8 @@
 import { View } from 'react-native';
 import { HelperText, TextInput } from 'react-native-paper';
 
+import { useAppTheme } from '../../theme/ThemeProvider';
+
 import type { TextFieldProps } from './TextField.types';
 
 // Dicas para o preenchimento automático e os gerenciadores de senha (Android e iOS).
@@ -32,8 +34,12 @@ export function TextField({
   secure = false,
   autoCapitalize = 'sentences',
   autoComplete,
+  returnKey,
+  onSubmitEditing,
+  ref,
   testID,
 }: TextFieldProps): React.JSX.Element {
+  const theme = useAppTheme();
   const hasError = error !== undefined && error !== '';
   const helper = hasError ? error : helperText;
 
@@ -42,6 +48,11 @@ export function TextField({
       <TextInput
         mode="outlined"
         label={label}
+        outlineColor={theme.colors.inputBorder}
+        style={[
+          { backgroundColor: theme.colors.surface },
+          multiline && { minHeight: 112, textAlignVertical: 'top' },
+        ]}
         // O Paper não expõe o label para leitores de tela; repassamos explicitamente.
         accessibilityLabel={label}
         accessibilityHint={helper}
@@ -60,6 +71,11 @@ export function TextField({
         textContentType={
           autoComplete === undefined ? undefined : AUTOFILL[autoComplete].textContentType
         }
+        ref={ref as never}
+        returnKeyType={multiline ? 'default' : returnKey}
+        onSubmitEditing={onSubmitEditing}
+        // "Próximo" troca de campo sem fechar o teclado (evita o pulo da tela).
+        submitBehavior={multiline ? 'newline' : returnKey === 'next' ? 'submit' : 'blurAndSubmit'}
         testID={testID}
       />
       {helper !== undefined && helper !== '' ? (

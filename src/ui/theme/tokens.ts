@@ -27,8 +27,8 @@ export const radius = { sm: 6, md: 10, lg: 14, pill: 999 } as const;
 // Corpo em 16 para leitura no celular; altura de linha ~1,5.
 export const typography = {
   family: 'System',
-  size: { caption: 13, label: 14, body: 16, title: 18, headline: 24 },
-  lineHeight: { caption: 18, label: 20, body: 24, title: 24, headline: 32 },
+  size: { caption: 13, label: 14, body: 16, title: 18, headline: 24, display: 32 },
+  lineHeight: { caption: 18, label: 20, body: 24, title: 24, headline: 32, display: 40 },
   weight: { regular: '400', medium: '500', semibold: '600', bold: '700' },
 } as const;
 

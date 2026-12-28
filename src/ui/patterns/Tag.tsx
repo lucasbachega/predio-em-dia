@@ -13,7 +13,7 @@ export interface TagProps {
   readonly testID?: string;
 }
 
-// O texto sempre acompanha a cor: a informação não depende só dela (RNF07).
+// O texto sempre acompanha a cor: a informação não depende só dela.
 export function Tag({
   label,
   tone = 'muted',

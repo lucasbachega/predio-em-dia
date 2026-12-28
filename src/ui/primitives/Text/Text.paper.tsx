@@ -6,6 +6,7 @@ import { toneColor } from '../Icon/tone';
 import type { TextProps, TextVariant } from './Text.types';
 
 const PAPER_VARIANT = {
+  display: 'headlineMedium',
   headline: 'headlineSmall',
   title: 'titleMedium',
   body: 'bodyMedium',
@@ -15,6 +16,7 @@ const PAPER_VARIANT = {
 } as const satisfies Record<TextVariant, string>;
 
 const SIZE = {
+  display: 'display',
   headline: 'headline',
   title: 'title',
   body: 'body',
@@ -24,6 +26,7 @@ const SIZE = {
 } as const satisfies Record<TextVariant, string>;
 
 const WEIGHT: Partial<Record<TextVariant, 'medium' | 'semibold' | 'bold'>> = {
+  display: 'bold',
   headline: 'bold',
   title: 'semibold',
   bodyStrong: 'semibold',
@@ -41,7 +44,7 @@ export function Text({
 }: TextProps): React.JSX.Element {
   const theme = useAppTheme();
   const color = tone === 'onPrimary' ? theme.colors.onPrimary : toneColor(theme.colors, tone);
-  const isHeading = variant === 'headline' || variant === 'title';
+  const isHeading = variant === 'display' || variant === 'headline' || variant === 'title';
 
   return (
     <PaperText

@@ -1,8 +1,11 @@
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { Dialog, HelperText, Portal, RadioButton, TextInput } from 'react-native-paper';
+import { Dialog, HelperText, Portal, TextInput } from 'react-native-paper';
 
+import { useAppTheme } from '../../theme/ThemeProvider';
+import { Icon } from '../Icon';
 import { ICONS } from '../Icon/Icon.types';
+import { Text } from '../Text';
 
 import type { SelectProps } from './Select.types';
 
@@ -16,6 +19,7 @@ export function Select<T extends string>({
   disabled = false,
   testID,
 }: SelectProps<T>): React.JSX.Element {
+  const theme = useAppTheme();
   const [open, setOpen] = useState(false);
   const selected = options.find((option) => option.value === value);
   const hasError = error !== undefined && error !== '';
@@ -44,6 +48,9 @@ export function Select<T extends string>({
             label={label}
             value={selected?.label ?? ''}
             editable={false}
+            // Mesmo fundo e contorno dos campos de texto.
+            outlineColor={theme.colors.inputBorder}
+            style={{ backgroundColor: theme.colors.surface }}
             error={hasError}
             disabled={disabled}
             right={<TextInput.Icon icon={ICONS.chevronDown} />}
@@ -57,18 +64,56 @@ export function Select<T extends string>({
       ) : null}
       <Portal>
         <Dialog
+          style={{ backgroundColor: theme.colors.surface, borderRadius: theme.radius.lg }}
           visible={open}
           onDismiss={() => {
             setOpen(false);
           }}
         >
           <Dialog.Title>{label}</Dialog.Title>
-          <Dialog.Content>
-            <RadioButton.Group onValueChange={choose} value={value ?? ''}>
-              {options.map((option) => (
-                <RadioButton.Item key={option.value} label={option.label} value={option.value} />
-              ))}
-            </RadioButton.Group>
+          <Dialog.Content style={{ paddingHorizontal: theme.spacing.sm }}>
+            <View accessibilityRole="radiogroup">
+              {options.map((option) => {
+                const chosen = option.value === value;
+                return (
+                  <Pressable
+                    key={option.value}
+                    accessibilityRole="radio"
+                    accessibilityState={{ checked: chosen }}
+                    accessibilityLabel={option.label}
+                    onPress={() => {
+                      choose(option.value);
+                    }}
+                    style={({ pressed }) => ({
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      gap: theme.spacing.md,
+                      minHeight: 48,
+                      paddingHorizontal: theme.spacing.md,
+                      borderRadius: theme.radius.md,
+                      backgroundColor: chosen
+                        ? theme.colors.primaryContainer
+                        : pressed
+                          ? theme.colors.surfaceMuted
+                          : 'transparent',
+                    })}
+                  >
+                    {option.icon === undefined ? null : (
+                      <Icon name={option.icon} size={20} tone={chosen ? 'primary' : 'muted'} />
+                    )}
+                    <View style={{ flex: 1 }}>
+                      <Text
+                        variant={chosen ? 'bodyStrong' : 'body'}
+                        tone={chosen ? 'primary' : 'default'}
+                      >
+                        {option.label}
+                      </Text>
+                    </View>
+                    {chosen ? <Icon name="check" size={20} tone="primary" /> : null}
+                  </Pressable>
+                );
+              })}
+            </View>
           </Dialog.Content>
         </Dialog>
       </Portal>

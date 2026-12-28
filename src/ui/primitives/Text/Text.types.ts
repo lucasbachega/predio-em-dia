@@ -2,7 +2,8 @@ import type { ReactNode } from 'react';
 
 import type { IconTone } from '../Icon/Icon.types';
 
-export type TextVariant = 'headline' | 'title' | 'body' | 'bodyStrong' | 'caption' | 'label';
+export type TextVariant =
+  'display' | 'headline' | 'title' | 'body' | 'bodyStrong' | 'caption' | 'label';
 
 export interface TextProps {
   readonly children: ReactNode;

@@ -10,6 +10,8 @@ export interface AppColors {
   readonly text: string;
   readonly textMuted: string;
   readonly border: string;
+  // Contorno de campos: 3:1 sobre o fundo (WCAG 1.4.11), mais forte que a borda decorativa.
+  readonly inputBorder: string;
   readonly danger: string;
   readonly dangerContainer: string;
   readonly warning: string;
@@ -43,6 +45,7 @@ export const lightTheme: AppTheme = {
     text: palette.gray900,
     textMuted: palette.gray600,
     border: palette.gray200,
+    inputBorder: '#7B8794',
     danger: palette.red600,
     dangerContainer: palette.red50,
     warning: palette.amber700,
@@ -65,6 +68,7 @@ export const darkTheme: AppTheme = {
     text: palette.gray100,
     textMuted: palette.gray300,
     border: palette.gray700,
+    inputBorder: '#7D8898',
     danger: '#F08A80',
     dangerContainer: '#3B2424',
     warning: '#F6C26B',

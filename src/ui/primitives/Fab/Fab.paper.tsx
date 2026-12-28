@@ -25,7 +25,17 @@ export function Fab({
       accessibilityLabel={label}
       onPress={onPress}
       disabled={disabled}
-      style={[styles.fab, { right: theme.spacing.lg, bottom: theme.spacing.lg + insets.bottom }]}
+      color={theme.colors.onPrimary}
+      style={[
+        styles.fab,
+        {
+          right: theme.spacing.lg,
+          bottom: theme.spacing.lg + insets.bottom,
+          backgroundColor: theme.colors.primary,
+          borderRadius: theme.radius.lg,
+        },
+        theme.elevation.raised,
+      ]}
       testID={testID}
     />
   );

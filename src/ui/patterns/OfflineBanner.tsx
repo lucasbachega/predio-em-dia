@@ -1,4 +1,5 @@
 import { StyleSheet, View } from 'react-native';
+import Animated, { FadeIn, FadeOut, ReduceMotion } from 'react-native-reanimated';
 
 import { Icon } from '../primitives/Icon';
 import { Text } from '../primitives/Text';
@@ -9,37 +10,46 @@ export interface OfflineBannerProps {
   readonly message?: string;
 }
 
+const entering = FadeIn.duration(180).reduceMotion(ReduceMotion.System);
+const exiting = FadeOut.duration(150).reduceMotion(ReduceMotion.System);
+
+// Pílula curta no topo: avisa que está sem conexão sem explicar o que acontece com os dados.
 export function OfflineBanner({
   visible,
-  message = 'Sem internet. Suas alterações ficam salvas e são enviadas depois.',
+  message = 'Sem internet',
 }: OfflineBannerProps): React.JSX.Element | null {
   const theme = useAppTheme();
   if (!visible) return null;
 
   return (
-    <View
-      accessible
-      accessibilityRole="alert"
-      accessibilityLiveRegion="polite"
-      testID="offline-banner"
-      style={[
-        styles.root,
-        {
-          gap: theme.spacing.sm,
-          paddingHorizontal: theme.spacing.lg,
-          paddingVertical: theme.spacing.sm,
-          backgroundColor: theme.colors.warningContainer,
-        },
-      ]}
-    >
-      <Icon name="offline" size={18} tone="warning" />
-      <Text variant="caption" tone="warning">
-        {message}
-      </Text>
-    </View>
+    <Animated.View entering={entering} exiting={exiting} style={styles.wrap}>
+      <View
+        accessible
+        accessibilityRole="alert"
+        accessibilityLiveRegion="polite"
+        testID="offline-banner"
+        style={[
+          styles.pill,
+          {
+            gap: theme.spacing.xs,
+            paddingHorizontal: theme.spacing.md,
+            paddingVertical: theme.spacing.xs,
+            marginTop: theme.spacing.sm,
+            borderRadius: theme.radius.pill,
+            backgroundColor: theme.colors.warningContainer,
+          },
+        ]}
+      >
+        <Icon name="offline" size={14} tone="warning" />
+        <Text variant="caption" tone="warning">
+          {message}
+        </Text>
+      </View>
+    </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
-  root: { flexDirection: 'row', alignItems: 'center' },
+  wrap: { alignItems: 'center' },
+  pill: { flexDirection: 'row', alignItems: 'center' },
 });

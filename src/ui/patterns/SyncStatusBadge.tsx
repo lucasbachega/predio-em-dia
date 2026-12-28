@@ -1,20 +1,28 @@
-import { StyleSheet, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { Icon, type IconName, type IconTone } from '../primitives/Icon';
-import { Text } from '../primitives/Text';
+import { toneContainer } from '../primitives/Icon/tone';
 import { useAppTheme } from '../theme/ThemeProvider';
 
 export type SyncStatus = 'synced' | 'pending' | 'syncing' | 'failed';
 
 const PRESENTATION: Record<
-  Exclude<SyncStatus, 'synced'>,
-  { icon: IconName; tone: IconTone; label: string }
+  Exclude<SyncStatus, 'synced' | 'syncing'>,
+  { icon: IconName; tone: IconTone }
 > = {
-  pending: { icon: 'pending', tone: 'muted', label: 'Pendente' },
-  syncing: { icon: 'sync', tone: 'primary', label: 'Enviando' },
-  failed: { icon: 'syncError', tone: 'danger', label: 'Não enviado' },
+  pending: { icon: 'pending', tone: 'muted' },
+  failed: { icon: 'syncError', tone: 'danger' },
 };
 
+const SPOKEN: Record<Exclude<SyncStatus, 'synced'>, string> = {
+  pending: 'Envio: Pendente',
+  syncing: 'Envio: Enviando',
+  failed: 'Envio: Não enviado',
+};
+
+const SIZE = 22;
+
+// Só ícone: o estado de envio não precisa de texto na tela. O leitor de tela continua ouvindo o rótulo.
 export function SyncStatusBadge({
   status,
 }: {
@@ -23,22 +31,30 @@ export function SyncStatusBadge({
   const theme = useAppTheme();
   if (status === 'synced') return null;
 
-  const { icon, tone, label } = PRESENTATION[status];
+  const failed = status === 'failed';
   return (
     <View
-      style={[styles.root, { gap: theme.spacing.xs }]}
+      style={[
+        styles.root,
+        {
+          borderRadius: theme.radius.pill,
+          backgroundColor: failed ? toneContainer(theme.colors, 'danger') : 'transparent',
+        },
+      ]}
       accessible
-      accessibilityLabel={`Envio: ${label}`}
+      accessibilityLabel={SPOKEN[status]}
       testID={`sync-${status}`}
     >
-      <Icon name={icon} size={14} tone={tone} />
-      <Text variant="caption" tone={tone}>
-        {label}
-      </Text>
+      {status === 'syncing' ? (
+        <ActivityIndicator size="small" color={theme.colors.primary} style={styles.spinner} />
+      ) : (
+        <Icon name={PRESENTATION[status].icon} size={16} tone={PRESENTATION[status].tone} />
+      )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  root: { flexDirection: 'row', alignItems: 'center' },
+  root: { width: SIZE, height: SIZE, alignItems: 'center', justifyContent: 'center' },
+  spinner: { transform: [{ scale: 0.7 }] },
 });
