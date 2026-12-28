@@ -19,6 +19,7 @@ export interface TicketsHarness {
   readonly outbox: OutboxStore;
   readonly changes: ReturnType<typeof createChangeBus>;
   readonly clock: { now: Date };
+  readonly newId: () => string;
   readonly rebuild: () => TicketService;
 }
 
@@ -49,7 +50,7 @@ export async function createTicketsHarness(): Promise<TicketsHarness> {
       now: () => clock.now,
     });
 
-  return { db, service: build(), outbox, changes, clock, rebuild: build };
+  return { db, service: build(), outbox, changes, clock, newId: nextUuid, rebuild: build };
 }
 
 export const TICKET_FORM = {

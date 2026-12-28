@@ -1,13 +1,23 @@
 import { QueryClientProvider } from '@tanstack/react-query';
 import * as SplashScreen from 'expo-splash-screen';
-import { useEffect, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { initialWindowMetrics, SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { AuthProvider } from '@/features/auth';
 import { ErrorState, FeedbackProvider, Screen, ThemeProvider } from '@/components';
 
-import { AppServicesContext } from './AppServicesContext';
-import { bindAutoRefresh, createAppServices, type AppServices } from './create-app-services';
+import { createAppServices, type AppServices } from './app-services';
+
+// O que as telas logadas precisam da montagem do app: abrir a sessão do usuário.
+export type SignedInServices = Pick<AppServices, 'openUserSession'>;
+
+export const AppServicesContext = createContext<SignedInServices | null>(null);
+
+export function useAppServices(): SignedInServices {
+  const services = useContext(AppServicesContext);
+  if (services === null) throw new Error('useAppServices precisa do AppProviders');
+  return services;
+}
 
 type Boot =
   | { readonly ok: true; readonly services: AppServices }
@@ -33,7 +43,7 @@ export function AppProviders({ children }: { readonly children: ReactNode }): Re
       void SplashScreen.hideAsync();
       return undefined;
     }
-    return bindAutoRefresh(state.services.supabase);
+    return state.services.connectToDevice();
   }, [state]);
 
   return (

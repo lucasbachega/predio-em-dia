@@ -1,8 +1,5 @@
-import { createOrderService } from '@/features/orders/services/order-service';
-import { createTicketSyncControls } from '@/features/tickets/services/ticket-sync';
-import { createTicketSyncAdapter } from '@/features/tickets/data/ticket-sync-adapter';
-import { createSqliteTicketRepository } from '@/features/tickets/data/sqlite-ticket-repository';
-import { createSyncEngine, type SyncEngine } from '@/modules/offline';
+import type { SyncEngine } from '@/modules/offline';
+import { createUserSession, type UserSession } from '@/setup/user-session';
 
 import { createFakeConnectivity } from '../fakes/auth-service';
 import { createFakeOrdersGateway } from '../fakes/orders-gateway';
@@ -12,6 +9,8 @@ import { createManualTimers, createTicketsHarness, type TicketsHarness } from '.
 
 export interface SyncHarness extends TicketsHarness {
   readonly engine: SyncEngine;
+  readonly session: UserSession;
+  readonly fakeOrders: ReturnType<typeof createFakeOrdersGateway>;
   readonly server: FakeSyncServer;
   readonly connectivity: ReturnType<typeof createFakeConnectivity>;
   readonly timers: ReturnType<typeof createManualTimers>;
@@ -37,21 +36,20 @@ export async function createSyncHarness({
   const refreshSession = jest.fn<Promise<boolean>, []>(() => Promise.resolve(false));
   const logger = { warn: jest.fn(), error: jest.fn() };
 
-  const engine = createSyncEngine({
+  const fakeOrders = createFakeOrdersGateway(server);
+
+  // A mesma montagem do app (setup/user-session.ts), com os fakes no lugar do Supabase e do relógio.
+  const session = createUserSession({
     db: tickets.db,
     outbox: tickets.outbox,
-    transport: server.transport,
-    adapters: [
-      createTicketSyncAdapter({
-        repository: createSqliteTicketRepository(),
-        now: () => tickets.clock.now,
-      }),
-    ],
-    connectivity,
     changes: tickets.changes,
+    transport: server.transport,
+    ordersGateway: fakeOrders.gateway,
+    connectivity,
     refreshSession,
     logger,
-    now: () => tickets.clock.now.getTime(),
+    newId: tickets.newId,
+    now: () => tickets.clock.now,
     random: () => 0.5,
     timers: timers.timers,
     pullLimit,
@@ -59,7 +57,10 @@ export async function createSyncHarness({
 
   return {
     ...tickets,
-    engine,
+    service: session.tickets,
+    engine: session.sync,
+    session,
+    fakeOrders,
     server,
     connectivity,
     timers,
@@ -71,23 +72,7 @@ export async function createSyncHarness({
   };
 }
 
-// Mesmos serviços que o app monta depois do login, sobre a fila real e os servidores falsos.
+// Os serviços que as telas recebem depois do login, sobre a fila real e os servidores falsos.
 export function userServicesFor(harness: SyncHarness) {
-  const orders = createFakeOrdersGateway(harness.server);
-  return {
-    fakeOrders: orders,
-    services: {
-      tickets: harness.service,
-      sync: harness.engine,
-      ticketSync: createTicketSyncControls(harness.engine),
-      orders: createOrderService({
-        gateway: orders.gateway,
-        sync: {
-          flushTicket: (id: string) => harness.engine.flushEntity('ticket', id),
-          refresh: () => harness.engine.syncNow({ pull: true }),
-        },
-        isOnline: harness.connectivity.isOnline,
-      }),
-    },
-  };
+  return { services: harness.session, fakeOrders: harness.fakeOrders };
 }

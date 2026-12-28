@@ -9,7 +9,7 @@ import { syncNoticeMessage, TicketsProvider } from '@/features/tickets';
 import type { SyncEngine } from '@/modules/offline';
 import { ErrorState, Screen, ScreenState, useFeedback } from '@/components';
 
-import { useAppServices } from './AppServicesContext';
+import { useAppServices } from './AppProviders';
 
 // A fila roda enquanto há usuário logado: começa ao entrar, sincroniza ao voltar para o app.
 function useSyncLifecycle(sync: SyncEngine | undefined): void {
@@ -38,13 +38,13 @@ function useSyncLifecycle(sync: SyncEngine | undefined): void {
 
 // Abre o banco local do usuário (migrações e troca de dono) antes de qualquer tela ler dados.
 export function SignedInGate({ children }: { readonly children: ReactNode }): React.JSX.Element {
-  const { changes, openUserServices } = useAppServices();
+  const { openUserSession } = useAppServices();
   const { userId } = useSession();
   const query = useQuery({
-    queryKey: ['user-services', userId],
+    queryKey: ['user-session', userId],
     queryFn: async () => {
       try {
-        return await openUserServices(userId);
+        return await openUserSession(userId);
       } catch (error) {
         devLogger.error('Falha ao abrir os dados locais', error);
         throw error;
@@ -57,10 +57,15 @@ export function SignedInGate({ children }: { readonly children: ReactNode }): Re
   });
   useSyncLifecycle(query.data?.sync);
 
-  if (query.data !== undefined) {
+  const session = query.data;
+  if (session !== undefined) {
     return (
-      <TicketsProvider service={query.data.tickets} sync={query.data.ticketSync} changes={changes}>
-        <OrdersProvider service={query.data.orders}>{children}</OrdersProvider>
+      <TicketsProvider
+        service={session.tickets}
+        sync={session.ticketSync}
+        changes={session.changes}
+      >
+        <OrdersProvider service={session.orders}>{children}</OrdersProvider>
       </TicketsProvider>
     );
   }

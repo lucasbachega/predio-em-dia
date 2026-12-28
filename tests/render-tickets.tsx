@@ -33,7 +33,11 @@ export async function renderWithTickets(
   const queryClient = createTestQueryClient();
   const view = await renderWithUi(
     <QueryClientProvider client={queryClient}>
-      <TicketsProvider service={services.tickets} sync={services.ticketSync} changes={sync.changes}>
+      <TicketsProvider
+        service={services.tickets}
+        sync={services.ticketSync}
+        changes={services.changes}
+      >
         <OrdersProvider service={services.orders}>{element}</OrdersProvider>
       </TicketsProvider>
     </QueryClientProvider>,

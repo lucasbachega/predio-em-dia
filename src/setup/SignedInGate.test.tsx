@@ -5,12 +5,11 @@ import { createFakeAuthService, SESSION } from '@tests/fakes/auth-service';
 import { renderWithUi } from '@tests/render-ui';
 import { createSyncHarness, userServicesFor } from '@tests/support/sync';
 import { TICKET_FORM } from '@tests/support/tickets';
-import { createChangeBus } from '@/modules/core/change-bus';
 import { AuthProvider, useAuth } from '@/features/auth';
 import { useTicketService } from '@/features/tickets';
 import { Text } from '@/components';
 
-import { AppServicesContext, type SignedInServices } from './AppServicesContext';
+import { AppServicesContext, type SignedInServices } from './AppProviders';
 import { SignedInGate } from './SignedInGate';
 import { createTestQueryClient } from '@tests/support/query-client';
 
@@ -24,13 +23,10 @@ function Child() {
   return <Text>Dados prontos</Text>;
 }
 
-async function renderGate(
-  openUserServices: SignedInServices['openUserServices'],
-  changes = createChangeBus(),
-) {
+async function renderGate(openUserSession: SignedInServices['openUserSession']) {
   const auth = createFakeAuthService({ getSession: () => Promise.resolve(SESSION) });
   await renderWithUi(
-    <AppServicesContext.Provider value={{ changes, openUserServices }}>
+    <AppServicesContext.Provider value={{ openUserSession }}>
       <QueryClientProvider client={createTestQueryClient()}>
         <AuthProvider service={auth}>
           <WhenSignedIn>
@@ -80,7 +76,7 @@ describe('SignedInGate', () => {
     await harness.service.update(ticket.id, { ...TICKET_FORM, title: 'Editado aqui' });
     const { services } = userServicesFor(harness);
 
-    await renderGate(() => Promise.resolve(services), harness.changes);
+    await renderGate(() => Promise.resolve(services));
 
     expect(
       await screen.findByText('Um chamado que você editou foi excluído em outro celular.'),

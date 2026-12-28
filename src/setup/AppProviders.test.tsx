@@ -1,9 +1,15 @@
-import { render, screen } from '@testing-library/react-native';
+import { render, renderHook, screen } from '@testing-library/react-native';
 import * as SplashScreen from 'expo-splash-screen';
+import type { ReactNode } from 'react';
 
 import { Text } from '@/components';
 
-import { AppProviders } from './AppProviders';
+import {
+  AppProviders,
+  AppServicesContext,
+  useAppServices,
+  type SignedInServices,
+} from './AppProviders';
 
 // No Jest não há medida nativa da tela; sem métricas iniciais o SafeAreaProvider não desenha nada.
 jest.mock('react-native-safe-area-context', () => ({
@@ -41,5 +47,23 @@ describe('AppProviders', () => {
     expect(await screen.findByText('Configuração incompleta')).toBeOnTheScreen();
     expect(screen.queryByText('App')).toBeNull();
     expect(SplashScreen.hideAsync).toHaveBeenCalled();
+  });
+});
+
+describe('useAppServices', () => {
+  it('entrega os serviços montados pelo AppProviders', async () => {
+    const services: SignedInServices = { openUserSession: jest.fn() };
+    const wrapper = ({ children }: { readonly children: ReactNode }) => (
+      <AppServicesContext.Provider value={services}>{children}</AppServicesContext.Provider>
+    );
+    const { result } = await renderHook(() => useAppServices(), { wrapper });
+    expect(result.current).toBe(services);
+  });
+
+  it('sem o AppProviders avisa o erro de montagem', async () => {
+    jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    await expect(renderHook(() => useAppServices())).rejects.toThrow(
+      'useAppServices precisa do AppProviders',
+    );
   });
 });
