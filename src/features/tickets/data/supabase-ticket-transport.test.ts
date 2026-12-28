@@ -2,7 +2,7 @@ import type { OutboxOperation } from '@/modules/offline';
 
 import { createFakeSupabase, type FakeReply } from '@tests/fakes/supabase-fetch';
 
-import { createSupabaseSyncTransport } from './sync-transport';
+import { createSupabaseTicketTransport } from './supabase-ticket-transport';
 
 const ID = 'aaaaaaaa-0000-4000-8000-000000000001';
 const OP_ID = '00000000-0000-4000-8000-000000000001';
@@ -46,7 +46,7 @@ function anOperation(overrides: Partial<OutboxOperation> = {}): OutboxOperation 
 
 function setup(reply: (url: URL, body: unknown) => FakeReply) {
   const { client, requests } = createFakeSupabase((request) => reply(request.url, request.body));
-  return { transport: createSupabaseSyncTransport(client), requests };
+  return { transport: createSupabaseTicketTransport(client), requests };
 }
 
 describe('transporte Supabase da fila', () => {

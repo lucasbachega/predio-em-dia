@@ -15,7 +15,6 @@ import {
   createTicketService,
   createTicketSyncAdapter,
   createTicketSyncControls,
-  TICKET_ENTITY,
   type TicketService,
   type TicketSyncControls,
 } from '@/features/tickets';
@@ -88,7 +87,7 @@ export function createUserSession({
     orders: createOrderService({
       gateway: ordersGateway,
       sync: {
-        flushTicket: (ticketId) => sync.flushEntity(TICKET_ENTITY, ticketId),
+        flushTicket: ticketSync.flush,
         refresh: ticketSync.refresh,
       },
       isOnline: connectivity.isOnline,

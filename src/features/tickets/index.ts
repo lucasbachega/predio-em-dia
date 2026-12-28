@@ -10,6 +10,7 @@ export type { TicketId } from './model/ticket';
 export { ticketsLocalModule } from './data/local-module';
 export { createSqliteTicketRepository } from './data/sqlite-ticket-repository';
 export { createTicketSyncAdapter } from './data/ticket-sync-adapter';
+export { createSupabaseTicketTransport } from './data/supabase-ticket-transport';
 export { EditTicketScreen } from './screens/EditTicketScreen';
 export { NewTicketScreen } from './screens/NewTicketScreen';
 export { TicketDetailScreen } from './screens/TicketDetailScreen';

@@ -11,7 +11,7 @@ import type {
   TransportFailure,
 } from '@/modules/offline';
 
-import type { AppSupabaseClient } from './client';
+import type { AppSupabaseClient } from '@/modules/api/client';
 
 const PushCursor = z.object({ updatedAt: z.string(), id: z.uuid() });
 const Rows = z.array(z.unknown());
@@ -49,7 +49,7 @@ function functionFailure(error: unknown): TransportFailure {
 
 const INVALID_RESPONSE: TransportFailure = { kind: 'temporary', detail: 'invalid_response' };
 
-export function createSupabaseSyncTransport(
+export function createSupabaseTicketTransport(
   client: AppSupabaseClient,
   { timeoutMs = 15_000 }: { readonly timeoutMs?: number } = {},
 ): SyncTransport {

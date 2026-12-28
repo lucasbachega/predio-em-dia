@@ -4,9 +4,13 @@ import { AppState } from 'react-native';
 
 import { createAuthService, createDeviceSessionStorage, type AuthService } from '@/features/auth';
 import { createSupabaseOrdersGateway } from '@/features/orders';
-import { TICKET_CREATE_KEYS, TICKET_ENTITY, ticketsLocalModule } from '@/features/tickets';
+import {
+  createSupabaseTicketTransport,
+  TICKET_CREATE_KEYS,
+  TICKET_ENTITY,
+  ticketsLocalModule,
+} from '@/features/tickets';
 import { AUTH_STORAGE_KEY, createSupabase, type AppSupabaseClient } from '@/modules/api/client';
-import { createSupabaseSyncTransport } from '@/modules/api/sync-transport';
 import {
   bindFocusManager,
   bindOnlineManager,
@@ -62,7 +66,7 @@ export function createAppServices(): AppServices {
       db,
       outbox,
       changes: createChangeBus(),
-      transport: createSupabaseSyncTransport(supabase),
+      transport: createSupabaseTicketTransport(supabase),
       ordersGateway: createSupabaseOrdersGateway(supabase),
       connectivity,
       refreshSession: async () => {
