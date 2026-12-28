@@ -9,8 +9,8 @@ import type { KeyValueStore } from '@/modules/core/key-value-store';
 import { failure, success } from '@/utils/result';
 import { TIMED_OUT, withTimeout } from '@/utils/timeout';
 
-import type { AuthGateway } from '../services';
-import type { AuthSession, UserId } from '../model';
+import type { AuthGateway } from '../services/ports';
+import type { AuthSession, UserId } from '../model/session';
 
 const StoredSession = z.object({
   expires_at: z.number().optional(),

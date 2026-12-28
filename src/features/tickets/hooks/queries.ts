@@ -3,8 +3,8 @@ import { useSyncExternalStore } from 'react';
 
 import type { SyncStatus } from '@/modules/offline';
 
-import type { Ticket, TicketId } from '../model';
-import type { TicketDetailView, TicketView } from '../services';
+import type { Ticket, TicketId } from '../model/ticket';
+import type { TicketDetailView, TicketView } from '../services/ticket-store';
 
 import { ticketKeys } from './keys';
 import { useTicketService, useTicketSync } from './TicketsProvider';

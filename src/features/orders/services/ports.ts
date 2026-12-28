@@ -8,7 +8,7 @@ import type {
   PreferredPeriod,
   Professional,
   ProfessionalId,
-} from '../model';
+} from '../model/order';
 
 export type OrderError =
   | 'offline'

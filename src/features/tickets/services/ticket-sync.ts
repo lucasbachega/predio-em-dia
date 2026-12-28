@@ -3,7 +3,7 @@ import type { DiscardError, SyncEngine, SyncStatus } from '@/modules/offline';
 
 import type { TicketCreateData } from '@contracts/ticket.ts';
 
-import type { TicketId } from '../model';
+import type { TicketId } from '../model/ticket';
 
 // Como os chamados entram na fila offline.
 export const TICKET_ENTITY = 'ticket';

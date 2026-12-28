@@ -1,7 +1,8 @@
 import { TicketCreateData, TicketPatch, type TicketRecord } from '@contracts/ticket.ts';
 
 import { failure, success } from '@/utils/result';
-import { applyPatch, canTransition, fromRecord } from '@/features/tickets/model';
+import { applyPatch, fromRecord } from '@/features/tickets/model/sync';
+import { canTransition } from '@/features/tickets/model/rules';
 import type {
   OperationOutcome,
   OutboxOperation,

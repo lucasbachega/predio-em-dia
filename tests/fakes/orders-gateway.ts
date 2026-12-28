@@ -1,6 +1,11 @@
 import { failure, success } from '@/utils/result';
-import type { OrdersGateway } from '@/features/orders/services';
-import type { OrderId, OrderSummary, Professional, ProfessionalId } from '@/features/orders/model';
+import type { OrdersGateway } from '@/features/orders/services/ports';
+import type {
+  OrderId,
+  OrderSummary,
+  Professional,
+  ProfessionalId,
+} from '@/features/orders/model/order';
 
 import type { FakeSyncServer } from './sync-server';
 

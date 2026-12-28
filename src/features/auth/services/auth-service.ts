@@ -1,6 +1,7 @@
 import type { Result } from '@/utils/result';
 
-import type { AuthSession, Credentials } from '../model';
+import type { AuthSession } from '../model/session';
+import type { Credentials } from '../model/credentials';
 
 import type { AuthGateway, SignInError } from './ports';
 

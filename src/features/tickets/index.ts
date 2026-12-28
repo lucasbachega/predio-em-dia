@@ -1,13 +1,12 @@
+export { createTicketService, type TicketService } from './services/ticket-service';
 export {
-  createTicketService,
   createTicketSyncControls,
   TICKET_CREATE_KEYS,
   TICKET_ENTITY,
-  type TicketService,
   type TicketSyncControls,
-  type TicketView,
-} from './services';
-export type { TicketId } from './model';
+} from './services/ticket-sync';
+export type { TicketView } from './services/ticket-store';
+export type { TicketId } from './model/ticket';
 export { ticketsLocalModule } from './data/local-module';
 export { createSqliteTicketRepository } from './data/sqlite-ticket-repository';
 export { createTicketSyncAdapter } from './data/ticket-sync-adapter';

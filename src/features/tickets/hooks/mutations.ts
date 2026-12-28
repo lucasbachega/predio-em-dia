@@ -6,7 +6,8 @@ import { devLogger } from '@/modules/core/logger';
 import { ServiceError, valueOrThrow } from '@/utils/result';
 
 import { ticketErrorMessage, UNEXPECTED_SAVE_ERROR } from '../messages';
-import type { ResolutionValues, Ticket, TicketFormValues, TicketId } from '../model';
+import type { ResolutionValues, TicketFormValues } from '../model/schema';
+import type { Ticket, TicketId } from '../model/ticket';
 
 import { ticketKeys } from './keys';
 import { putTicket } from './queries';

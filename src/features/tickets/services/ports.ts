@@ -1,6 +1,6 @@
 import type { SqlRunner } from '@/modules/database';
 
-import type { Ticket, TicketId } from '../model';
+import type { Ticket, TicketId } from '../model/ticket';
 
 export interface StoredTicket {
   readonly ticket: Ticket;

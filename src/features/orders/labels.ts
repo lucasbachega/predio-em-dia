@@ -1,4 +1,4 @@
-import type { PreferredPeriod } from './model';
+import type { PreferredPeriod } from './model/order';
 
 export const PERIOD_LABEL: Readonly<Record<PreferredPeriod, string>> = {
   morning: 'Manhã',

@@ -1,6 +1,6 @@
 import { aTicket } from '@tests/factories/ticket';
 
-import type { TicketDetailView, TicketView } from '../services';
+import type { TicketDetailView, TicketView } from '../services/ticket-store';
 
 import { ticketKeys } from './keys';
 import { putTicket } from './queries';

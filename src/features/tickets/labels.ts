@@ -6,7 +6,7 @@ import {
   type TicketCategory,
   type TicketStatus,
   type TicketUrgency,
-} from './model';
+} from './model/ticket';
 
 export const CATEGORY_LABEL: Readonly<Record<TicketCategory, string>> = {
   electrical: 'Elétrica',

@@ -4,14 +4,14 @@ import { z } from 'zod';
 import { failure, success } from '@/utils/result';
 import type { AppSupabaseClient } from '@/modules/api/client';
 
-import type { OrderError, OrdersGateway } from '../services';
+import type { OrderError, OrdersGateway } from '../services/ports';
 import {
   PREFERRED_PERIODS,
   type OrderId,
   type OrderSummary,
   type Professional,
   type ProfessionalId,
-} from '../model';
+} from '../model/order';
 
 const ProfessionalRow = z
   .object({

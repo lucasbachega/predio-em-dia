@@ -5,8 +5,8 @@ import { devLogger } from '@/modules/core/logger';
 import { ServiceError, valueOrThrow } from '@/utils/result';
 
 import { orderErrorMessage } from '../messages';
-import type { OrderId } from '../model';
-import type { RequestServiceInput } from '../services';
+import type { OrderId } from '../model/order';
+import type { RequestServiceInput } from '../services/ports';
 
 import { orderKeys } from './keys';
 import { useOrderService } from './OrdersProvider';

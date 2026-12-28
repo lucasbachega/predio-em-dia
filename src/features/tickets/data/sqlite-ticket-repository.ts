@@ -8,8 +8,8 @@ import {
   type SqlValue,
 } from '@/modules/database';
 
-import type { TicketRepository } from '../services';
-import type { Ticket, TicketId } from '../model';
+import type { TicketRepository } from '../services/ports';
+import type { Ticket, TicketId } from '../model/ticket';
 
 function toTicket(row: SqlRow): Ticket {
   return {

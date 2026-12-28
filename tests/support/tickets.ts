@@ -1,10 +1,9 @@
 import { createChangeBus } from '@/modules/core/change-bus';
 import {
   createTicketService,
-  TICKET_CREATE_KEYS,
-  TICKET_ENTITY,
   type TicketService,
-} from '@/features/tickets/services';
+} from '@/features/tickets/services/ticket-service';
+import { TICKET_CREATE_KEYS, TICKET_ENTITY } from '@/features/tickets/services/ticket-sync';
 import { createSqliteTicketRepository } from '@/features/tickets/data/sqlite-ticket-repository';
 import { ticketsLocalModule } from '@/features/tickets/data/local-module';
 import { createLocalDatabase, type SqlExecutor } from '@/modules/database';

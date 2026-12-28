@@ -1,5 +1,5 @@
-import { createOrderService } from '@/features/orders/services';
-import { createTicketSyncControls } from '@/features/tickets/services';
+import { createOrderService } from '@/features/orders/services/order-service';
+import { createTicketSyncControls } from '@/features/tickets/services/ticket-sync';
 import { createTicketSyncAdapter } from '@/features/tickets/data/ticket-sync-adapter';
 import { createSqliteTicketRepository } from '@/features/tickets/data/sqlite-ticket-repository';
 import { createSyncEngine, type SyncEngine } from '@/modules/offline';

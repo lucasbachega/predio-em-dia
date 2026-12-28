@@ -1,5 +1,5 @@
 import { createFakeSupabase, type FakeReply } from '@tests/fakes/supabase-fetch';
-import type { OrderId, ProfessionalId } from '../model';
+import type { OrderId, ProfessionalId } from '../model/order';
 
 import { createSupabaseOrdersGateway, toOrderError } from './supabase-orders-gateway';
 

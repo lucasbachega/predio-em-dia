@@ -10,11 +10,9 @@ import {
   reopenTicket,
   resolveTicket,
   restoreTicket,
-  type ResolutionValues,
-  type Ticket,
-  type TicketFormValues,
-  type TicketId,
-} from '../model';
+} from '../model/operations';
+import type { ResolutionValues, TicketFormValues } from '../model/schema';
+import type { Ticket, TicketId } from '../model/ticket';
 
 import type { TicketRepository } from './ports';
 import { createOperation, deleteOperation, updateOperation } from './queue-operations';

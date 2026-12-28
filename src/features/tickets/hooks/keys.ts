@@ -1,4 +1,4 @@
-import type { Ticket } from '../model';
+import type { Ticket } from '../model/ticket';
 
 // Chaves do cache de chamados. Ficam à parte para o provider e as consultas não se importarem.
 export const ticketKeys = {

@@ -4,7 +4,7 @@ import { Button, Text } from '@/components';
 import { renderWithTickets } from '@tests/render-tickets';
 import { createTicketsHarness, TICKET_FORM } from '@tests/support/tickets';
 
-import type { TicketId } from '../model';
+import type { TicketId } from '../model/ticket';
 
 import { useTicketList } from './queries';
 import { useIsSavingTicket, useReopenTicket, useResolveTicket } from './mutations';

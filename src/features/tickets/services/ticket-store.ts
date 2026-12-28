@@ -4,7 +4,7 @@ import type { SqlExecutor, SqlRunner } from '@/modules/database';
 import type { EntitySyncState, OutboxStore } from '@/modules/offline';
 import { failure, success, type Result } from '@/utils/result';
 
-import type { Ticket, TicketId } from '../model';
+import type { Ticket, TicketId } from '../model/ticket';
 
 import type { StoredTicket, TicketRepository } from './ports';
 import type { QueueOperation } from './queue-operations';

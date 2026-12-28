@@ -1,6 +1,6 @@
 import type { Result } from '@/utils/result';
 
-import type { AuthSession } from '../model';
+import type { AuthSession } from '../model/session';
 
 export type SignInError =
   | { readonly kind: 'invalid_credentials' }
