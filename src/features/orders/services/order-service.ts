@@ -1,6 +1,6 @@
 import type { TicketCategory } from '@contracts/ticket.ts';
 
-import { err, ok, type Result } from '@/utils/result';
+import { failure, success, type Result } from '@/utils/result';
 import type { FlushError } from '@/modules/offline';
 
 import type { OrderId, OrderSummary, Professional } from '../model';
@@ -39,7 +39,7 @@ const FLUSH_ERROR: Readonly<Record<FlushError, OrderError>> = {
 
 export function createOrderService({ gateway, sync, isOnline }: Deps): OrderService {
   const online = <T>(work: () => Promise<Result<T, OrderError>>) =>
-    isOnline() ? work() : Promise.resolve(err<OrderError>('offline'));
+    isOnline() ? work() : Promise.resolve(failure<OrderError>('offline'));
 
   // Depois do pedido ou do cancelamento, o pull traz o status novo do chamado para o aparelho.
   const refreshTickets = async () => {
@@ -57,7 +57,7 @@ export function createOrderService({ gateway, sync, isOnline }: Deps): OrderServ
     requestService: (input) =>
       online(async () => {
         const flushed = await sync.flushTicket(input.ticketId);
-        if (!flushed.ok) return err(FLUSH_ERROR[flushed.error]);
+        if (!flushed.ok) return failure(FLUSH_ERROR[flushed.error]);
         const created = await gateway.requestService(input);
         if (created.ok) await refreshTickets();
         return created;
@@ -69,7 +69,7 @@ export function createOrderService({ gateway, sync, isOnline }: Deps): OrderServ
       online(async () => {
         const result = await gateway.cancel(orderId);
         if (result.ok) await refreshTickets();
-        return result.ok ? ok(undefined) : result;
+        return result.ok ? success(undefined) : result;
       }),
   };
 }

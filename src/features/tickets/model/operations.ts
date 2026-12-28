@@ -1,7 +1,7 @@
 import type { TicketPatch } from '@contracts/ticket.ts';
 
 import type { RuleCode } from '@/modules/core/errors';
-import { err, ok, type Result } from '@/utils/result';
+import { failure, success, type Result } from '@/utils/result';
 
 import { canDelete, canTransition } from './rules';
 import type { ResolutionValues, TicketFormValues } from './schema';
@@ -35,13 +35,13 @@ export function editTicket(
   values: TicketFormValues,
   now: string,
 ): Result<TicketChange | null, RuleCode> {
-  if (ticket.deletedAt !== null) return err('ticket_deleted');
+  if (ticket.deletedAt !== null) return failure('ticket_deleted');
 
   const changed = EDITABLE_FIELDS.filter((field) => ticket[field] !== values[field]);
-  if (changed.length === 0) return ok(null);
+  if (changed.length === 0) return success(null);
 
   const patch: TicketPatch = Object.fromEntries(changed.map((field) => [field, values[field]]));
-  return ok({ ticket: { ...ticket, ...values, updatedAt: now }, patch });
+  return success({ ticket: { ...ticket, ...values, updatedAt: now }, patch });
 }
 
 export function resolveTicket(
@@ -49,10 +49,10 @@ export function resolveTicket(
   resolution: ResolutionValues,
   now: string,
 ): Result<TicketChange, RuleCode> {
-  if (ticket.deletedAt !== null) return err('ticket_deleted');
-  if (!canTransition(ticket.status, 'resolved')) return err('invalid_transition');
+  if (ticket.deletedAt !== null) return failure('ticket_deleted');
+  if (!canTransition(ticket.status, 'resolved')) return failure('invalid_transition');
 
-  return ok({
+  return success({
     ticket: {
       ...ticket,
       status: 'resolved',
@@ -71,10 +71,10 @@ export function resolveTicket(
 
 // Reabrir limpa a resolução; o servidor faz o mesmo ao receber status "open".
 export function reopenTicket(ticket: Ticket, now: string): Result<TicketChange, RuleCode> {
-  if (ticket.deletedAt !== null) return err('ticket_deleted');
-  if (!canTransition(ticket.status, 'open')) return err('invalid_transition');
+  if (ticket.deletedAt !== null) return failure('ticket_deleted');
+  if (!canTransition(ticket.status, 'open')) return failure('invalid_transition');
 
-  return ok({
+  return success({
     ticket: {
       ...ticket,
       status: 'open',
@@ -88,9 +88,9 @@ export function reopenTicket(ticket: Ticket, now: string): Result<TicketChange, 
 }
 
 export function deleteTicket(ticket: Ticket, now: string): Result<Ticket, RuleCode> {
-  if (ticket.deletedAt !== null) return err('ticket_deleted');
-  if (!canDelete(ticket)) return err('ticket_in_progress');
-  return ok({ ...ticket, deletedAt: now, updatedAt: now });
+  if (ticket.deletedAt !== null) return failure('ticket_deleted');
+  if (!canDelete(ticket)) return failure('ticket_in_progress');
+  return success({ ...ticket, deletedAt: now, updatedAt: now });
 }
 
 export function restoreTicket(ticket: Ticket, now: string): Ticket {

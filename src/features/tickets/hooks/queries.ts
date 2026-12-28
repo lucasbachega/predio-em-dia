@@ -40,8 +40,10 @@ export function putTicket(queryClient: QueryClient, ticket: Ticket): void {
     const rest = views.filter((view) => view.ticket.id !== ticket.id);
     return ticket.deletedAt === null ? [{ ticket, sync: 'pending' }, ...rest] : rest;
   });
-  if (ticket.deletedAt !== null) return;
-  queryClient.setQueryData<TicketDetailView | null>(ticketKeys.detail(ticket.id), (view) =>
-    view ? { ...view, ticket, sync: 'pending', syncError: null } : view,
+  // O detalhe sempre recebe a versão nova. Sem isso, um chamado excluído e depois restaurado
+  // continuaria em cache como "não encontrado" até a próxima releitura.
+  queryClient.setQueryData<TicketDetailView | null>(
+    ticketKeys.detail(ticket.id),
+    ticket.deletedAt === null ? { ticket, sync: 'pending', syncError: null } : null,
   );
 }

@@ -3,7 +3,7 @@ import { TicketRow } from '@contracts/ticket.ts';
 import { FunctionsHttpError } from '@supabase/supabase-js';
 import { z } from 'zod';
 
-import { err, ok, type Result } from '@/utils/result';
+import { failure, success, type Result } from '@/utils/result';
 import type { OpOutcome, OutboxOp, SyncTransport, TransportFailure } from '@/modules/offline';
 
 import type { AppSupabaseClient } from './client';
@@ -58,16 +58,16 @@ export function createSupabaseSyncTransport(
             retryable: false,
           });
       }
-      if (valid.length === 0) return ok(invalid);
+      if (valid.length === 0) return success(invalid);
 
       const response = await client.functions.invoke('sync-push', {
         body: { ops: valid },
         timeout: timeoutMs,
       });
-      if (response.error !== null) return err(functionFailure(response.error));
+      if (response.error !== null) return failure(functionFailure(response.error));
       const parsed = SyncPushResponse.safeParse(response.data);
-      if (!parsed.success) return err(INVALID_RESPONSE);
-      return ok([...parsed.data.results, ...invalid]);
+      if (!parsed.success) return failure(INVALID_RESPONSE);
+      return success([...parsed.data.results, ...invalid]);
     },
 
     pull: async (_entity, cursor, limit) => {
@@ -76,17 +76,17 @@ export function createSupabaseSyncTransport(
         ...(after === null ? {} : { p_after_updated_at: after.updatedAt, p_after_id: after.id }),
         p_limit: limit,
       });
-      if (response.error !== null) return err(fromStatus(response.status));
+      if (response.error !== null) return failure(fromStatus(response.status));
 
       const rows = Rows.safeParse(response.data);
-      if (!rows.success) return err(INVALID_RESPONSE);
+      if (!rows.success) return failure(INVALID_RESPONSE);
       const records = rows.data.map((row) => TicketRow.safeParse(row));
-      if (records.some((record) => !record.success)) return err(INVALID_RESPONSE);
+      if (records.some((record) => !record.success)) return failure(INVALID_RESPONSE);
       const parsed = records.flatMap((record) => (record.success ? [record.data] : []));
 
       const last = parsed.at(-1);
       // O updated_at volta como o texto do servidor, com microssegundos: é ele que vai no cursor.
-      return ok({
+      return success({
         records: parsed,
         next:
           last === undefined ? null : JSON.stringify({ updatedAt: last.updatedAt, id: last.id }),
@@ -99,10 +99,10 @@ export function createSupabaseSyncTransport(
         .select('*')
         .eq('id', id)
         .maybeSingle();
-      if (error !== null) return err(fromStatus(status));
-      if (data === null) return ok(null);
+      if (error !== null) return failure(fromStatus(status));
+      if (data === null) return success(null);
       const record = TicketRow.safeParse(data);
-      return record.success ? ok(record.data) : err(INVALID_RESPONSE);
+      return record.success ? success(record.data) : failure(INVALID_RESPONSE);
     },
   };
 }

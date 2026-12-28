@@ -30,7 +30,7 @@ import {
 } from '../../model';
 
 import { formatRating, formatShortDate, PERIOD_OPTIONS } from '../../labels';
-import { queryErrorMessage } from '../../messages';
+import { orderErrorMessage } from '../../messages';
 import { useRequestService } from '../../hooks/mutations';
 import { useProfessionals } from '../../hooks/queries';
 
@@ -137,7 +137,7 @@ export function RequestServiceScreen({
         status={status}
         error={{
           message: professionals.isError
-            ? queryErrorMessage(professionals.error)
+            ? orderErrorMessage(professionals.error)
             : 'Profissional não encontrado nesta categoria.',
           onRetry: () => void professionals.refetch(),
         }}

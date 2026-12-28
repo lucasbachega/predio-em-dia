@@ -10,10 +10,10 @@ export interface OfflineBannerProps {
   readonly message?: string;
 }
 
-const entering = FadeIn.duration(180).reduceMotion(ReduceMotion.System);
+const entering = FadeIn.duration(200).reduceMotion(ReduceMotion.System);
 const exiting = FadeOut.duration(150).reduceMotion(ReduceMotion.System);
 
-// Pílula curta no topo: avisa que está sem conexão sem explicar o que acontece com os dados.
+// Tarja fina de ponta a ponta no topo da tela, só enquanto o celular está sem internet.
 export function OfflineBanner({
   visible,
   message = 'Sem internet',
@@ -22,26 +22,24 @@ export function OfflineBanner({
   if (!visible) return null;
 
   return (
-    <Animated.View entering={entering} exiting={exiting} style={styles.wrap}>
+    <Animated.View entering={entering} exiting={exiting}>
       <View
         accessible
         accessibilityRole="alert"
         accessibilityLiveRegion="polite"
+        accessibilityLabel={message}
         testID="offline-banner"
         style={[
-          styles.pill,
+          styles.strip,
           {
             gap: theme.spacing.xs,
-            paddingHorizontal: theme.spacing.md,
             paddingVertical: theme.spacing.xs,
-            marginTop: theme.spacing.sm,
-            borderRadius: theme.radius.pill,
-            backgroundColor: theme.colors.warningContainer,
+            backgroundColor: theme.colors.text,
           },
         ]}
       >
-        <Icon name="offline" size={14} tone="warning" />
-        <Text variant="caption" tone="warning">
+        <Icon name="offline" size={14} tone="inverse" />
+        <Text variant="caption" tone="inverse">
           {message}
         </Text>
       </View>
@@ -50,6 +48,5 @@ export function OfflineBanner({
 }
 
 const styles = StyleSheet.create({
-  wrap: { alignItems: 'center' },
-  pill: { flexDirection: 'row', alignItems: 'center' },
+  strip: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
 });

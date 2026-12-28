@@ -1,4 +1,4 @@
-import { err, ok } from '@/utils/result';
+import { failure, success } from '@/utils/result';
 import type { OrdersGateway } from '@/features/orders/services';
 import type { OrderId, OrderSummary, Professional, ProfessionalId } from '@/features/orders/model';
 
@@ -34,17 +34,17 @@ export function createFakeOrdersGateway(server: FakeSyncServer) {
 
   const gateway: OrdersGateway = {
     listProfessionals: (category) =>
-      Promise.resolve(ok(PROFESSIONALS.filter((pro) => pro.category === category))),
+      Promise.resolve(success(PROFESSIONALS.filter((pro) => pro.category === category))),
 
     requestService: (input) => {
       const ticket = server.tickets.get(input.ticketId);
       if (ticket === undefined || ticket.deletedAt !== null) {
-        return Promise.resolve(err('ticket_not_found' as const));
+        return Promise.resolve(failure('ticket_not_found' as const));
       }
-      if (ticket.status !== 'open') return Promise.resolve(err('ticket_not_open' as const));
+      if (ticket.status !== 'open') return Promise.resolve(failure('ticket_not_open' as const));
       const pro = PROFESSIONALS.find((candidate) => candidate.id === input.professionalId);
       if (pro === undefined || pro.category !== ticket.category) {
-        return Promise.resolve(err('professional_invalid' as const));
+        return Promise.resolve(failure('professional_invalid' as const));
       }
       const id = `cccccccc-0000-4000-8000-${String(++sequence).padStart(12, '0')}` as OrderId;
       const protocol = `PD-${String(sequence).padStart(8, '0')}`;
@@ -64,12 +64,12 @@ export function createFakeOrdersGateway(server: FakeSyncServer) {
         status: 'in_progress',
         assignedProfessionalName: pro.name,
       });
-      return Promise.resolve(ok({ id, protocol }));
+      return Promise.resolve(success({ id, protocol }));
     },
 
     activeOrder: (ticketId) =>
       Promise.resolve(
-        ok(
+        success(
           [...orders.values()].find(
             (order) => order.ticketId === ticketId && order.status === 'requested',
           ) ?? null,
@@ -78,11 +78,12 @@ export function createFakeOrdersGateway(server: FakeSyncServer) {
 
     cancel: (orderId) => {
       const order = orders.get(orderId);
-      if (order === undefined) return Promise.resolve(err('order_not_found' as const));
-      if (order.status !== 'requested') return Promise.resolve(err('order_not_active' as const));
+      if (order === undefined) return Promise.resolve(failure('order_not_found' as const));
+      if (order.status !== 'requested')
+        return Promise.resolve(failure('order_not_active' as const));
       orders.set(orderId, { ...order, status: 'cancelled' });
       server.editElsewhere(order.ticketId, { status: 'open', assignedProfessionalName: null });
-      return Promise.resolve(ok(undefined));
+      return Promise.resolve(success(undefined));
     },
   };
 

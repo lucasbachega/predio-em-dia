@@ -5,6 +5,8 @@ import { useIsOnline } from '@/modules/connectivity';
 import {
   ActivityBar,
   AnimatedItem,
+  EmptyState,
+  OfflineBanner,
   Fab,
   Screen,
   ScreenState,
@@ -61,7 +63,10 @@ export function TicketListScreen({
 
   const status = screenStatus(query, visible.length === 0);
 
-  const empty = EMPTY_TAB[tab];
+  const emptyState =
+    tab === 'open'
+      ? { ...EMPTY_TAB.open, action: { label: 'Novo chamado', onPress: onCreate } }
+      : EMPTY_TAB[tab];
   // No vazio de "Abertos" o próprio vazio já oferece criar; o botão flutuante seria repetido.
   const showFab = !(status === 'empty' && tab === 'open');
 
@@ -81,7 +86,7 @@ export function TicketListScreen({
         <View style={styles.title}>
           <Text variant="display">Chamados</Text>
         </View>
-        <SyncAlertButton status={syncStatus} online={online} />
+        <SyncAlertButton status={syncStatus} />
         {headerRight}
       </View>
       <View style={{ paddingHorizontal: theme.spacing.lg, paddingBottom: theme.spacing.md }}>
@@ -92,15 +97,21 @@ export function TicketListScreen({
   );
 
   return (
-    <Screen padded={false} header={header} testID="ticket-list">
-      <View style={{ flex: 1, padding: status === 'ready' ? 0 : theme.spacing.lg }}>
+    <Screen
+      padded={false}
+      header={header}
+      banner={<OfflineBanner visible={!online} />}
+      testID="ticket-list"
+    >
+      <View
+        style={[
+          styles.content,
+          (status === 'loading' || status === 'error') && { padding: theme.spacing.lg },
+        ]}
+      >
+        {/* Vazio também fica dentro da lista: assim dá para puxar e atualizar mesmo sem chamados. */}
         <ScreenState
-          status={status}
-          empty={
-            tab === 'open'
-              ? { ...empty, action: { label: 'Novo chamado', onPress: onCreate } }
-              : empty
-          }
+          status={status === 'empty' ? 'ready' : status}
           error={{
             message: 'Não foi possível carregar os chamados.',
             onRetry: () => void query.refetch(),
@@ -115,12 +126,12 @@ export function TicketListScreen({
                 <TicketCard view={item} onOpen={onOpen} />
               </AnimatedItem>
             )}
-            contentContainerStyle={{
-              padding: theme.spacing.lg,
-              gap: theme.spacing.md,
-              paddingBottom: 112,
-            }}
-            // Listas curtas na prática; janelas menores poupam memória em prédios com histórico longo.
+            ListEmptyComponent={<EmptyState {...emptyState} />}
+            contentContainerStyle={[
+              { padding: theme.spacing.lg, gap: theme.spacing.md, paddingBottom: 112 },
+              visible.length === 0 && styles.emptyContent,
+            ]}
+            // Janelas menores poupam memória quando o prédio tem muito histórico.
             initialNumToRender={10}
             windowSize={7}
             removeClippedSubviews
@@ -146,6 +157,8 @@ export function TicketListScreen({
 }
 
 const styles = StyleSheet.create({
+  content: { flex: 1 },
+  emptyContent: { flexGrow: 1 },
   header: { flexDirection: 'row', alignItems: 'center' },
   title: { flex: 1 },
 });

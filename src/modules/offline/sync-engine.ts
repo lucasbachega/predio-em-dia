@@ -1,7 +1,7 @@
 import type { ChangeBus } from '@/modules/core/change-bus';
 import type { ConnectivityMonitor } from '@/modules/connectivity';
 import type { Logger } from '@/modules/core/logger';
-import { err, ok, type Result } from '@/utils/result';
+import { failure, success, type Result } from '@/utils/result';
 import type { SqlExecutor, SqlRunner } from '@/modules/database';
 
 import type { SyncEntityAdapter } from './adapter';
@@ -355,9 +355,9 @@ export function createSyncEngine(deps: SyncEngineDeps): SyncEngine {
     },
 
     discard: async (entity, entityId) => {
-      if (!connectivity.isOnline()) return err('offline');
+      if (!connectivity.isOnline()) return failure('offline');
       const result = await transport.fetch(entity, entityId);
-      if (!result.ok) return err('unavailable');
+      if (!result.ok) return failure('unavailable');
       const adapter = adapterFor(entity);
       await db.transaction(async (tx) => {
         await outbox.removeAllFor(tx, entity, entityId);
@@ -366,18 +366,18 @@ export function createSyncEngine(deps: SyncEngineDeps): SyncEngine {
       });
       changes.emit(entity);
       await refreshStatus(false);
-      return ok(undefined);
+      return success(undefined);
     },
 
     flushEntity: async (entity, entityId) => {
-      if (!connectivity.isOnline()) return err('offline');
-      if (!(await outbox.hasOps(db, entity, entityId))) return ok(undefined);
+      if (!connectivity.isOnline()) return failure('offline');
+      if (!(await outbox.hasOps(db, entity, entityId))) return success(undefined);
       await outbox.expedite(db, entity, entityId);
       await syncNow();
       const ops = await outbox.opsFor(db, entity, entityId);
-      if (ops.length === 0) return ok(undefined);
-      if (paused) return err('unauthorized');
-      return err(ops.some((op) => op.status === 'failed') ? 'failed' : 'unavailable');
+      if (ops.length === 0) return success(undefined);
+      if (paused) return failure('unauthorized');
+      return failure(ops.some((op) => op.status === 'failed') ? 'failed' : 'unavailable');
     },
 
     getStatus: () => status,

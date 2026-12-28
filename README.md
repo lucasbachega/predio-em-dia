@@ -173,7 +173,7 @@ Transições de status permitidas: `open → resolved`, `in_progress → resolve
 **Sessão**
 
 - O login é do Supabase Auth (e-mail e senha). O token de acesso dura pouco e é renovado sozinho.
-- A sessão é cifrada com AES-256 antes de ir para o armazenamento do app. A chave fica no Keychain (iOS) ou Keystore (Android) via `expo-secure-store`, sem backup e sem migração para outro aparelho. Uma chave nova é gerada a cada gravação.
+- A sessão é cifrada com AES-256-GCM (nativo, via `expo-crypto`) antes de ir para o armazenamento do app. A chave fica no Keychain (iOS) ou Keystore (Android) via `expo-secure-store`, sem backup e sem migração para outro aparelho. Uma chave nova é gerada a cada gravação.
 - Ao sair, o app para a fila, apaga a sessão, o banco local e o cache. Se houver alterações não enviadas, avisa antes.
 - O banco local (SQLite) não é cifrado: os chamados ficam na área privada do app, que outros apps não leem. Cifrar com SQLCipher é o próximo passo se os chamados passarem a ter dados sensíveis.
 

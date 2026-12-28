@@ -36,8 +36,8 @@ export function Screen({
       style={[styles.root, { backgroundColor: theme.colors.background }]}
       testID={testID}
     >
-      {header}
       {banner}
+      {header}
       {scrollable ? (
         // iOS: o ScrollView ganha a altura do teclado como margem e rola até o campo focado.
         // Android (edge-to-edge): a janela não encolhe sozinha, então o KeyboardAvoidingView faz isso.

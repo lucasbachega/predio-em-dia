@@ -1,6 +1,6 @@
 import { TicketCreateData, TicketPatch, type TicketRecord } from '@contracts/ticket.ts';
 
-import { err, ok } from '@/utils/result';
+import { failure, success } from '@/utils/result';
 import { applyPatch, canTransition, fromRecord } from '@/features/tickets/model';
 import type { OpOutcome, OutboxOp, SyncTransport, TransportFailure } from '@/modules/offline';
 
@@ -90,8 +90,10 @@ export function createFakeSyncServer() {
   const transport: SyncTransport = {
     push: async (ops) => {
       pushes.push(ops);
-      const failure = injected.shift();
-      if (failure !== undefined && failure !== 'lose_response') return err(failure);
+      const injectedFailure = injected.shift();
+      if (injectedFailure !== undefined && injectedFailure !== 'lose_response') {
+        return failure(injectedFailure);
+      }
       let results = ops.map(apply);
       if (rewrite !== null) {
         results = rewrite(results);
@@ -99,12 +101,14 @@ export function createFakeSyncServer() {
       }
       if (beforeRespond !== null) await beforeRespond();
       // O servidor aplicou, mas a resposta não chegou ao app.
-      if (failure === 'lose_response') return err({ kind: 'temporary', detail: 'timeout' });
-      return ok(results);
+      if (injectedFailure === 'lose_response') {
+        return failure({ kind: 'temporary', detail: 'timeout' });
+      }
+      return success(results);
     },
     pull: (_entity, cursor, limit) => {
-      const failure = pullFailures.shift();
-      if (failure !== undefined) return Promise.resolve(err(failure));
+      const pullFailure = pullFailures.shift();
+      if (pullFailure !== undefined) return Promise.resolve(failure(pullFailure));
       const after = cursor === null ? null : (JSON.parse(cursor) as { at: string; id: string });
       const page = [...tickets.values()]
         .sort((a, b) => a.updatedAt.localeCompare(b.updatedAt) || a.id.localeCompare(b.id))
@@ -117,13 +121,13 @@ export function createFakeSyncServer() {
         .slice(0, limit);
       const last = page.at(-1);
       return Promise.resolve(
-        ok({
+        success({
           records: page,
           next: last === undefined ? null : JSON.stringify({ at: last.updatedAt, id: last.id }),
         }),
       );
     },
-    fetch: (_entity, id) => Promise.resolve(ok(tickets.get(id) ?? null)),
+    fetch: (_entity, id) => Promise.resolve(success(tickets.get(id) ?? null)),
   };
 
   return {

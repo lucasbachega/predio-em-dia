@@ -16,6 +16,8 @@ export function toneColor(colors: AppColors, tone: IconTone): string {
       return colors.warning;
     case 'success':
       return colors.success;
+    case 'inverse':
+      return colors.background;
   }
 }
 
@@ -33,5 +35,7 @@ export function toneContainer(colors: AppColors, tone: IconTone): string {
     case 'default':
     case 'muted':
       return colors.surfaceMuted;
+    case 'inverse':
+      return colors.text;
   }
 }

@@ -7,29 +7,27 @@ import { SyncAlertButton, syncAlert, useLingering } from './SyncIndicator';
 const IDLE = { phase: 'idle', pending: 0, failed: 0 } as const;
 
 describe('syncAlert', () => {
-  it('online e sem erro não pede atenção', () => {
-    expect(syncAlert(IDLE, true)).toBeNull();
-    expect(syncAlert({ ...IDLE, phase: 'syncing', pending: 3 }, true)).toBeNull();
+  it('sem erro não pede atenção, nem sem internet (isso fica na tarja do topo)', () => {
+    expect(syncAlert(IDLE)).toBeNull();
+    expect(syncAlert({ ...IDLE, phase: 'syncing', pending: 3 })).toBeNull();
+    expect(syncAlert({ ...IDLE, phase: 'offline', pending: 1 })).toBeNull();
   });
 
-  it('erro de envio tem prioridade sobre estar offline', () => {
-    expect(syncAlert({ phase: 'error', pending: 0, failed: 2 }, false)).toMatchObject({
+  it('erro de envio vira ícone', () => {
+    expect(syncAlert({ phase: 'error', pending: 0, failed: 2 })).toMatchObject({
       tone: 'danger',
       label: '2 alterações não enviadas',
     });
   });
 
-  it('sessão expirada e sem internet viram ícone de aviso', () => {
-    expect(syncAlert({ ...IDLE, phase: 'paused' }, true)?.label).toBe('Sessão expirada');
-    expect(syncAlert({ ...IDLE, phase: 'offline', pending: 1 }, false)?.label).toBe('Sem internet');
+  it('sessão expirada vira ícone de aviso', () => {
+    expect(syncAlert({ ...IDLE, phase: 'paused' })?.label).toBe('Sessão expirada');
   });
 });
 
 describe('SyncAlertButton', () => {
   it('o toque explica o erro', async () => {
-    await renderWithUi(
-      <SyncAlertButton status={{ phase: 'error', pending: 0, failed: 1 }} online />,
-    );
+    await renderWithUi(<SyncAlertButton status={{ phase: 'error', pending: 0, failed: 1 }} />);
     await fireEvent.press(screen.getByRole('button', { name: '1 alteração não enviada' }));
     expect(
       await screen.findByText('1 alteração não foi enviada. Abra o chamado marcado.'),

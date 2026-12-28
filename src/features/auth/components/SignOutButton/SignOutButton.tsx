@@ -55,7 +55,6 @@ export function SignOutButton({
   const feedback = useFeedback();
   const [dialog, setDialog] = useState<DialogState>({ open: false });
   const signOutMutation = useMutation({
-    networkMode: 'always',
     mutationFn: signOut,
     onError: () => {
       feedback.show({ message: 'Não foi possível sair. Tente de novo.', tone: 'error' });

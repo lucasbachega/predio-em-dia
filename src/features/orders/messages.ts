@@ -1,4 +1,4 @@
-import { ResultError } from '@/utils/result';
+import { ServiceError } from '@/utils/result';
 
 import type { OrderError } from './services';
 
@@ -16,16 +16,12 @@ const MESSAGES: Readonly<Record<OrderError, string>> = {
   unavailable: 'Não foi possível completar agora. Tente de novo.',
 };
 
-function orderErrorMessage(error: OrderError): string {
-  return MESSAGES[error];
+function isOrderError(reason: unknown): reason is OrderError {
+  return typeof reason === 'string' && Object.hasOwn(MESSAGES, reason);
 }
 
-const isOrderError = (code: unknown): code is OrderError =>
-  typeof code === 'string' && Object.hasOwn(MESSAGES, code);
-
-// Mensagem para um erro vindo do TanStack Query (consulta ou escrita de pedido).
-export function queryErrorMessage(error: unknown): string {
-  return error instanceof ResultError && isOrderError(error.error)
-    ? orderErrorMessage(error.error)
-    : MESSAGES.unavailable;
+// Texto para mostrar quando uma consulta ou escrita de pedido falha.
+export function orderErrorMessage(error: unknown): string {
+  if (error instanceof ServiceError && isOrderError(error.reason)) return MESSAGES[error.reason];
+  return MESSAGES.unavailable;
 }

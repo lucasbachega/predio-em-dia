@@ -1,3 +1,4 @@
+import { aTicketRecord } from '@tests/factories/ticket';
 import type { TicketRecord } from '@contracts/ticket.ts';
 
 import type { TicketId } from '@/features/tickets/model';
@@ -256,25 +257,7 @@ describe('SyncEngine (SQLite real + servidor falso)', () => {
   });
 
   describe('pull', () => {
-    function remoteRecord(id: string, title: string): TicketRecord {
-      return {
-        id,
-        title,
-        description: null,
-        location: 'Hall',
-        category: 'electrical',
-        urgency: 'medium',
-        status: 'open',
-        assignedProfessionalName: null,
-        resolvedAt: null,
-        resolutionCostCents: null,
-        resolutionNote: null,
-        version: 1,
-        createdAt: '2026-12-24T10:00:00.000Z',
-        updatedAt: '2026-12-24T10:00:00.000Z',
-        deletedAt: null,
-      };
-    }
+    const remoteRecord = (id: string, title: string) => aTicketRecord({ id, title });
 
     it('traz em páginas o que foi criado em outro aparelho e guarda o cursor', async () => {
       const harness = await createSyncHarness({ pullLimit: 2 });

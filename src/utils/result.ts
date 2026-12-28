@@ -1,21 +1,23 @@
-export type Result<T, E> =
-  { readonly ok: true; readonly value: T } | { readonly ok: false; readonly error: E };
+// Resultado de uma operação que pode falhar sem lançar exceção:
+// `{ ok: true, value }` quando deu certo, `{ ok: false, error }` quando não.
+export type Result<Value, Reason> =
+  { readonly ok: true; readonly value: Value } | { readonly ok: false; readonly error: Reason };
 
-export const ok = <T>(value: T): Result<T, never> => ({ ok: true, value });
+export const success = <Value>(value: Value): Result<Value, never> => ({ ok: true, value });
 
-export const err = <E>(error: E): Result<never, E> => ({ ok: false, error });
+export const failure = <Reason>(error: Reason): Result<never, Reason> => ({ ok: false, error });
 
-// A falha de um Result vira exceção para quem espera throw (o TanStack Query marca a consulta
-// ou a escrita como erro). O código original segue em `error` para virar mensagem na tela.
-export class ResultError<E> extends Error {
-  constructor(readonly error: E) {
-    super(typeof error === 'string' ? error : 'result_error');
-    this.name = 'ResultError';
+// Erro com o motivo devolvido por um serviço (ex.: "offline"). Os hooks do TanStack Query
+// precisam de uma exceção para marcar a consulta ou a escrita como erro.
+export class ServiceError<Reason> extends Error {
+  constructor(readonly reason: Reason) {
+    super(typeof reason === 'string' ? reason : 'service_error');
+    this.name = 'ServiceError';
   }
 }
 
-export async function unwrap<T, E>(work: Promise<Result<T, E>>): Promise<T> {
-  const result = await work;
-  if (!result.ok) throw new ResultError(result.error);
+// Devolve o valor de um Result que deu certo, ou lança ServiceError com o motivo da falha.
+export function valueOrThrow<Value, Reason>(result: Result<Value, Reason>): Value {
+  if (!result.ok) throw new ServiceError(result.error);
   return result.value;
 }

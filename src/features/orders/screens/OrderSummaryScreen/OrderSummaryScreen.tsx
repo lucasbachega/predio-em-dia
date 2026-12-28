@@ -23,7 +23,7 @@ import {
 import type { OrderSummary, TicketForOrder } from '../../model';
 
 import { formatLongDate, formatRating, PERIOD_LABEL } from '../../labels';
-import { queryErrorMessage } from '../../messages';
+import { orderErrorMessage } from '../../messages';
 import { useCancelOrder } from '../../hooks/mutations';
 import { useActiveOrder } from '../../hooks/queries';
 
@@ -120,7 +120,7 @@ export function OrderSummaryScreen({
       <ScreenState
         status={status}
         empty={{ title: 'Nenhum pedido ativo para este chamado' }}
-        error={{ message: queryErrorMessage(order.error), onRetry: () => void order.refetch() }}
+        error={{ message: orderErrorMessage(order.error), onRetry: () => void order.refetch() }}
       >
         {data === null ? null : (
           <View style={{ gap: theme.spacing.lg }}>

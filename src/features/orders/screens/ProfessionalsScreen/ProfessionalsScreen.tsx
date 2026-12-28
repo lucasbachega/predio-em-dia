@@ -15,7 +15,7 @@ import {
 
 import { searchProfessionals, type ProfessionalId, type TicketForOrder } from '../../model';
 
-import { queryErrorMessage } from '../../messages';
+import { orderErrorMessage } from '../../messages';
 import { ProfessionalCard } from '../../components/ProfessionalCard';
 import { useProfessionals } from '../../hooks/queries';
 
@@ -59,7 +59,7 @@ export function ProfessionalsScreen({
               : { title: 'Nenhum profissional disponível nesta categoria' }
           }
           error={{
-            message: queryErrorMessage(professionals.error),
+            message: orderErrorMessage(professionals.error),
             onRetry: () => void professionals.refetch(),
           }}
         >

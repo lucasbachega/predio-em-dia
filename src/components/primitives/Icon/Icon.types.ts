@@ -31,7 +31,9 @@ export const ICONS = {
 
 export type IconName = keyof typeof ICONS;
 
-export type IconTone = 'default' | 'muted' | 'primary' | 'danger' | 'warning' | 'success';
+// inverse: cor do fundo da tela, para texto sobre uma superfície escura (ex.: tarja de offline).
+export type IconTone =
+  'default' | 'muted' | 'primary' | 'danger' | 'warning' | 'success' | 'inverse';
 
 export interface IconProps {
   readonly name: IconName;

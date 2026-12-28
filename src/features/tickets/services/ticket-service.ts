@@ -1,11 +1,7 @@
-import type { TicketCreateData } from '@contracts/ticket.ts';
-
 import type { ChangeBus } from '@/modules/core/change-bus';
-import type { AppError, RuleCode } from '@/modules/core/errors';
-import type { JsonObject } from '@/utils/json';
-import { err, ok, type Result } from '@/utils/result';
-import type { SqlExecutor, SqlRunner } from '@/modules/database';
-import type { EntitySyncState, OpKind, OutboxStore } from '@/modules/offline';
+import type { SqlExecutor } from '@/modules/database';
+import type { OutboxStore } from '@/modules/offline';
+import { failure, success } from '@/utils/result';
 
 import {
   createTicket,
@@ -16,41 +12,34 @@ import {
   restoreTicket,
   type ResolutionValues,
   type Ticket,
-  type TicketChange,
   type TicketFormValues,
   type TicketId,
 } from '../model';
 
-import type { StoredTicket, TicketRepository } from './ports';
-import { TICKET_ENTITY } from './ticket-sync';
+import type { TicketRepository } from './ports';
+import { createOperation, deleteOperation, updateOperation } from './queue-operations';
+import {
+  createTicketStore,
+  type TicketDetailView,
+  type TicketResult,
+  type TicketView,
+} from './ticket-store';
 
-// Janela para o "Desfazer" da exclusão: o delete fica na fila sem sair do aparelho.
-export const UNDO_WINDOW_MS = 8_000;
-
-export interface TicketView {
-  readonly ticket: Ticket;
-  readonly sync: EntitySyncState;
-}
-
-export interface TicketDetailView extends TicketView {
-  // Código do último erro quando o envio falhou de vez (ex.: "invalid_transition").
-  readonly syncError: string | null;
-}
-
-export type TicketResult = Result<Ticket, AppError>;
+// Casos de uso dos chamados. Cada um aplica a regra do model, escolhe a operação da fila e pede
+// ao ticket-store para gravar. Nenhum deles fala com a API: quem envia é a fila offline.
 
 export interface TicketService {
   readonly list: () => Promise<readonly TicketView[]>;
-  readonly get: (id: TicketId) => Promise<TicketDetailView | null>;
+  readonly get: (ticketId: TicketId) => Promise<TicketDetailView | null>;
   readonly create: (values: TicketFormValues) => Promise<Ticket>;
-  readonly update: (id: TicketId, values: TicketFormValues) => Promise<TicketResult>;
-  readonly resolve: (id: TicketId, resolution: ResolutionValues) => Promise<TicketResult>;
-  readonly reopen: (id: TicketId) => Promise<TicketResult>;
-  readonly remove: (id: TicketId) => Promise<TicketResult>;
-  readonly restore: (id: TicketId) => Promise<TicketResult>;
+  readonly update: (ticketId: TicketId, values: TicketFormValues) => Promise<TicketResult>;
+  readonly resolve: (ticketId: TicketId, resolution: ResolutionValues) => Promise<TicketResult>;
+  readonly reopen: (ticketId: TicketId) => Promise<TicketResult>;
+  readonly remove: (ticketId: TicketId) => Promise<TicketResult>;
+  readonly restore: (ticketId: TicketId) => Promise<TicketResult>;
 }
 
-interface Deps {
+interface TicketServiceDependencies {
   readonly db: SqlExecutor;
   readonly repository: TicketRepository;
   readonly outbox: OutboxStore;
@@ -59,129 +48,76 @@ interface Deps {
   readonly now: () => Date;
 }
 
-interface Op {
-  readonly kind: OpKind;
-  readonly payload: JsonObject;
-  readonly notBefore?: number;
-}
-
-type Change = Result<{ readonly ticket: Ticket; readonly op: Op | null }, RuleCode>;
-
-// Edição aceita pelo domínio vira uma op "update" com só os campos alterados.
-function asUpdate(result: Result<TicketChange, RuleCode>): Change {
-  return result.ok
-    ? ok({ ticket: result.value.ticket, op: { kind: 'update', payload: result.value.patch } })
-    : result;
-}
-
-function createData(ticket: Ticket): TicketCreateData {
-  const { title, description, location, category, urgency } = ticket;
-  return { title, description, location, category, urgency };
-}
-
 export function createTicketService({
-  db,
-  repository,
-  outbox,
-  changes,
   newId,
   now,
-}: Deps): TicketService {
-  const enqueue = (tx: SqlRunner, id: TicketId, baseVersion: number | null, op: Op) =>
-    outbox.enqueue(tx, { entity: TICKET_ENTITY, entityId: id, baseVersion, ...op });
-
-  // Chamado e operação na fila são gravados na mesma transação.
-  async function change(
-    id: TicketId,
-    apply: (stored: StoredTicket, tx: SqlRunner) => Change | Promise<Change>,
-  ): Promise<TicketResult> {
-    const { result, wrote } = await db.transaction(
-      async (tx): Promise<{ result: TicketResult; wrote: boolean }> => {
-        const stored = await repository.find(tx, id);
-        if (stored === null) return { result: err({ kind: 'not_found' }), wrote: false };
-
-        const outcome = await apply(stored, tx);
-        if (!outcome.ok) {
-          return { result: err({ kind: 'rule', code: outcome.error }), wrote: false };
-        }
-
-        const { ticket, op } = outcome.value;
-        if (ticket === stored.ticket) return { result: ok(ticket), wrote: false };
-        await repository.save(tx, ticket);
-        if (op !== null) await enqueue(tx, id, stored.serverVersion, op);
-        return { result: ok(ticket), wrote: true };
-      },
-    );
-    if (wrote) changes.emit(TICKET_ENTITY);
-    return result;
-  }
-
+  ...storage
+}: TicketServiceDependencies): TicketService {
+  const store = createTicketStore(storage);
   const timestamp = () => now().toISOString();
 
   return {
-    list: async () => {
-      const [tickets, states] = await Promise.all([
-        repository.listActive(db),
-        outbox.statesOf(db, TICKET_ENTITY),
-      ]);
-      return tickets.map((ticket) => ({ ticket, sync: states.get(ticket.id) ?? 'synced' }));
-    },
+    list: store.list,
 
-    get: async (id) => {
-      const stored = await repository.find(db, id);
-      if (stored === null || stored.ticket.deletedAt !== null) return null;
-      const sync = await outbox.stateOf(db, TICKET_ENTITY, id);
-      const syncError = sync === 'failed' ? await outbox.failureOf(db, TICKET_ENTITY, id) : null;
-      return { ticket: stored.ticket, sync, syncError };
-    },
+    get: store.find,
 
     create: async (values) => {
       const ticket = createTicket(newId() as TicketId, values, timestamp());
-      await db.transaction(async (tx) => {
-        await repository.insert(tx, ticket);
-        await enqueue(tx, ticket.id, null, { kind: 'create', payload: { ...createData(ticket) } });
-      });
-      changes.emit(TICKET_ENTITY);
+      await store.insert(ticket, createOperation(ticket));
       return ticket;
     },
 
-    update: (id, values) =>
-      change(id, ({ ticket }) => {
-        const result = editTicket(ticket, values, timestamp());
-        if (!result.ok) return result;
-        // Nada mudou: não grava nem enfileira.
-        return result.value === null ? ok({ ticket, op: null }) : asUpdate(ok(result.value));
+    update: (ticketId, values) =>
+      store.change(ticketId, ({ ticket }) => {
+        const edit = editTicket(ticket, values, timestamp());
+        if (!edit.ok) return edit;
+        // Nada mudou: não grava nem põe na fila.
+        if (edit.value === null) return success({ ticket, operation: null });
+        return success({ ticket: edit.value.ticket, operation: updateOperation(edit.value.patch) });
       }),
 
-    resolve: (id, resolution) =>
-      change(id, ({ ticket }) => asUpdate(resolveTicket(ticket, resolution, timestamp()))),
-
-    reopen: (id) => change(id, ({ ticket }) => asUpdate(reopenTicket(ticket, timestamp()))),
-
-    remove: (id) =>
-      change(id, ({ ticket }) => {
-        const result = deleteTicket(ticket, timestamp());
-        return result.ok
-          ? ok({
-              ticket: result.value,
-              op: { kind: 'delete', payload: {}, notBefore: now().getTime() + UNDO_WINDOW_MS },
-            })
-          : result;
+    resolve: (ticketId, resolution) =>
+      store.change(ticketId, ({ ticket }) => {
+        const resolved = resolveTicket(ticket, resolution, timestamp());
+        if (!resolved.ok) return resolved;
+        return success({
+          ticket: resolved.value.ticket,
+          operation: updateOperation(resolved.value.patch),
+        });
       }),
 
-    restore: (id) =>
-      change(id, async ({ ticket, serverVersion }, tx) => {
-        if (ticket.deletedAt === null) return ok({ ticket, op: null });
+    reopen: (ticketId) =>
+      store.change(ticketId, ({ ticket }) => {
+        const reopened = reopenTicket(ticket, timestamp());
+        if (!reopened.ok) return reopened;
+        return success({
+          ticket: reopened.value.ticket,
+          operation: updateOperation(reopened.value.patch),
+        });
+      }),
+
+    remove: (ticketId) =>
+      store.change(ticketId, ({ ticket }) => {
+        const deleted = deleteTicket(ticket, timestamp());
+        if (!deleted.ok) return deleted;
+        return success({ ticket: deleted.value, operation: deleteOperation(now()) });
+      }),
+
+    restore: (ticketId) =>
+      store.change(ticketId, async ({ ticket, serverVersion }, queue) => {
+        if (ticket.deletedAt === null) return success({ ticket, operation: null });
         const restored = restoreTicket(ticket, timestamp());
 
-        if (await outbox.cancelPendingDelete(tx, TICKET_ENTITY, id)) {
-          return ok({ ticket: restored, op: null });
-        }
-        // O create foi cancelado junto com o delete (nunca chegou ao servidor): recria a partir da linha.
-        const neverSynced = serverVersion === null && !(await outbox.hasOps(tx, TICKET_ENTITY, id));
-        return neverSynced
-          ? ok({ ticket: restored, op: { kind: 'create', payload: { ...createData(restored) } } })
-          : err('undo_unavailable');
+        // A exclusão ainda estava esperando na fila: basta tirá-la de lá.
+        if (await queue.cancelPendingDelete())
+          return success({ ticket: restored, operation: null });
+
+        // O chamado nunca chegou ao servidor e o "create" saiu da fila junto com o delete:
+        // cria de novo a partir do que está no celular.
+        const neverSynced = serverVersion === null && !(await queue.hasOperations());
+        if (neverSynced) return success({ ticket: restored, operation: createOperation(restored) });
+
+        return failure('undo_unavailable');
       }),
   };
 }

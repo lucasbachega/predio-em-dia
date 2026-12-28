@@ -55,6 +55,21 @@ describe('putTicket', () => {
     expect(list()).toEqual([]);
   });
 
+  it('excluir e restaurar devolve o chamado também ao detalhe em cache', () => {
+    const { queryClient } = setup();
+    const ticket = aTicket();
+    putTicket(queryClient, { ...ticket, deletedAt: '2026-12-28T12:00:00.000Z' });
+    expect(queryClient.getQueryData(ticketKeys.detail(ticket.id))).toBeNull();
+
+    putTicket(queryClient, ticket);
+
+    expect(queryClient.getQueryData(ticketKeys.detail(ticket.id))).toEqual({
+      ticket,
+      sync: 'pending',
+      syncError: null,
+    });
+  });
+
   it('sem lista em cache não cria uma', () => {
     const queryClient = createTestQueryClient();
     putTicket(queryClient, aTicket());

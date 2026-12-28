@@ -1,18 +1,22 @@
-import { err, ok, ResultError, unwrap } from './result';
+import { failure, ServiceError, success, valueOrThrow } from './result';
 
-describe('unwrap', () => {
-  it('devolve o valor quando deu certo', async () => {
-    await expect(unwrap(Promise.resolve(ok(42)))).resolves.toBe(42);
+describe('valueOrThrow', () => {
+  it('devolve o valor quando deu certo', () => {
+    expect(valueOrThrow(success(42))).toBe(42);
   });
 
-  it('lança ResultError com o código original quando falhou', async () => {
-    const failure = unwrap(Promise.resolve(err('offline' as const)));
-    await expect(failure).rejects.toBeInstanceOf(ResultError);
-    await expect(failure).rejects.toMatchObject({ error: 'offline', message: 'offline' });
+  it('lança ServiceError com o motivo da falha', () => {
+    expect(() => valueOrThrow(failure('offline'))).toThrow(ServiceError);
+    expect(() => valueOrThrow(failure('offline'))).toThrow('offline');
   });
 
-  it('erro em objeto também é preservado', async () => {
-    const error = { kind: 'not_found' } as const;
-    await expect(unwrap(Promise.resolve(err(error)))).rejects.toMatchObject({ error });
+  it('motivo em objeto também é preservado', () => {
+    const reason = { kind: 'not_found' } as const;
+    try {
+      valueOrThrow(failure(reason));
+    } catch (error) {
+      expect(error).toBeInstanceOf(ServiceError);
+      expect((error as ServiceError<typeof reason>).reason).toBe(reason);
+    }
   });
 });

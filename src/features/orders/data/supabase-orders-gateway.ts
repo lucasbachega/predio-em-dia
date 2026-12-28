@@ -1,7 +1,7 @@
 import { TicketCategory } from '@contracts/ticket.ts';
 import { z } from 'zod';
 
-import { err, ok } from '@/utils/result';
+import { failure, success } from '@/utils/result';
 import type { AppSupabaseClient } from '@/modules/api/client';
 
 import type { OrderError, OrdersGateway } from '../services';
@@ -97,9 +97,9 @@ export function createSupabaseOrdersGateway(client: AppSupabaseClient): OrdersGa
         .select('id, name, category, rating, reviews_count, region, price_from_cents, bio')
         .eq('category', category)
         .order('rating', { ascending: false });
-      if (response.error !== null) return err(toOrderError(response));
+      if (response.error !== null) return failure(toOrderError(response));
       const rows = z.array(ProfessionalRow).safeParse(response.data);
-      return rows.success ? ok(rows.data) : err('unavailable');
+      return rows.success ? success(rows.data) : failure('unavailable');
     },
 
     requestService: async (input) => {
@@ -110,11 +110,11 @@ export function createSupabaseOrdersGateway(client: AppSupabaseClient): OrdersGa
         p_preferred_period: input.preferredPeriod,
         ...(input.notes === null ? {} : { p_notes: input.notes }),
       });
-      if (response.error !== null) return err(toOrderError(response));
+      if (response.error !== null) return failure(toOrderError(response));
       const row = CreatedRow.safeParse(response.data);
       return row.success
-        ? ok({ id: row.data.id as OrderId, protocol: row.data.protocol })
-        : err('unavailable');
+        ? success({ id: row.data.id as OrderId, protocol: row.data.protocol })
+        : failure('unavailable');
     },
 
     activeOrder: async (ticketId) => {
@@ -126,15 +126,15 @@ export function createSupabaseOrdersGateway(client: AppSupabaseClient): OrdersGa
         .order('created_at', { ascending: false })
         .limit(1)
         .maybeSingle();
-      if (response.error !== null) return err(toOrderError(response));
-      if (response.data === null) return ok(null);
+      if (response.error !== null) return failure(toOrderError(response));
+      if (response.data === null) return success(null);
       const row = OrderRow.safeParse(response.data);
-      return row.success ? ok(row.data) : err('unavailable');
+      return row.success ? success(row.data) : failure('unavailable');
     },
 
     cancel: async (orderId) => {
       const response = await client.rpc('cancel_service', { p_order_id: orderId });
-      return response.error === null ? ok(undefined) : err(toOrderError(response));
+      return response.error === null ? success(undefined) : failure(toOrderError(response));
     },
   };
 }

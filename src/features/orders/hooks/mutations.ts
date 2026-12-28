@@ -2,46 +2,47 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { useFeedback } from '@/components';
 import { devLogger } from '@/modules/core/logger';
-import { ResultError, unwrap, type Result } from '@/utils/result';
+import { ServiceError, valueOrThrow } from '@/utils/result';
 
-import { queryErrorMessage } from '../messages';
+import { orderErrorMessage } from '../messages';
 import type { OrderId } from '../model';
-import type { OrderError, OrderService, RequestServiceInput } from '../services';
+import type { RequestServiceInput } from '../services';
 
 import { orderKeys } from './keys';
 import { useOrderService } from './OrdersProvider';
 
-// Escritas do pedido: dependem do servidor, então o resultado só aparece depois da resposta.
-function useOrderWrite<TVars, TData>(
-  ticketId: string,
-  write: (service: OrderService, vars: TVars) => Promise<Result<TData, OrderError>>,
-  logLabel: string,
-) {
-  const service = useOrderService();
-  const queryClient = useQueryClient();
+// Pedidos dependem do servidor: a tela só muda depois da resposta.
+
+function useShowOrderError(logMessage: string) {
   const feedback = useFeedback();
-  return useMutation({
-    mutationFn: (vars: TVars) => unwrap(write(service, vars)),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: orderKeys.active(ticketId) }),
-    onError: (error) => {
-      if (!(error instanceof ResultError)) devLogger.error(logLabel, error);
-      feedback.show({ message: queryErrorMessage(error), tone: 'error' });
-    },
-  });
+  return (error: Error) => {
+    // Motivo conhecido (ex.: "offline") é esperado; o resto é bug e vai para o log.
+    if (!(error instanceof ServiceError)) devLogger.error(logMessage, error);
+    feedback.show({ message: orderErrorMessage(error), tone: 'error' });
+  };
 }
 
 export function useRequestService(ticketId: string) {
-  return useOrderWrite(
-    ticketId,
-    (service, input: RequestServiceInput) => service.requestService(input),
-    'Falha ao pedir profissional',
-  );
+  const orderService = useOrderService();
+  const queryClient = useQueryClient();
+  const showError = useShowOrderError('Falha ao pedir profissional');
+  return useMutation({
+    mutationFn: async (request: RequestServiceInput) =>
+      valueOrThrow(await orderService.requestService(request)),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: orderKeys.active(ticketId) }),
+    onError: showError,
+  });
 }
 
 export function useCancelOrder(ticketId: string) {
-  return useOrderWrite(
-    ticketId,
-    (service, orderId: OrderId) => service.cancel(orderId),
-    'Falha ao cancelar pedido',
-  );
+  const orderService = useOrderService();
+  const queryClient = useQueryClient();
+  const showError = useShowOrderError('Falha ao cancelar pedido');
+  return useMutation({
+    mutationFn: async (orderId: OrderId) => {
+      valueOrThrow(await orderService.cancel(orderId));
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: orderKeys.active(ticketId) }),
+    onError: showError,
+  });
 }

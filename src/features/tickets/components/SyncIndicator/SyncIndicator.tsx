@@ -22,8 +22,8 @@ interface Alert {
   readonly feedbackTone: FeedbackTone;
 }
 
-// Só o que pede atenção vira ícone; "tudo certo" e "enviando" não ocupam espaço com texto.
-export function syncAlert(status: SyncStatus, online: boolean): Alert | null {
+// Só o que pede atenção vira ícone. Sem internet aparece na tarja do topo, não aqui.
+export function syncAlert(status: SyncStatus): Alert | null {
   if (status.phase === 'error') {
     const changes = pendingLabel(status.failed);
     return {
@@ -40,15 +40,6 @@ export function syncAlert(status: SyncStatus, online: boolean): Alert | null {
       tone: 'warning',
       label: 'Sessão expirada',
       detail: 'Sessão expirada. Entre de novo para enviar as alterações.',
-      feedbackTone: 'info',
-    };
-  }
-  if (!online) {
-    return {
-      icon: 'offline',
-      tone: 'warning',
-      label: 'Sem internet',
-      detail: 'Sem internet',
       feedbackTone: 'info',
     };
   }
@@ -89,14 +80,12 @@ export function useLingering(active: boolean, delayMs = 250, minMs = 700): boole
 
 export function SyncAlertButton({
   status,
-  online,
 }: {
   readonly status: SyncStatus;
-  readonly online: boolean;
 }): React.JSX.Element | null {
   const theme = useAppTheme();
   const feedback = useFeedback();
-  const alert = syncAlert(status, online);
+  const alert = syncAlert(status);
   if (alert === null) return null;
 
   return (

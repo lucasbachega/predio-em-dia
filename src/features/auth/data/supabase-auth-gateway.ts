@@ -6,7 +6,8 @@ import {
 import { z } from 'zod';
 
 import type { KeyValueStore } from '@/modules/core/key-value-store';
-import { err, ok } from '@/utils/result';
+import { failure, success } from '@/utils/result';
+import { TIMED_OUT, withTimeout } from '@/utils/timeout';
 
 import type { AuthGateway } from '../services';
 import type { AuthSession, UserId } from '../model';
@@ -19,26 +20,6 @@ const StoredSession = z.object({
 // Mesma margem do supabase-js: abaixo dela ele tenta renovar o token antes de devolver a sessão.
 const REFRESH_MARGIN_MS = 90_000;
 const DEFAULT_REFRESH_TIMEOUT_MS = 4_000;
-
-const TIMED_OUT = Symbol('timed-out');
-
-function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T | typeof TIMED_OUT> {
-  return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => {
-      resolve(TIMED_OUT);
-    }, ms);
-    promise.then(
-      (value) => {
-        clearTimeout(timer);
-        resolve(value);
-      },
-      (error: unknown) => {
-        clearTimeout(timer);
-        reject(error instanceof Error ? error : new Error(String(error)));
-      },
-    );
-  });
-}
 
 interface SessionUser {
   readonly id: string;
@@ -100,18 +81,18 @@ export function createSupabaseAuthGateway({
       try {
         const { data, error } = await client.auth.signInWithPassword({ email, password });
         if (error) {
-          if (isAuthRetryableFetchError(error)) return err({ kind: 'network' });
+          if (isAuthRetryableFetchError(error)) return failure({ kind: 'network' });
           if (
             isAuthApiError(error) &&
             (error.code === 'invalid_credentials' || error.status === 400)
           ) {
-            return err({ kind: 'invalid_credentials' });
+            return failure({ kind: 'invalid_credentials' });
           }
-          return err({ kind: 'unexpected', message: error.message });
+          return failure({ kind: 'unexpected', message: error.message });
         }
-        return ok(toAuthSession(data.session.user));
+        return success(toAuthSession(data.session.user));
       } catch (cause) {
-        return err({
+        return failure({
           kind: 'unexpected',
           message: cause instanceof Error ? cause.message : 'erro',
         });

@@ -1,5 +1,6 @@
 import { act, fireEvent, screen, within } from '@testing-library/react-native';
 
+import { aTicketRecord } from '@tests/factories/ticket';
 import { renderWithTickets } from '@tests/render-tickets';
 import { createTicketsHarness, TICKET_FORM } from '@tests/support/tickets';
 
@@ -15,6 +16,23 @@ describe('TicketListScreen', () => {
     await fireEvent.press(within(empty).getByRole('button', { name: 'Novo chamado' }));
 
     expect(onCreate).toHaveBeenCalledTimes(1);
+  });
+
+  it('lista vazia também atualiza ao puxar para baixo', async () => {
+    const { harness } = await renderWithTickets(
+      <TicketListScreen onOpen={jest.fn()} onCreate={jest.fn()} />,
+    );
+    await screen.findByText('Tudo em dia');
+    // Outro celular criou um chamado; puxar a lista traz do servidor.
+    harness.server.seed(aTicketRecord({ title: 'Vazamento no 3º andar' }));
+
+    const list = screen.getByTestId('ticket-list-scroll');
+    await act(async () => {
+      (list.props.refreshControl as { props: { onRefresh: () => void } }).props.onRefresh();
+      await Promise.resolve();
+    });
+
+    expect(await screen.findByText('Vazamento no 3º andar')).toBeOnTheScreen();
   });
 
   it('lista os abertos por urgência, com selo de pendente e contagem nas abas', async () => {
@@ -63,7 +81,7 @@ describe('TicketListScreen', () => {
     expect(await screen.findByText('Interfone mudo')).toBeOnTheScreen();
   });
 
-  it('offline mostra o ícone de sem internet e a lista continua funcionando', async () => {
+  it('offline mostra a tarja no topo e a lista continua funcionando', async () => {
     const harness = await createTicketsHarness();
     await harness.service.create(TICKET_FORM);
     await renderWithTickets(<TicketListScreen onOpen={jest.fn()} onCreate={jest.fn()} />, {
@@ -71,7 +89,7 @@ describe('TicketListScreen', () => {
       online: false,
     });
 
-    expect(screen.getByRole('button', { name: 'Sem internet' })).toBeOnTheScreen();
+    expect(screen.getByTestId('offline-banner')).toBeOnTheScreen();
     expect(await screen.findByText(TICKET_FORM.title)).toBeOnTheScreen();
   });
 
