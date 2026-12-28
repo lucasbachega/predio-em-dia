@@ -3,33 +3,20 @@ import { useIsMutating, useMutation, useQueryClient } from '@tanstack/react-quer
 import { useFeedback } from '@/components';
 import type { AppError } from '@/modules/core/errors';
 import { devLogger } from '@/modules/core/logger';
+import { ResultError, unwrap } from '@/utils/result';
 
 import { ticketErrorMessage, UNEXPECTED_SAVE_ERROR } from '../messages';
 import type { ResolutionValues, Ticket, TicketFormValues, TicketId } from '../model';
-import type { TicketResult, TicketService } from '../services';
+import type { TicketService } from '../services';
 
 import { ticketKeys } from './keys';
 import { putTicket } from './queries';
 import { useTicketService, useTicketSync } from './TicketsProvider';
 
-// Erro de regra devolvido pelo serviço, para o useMutation tratar como falha.
-class TicketActionError extends Error {
-  constructor(readonly error: AppError) {
-    super(error.kind);
-    this.name = 'TicketActionError';
-  }
-}
-
 function ticketActionMessage(error: unknown): string {
-  return error instanceof TicketActionError
-    ? ticketErrorMessage(error.error)
+  return error instanceof ResultError
+    ? ticketErrorMessage(error.error as AppError)
     : UNEXPECTED_SAVE_ERROR;
-}
-
-async function unwrap(result: Promise<TicketResult>): Promise<Ticket> {
-  const value = await result;
-  if (!value.ok) throw new TicketActionError(value.error);
-  return value.value;
 }
 
 // Base de toda escrita de chamado: grava no aparelho, põe no cache e avisa só se der errado.
@@ -49,7 +36,7 @@ function useTicketWrite<TVars>(
       putTicket(queryClient, ticket);
     },
     onError: (error) => {
-      if (!(error instanceof TicketActionError)) devLogger.error('Falha ao salvar chamado', error);
+      if (!(error instanceof ResultError)) devLogger.error('Falha ao salvar chamado', error);
       feedback.show({ message: ticketActionMessage(error), tone: 'error' });
     },
   });
@@ -111,8 +98,7 @@ export function useDiscardChange(id: TicketId) {
     mutationKey: ticketKeys.writes(id),
     networkMode: 'always',
     mutationFn: async () => {
-      const result = await sync.discard(id);
-      if (!result.ok) throw new Error(result.error);
+      await unwrap(sync.discard(id));
     },
     onSuccess: () => {
       feedback.show({ message: 'Alteração descartada', tone: 'success' });
@@ -120,7 +106,7 @@ export function useDiscardChange(id: TicketId) {
     onError: (error) => {
       feedback.show({
         message:
-          error.message === 'offline'
+          error instanceof ResultError && error.error === 'offline'
             ? 'Sem internet. Conecte-se para descartar a alteração.'
             : 'Não foi possível completar agora. Tente de novo.',
         tone: 'error',

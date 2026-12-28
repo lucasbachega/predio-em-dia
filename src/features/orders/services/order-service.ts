@@ -1,16 +1,11 @@
 import type { TicketCategory } from '@contracts/ticket.ts';
 
-import { err, ok, type Result } from '@/modules/core/result';
+import { err, ok, type Result } from '@/utils/result';
 import type { FlushError } from '@/modules/offline';
 
 import type { OrderId, OrderSummary, Professional } from '../model';
 
-import type {
-  CreatedOrder,
-  OrderError,
-  OrdersGateway,
-  RequestServiceInput,
-} from './orders-gateway';
+import type { CreatedOrder, OrderError, OrdersGateway, RequestServiceInput } from './ports';
 
 // O que o pedido precisa da fila de chamados.
 export interface TicketSyncPort {

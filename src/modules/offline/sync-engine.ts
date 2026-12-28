@@ -1,7 +1,7 @@
 import type { ChangeBus } from '@/modules/core/change-bus';
 import type { ConnectivityMonitor } from '@/modules/connectivity';
 import type { Logger } from '@/modules/core/logger';
-import { err, ok, type Result } from '@/modules/core/result';
+import { err, ok, type Result } from '@/utils/result';
 import type { SqlExecutor, SqlRunner } from '@/modules/database';
 
 import type { SyncEntityAdapter } from './adapter';

@@ -1,3 +1,5 @@
+import { ResultError } from '@/utils/result';
+
 import type { OrderError } from './services';
 
 const MESSAGES: Readonly<Record<OrderError, string>> = {
@@ -18,14 +20,12 @@ function orderErrorMessage(error: OrderError): string {
   return MESSAGES[error];
 }
 
-// Erro com o código do pedido, para o TanStack Query saber que a busca falhou.
-export class OrderQueryError extends Error {
-  constructor(readonly code: OrderError) {
-    super(code);
-    this.name = 'OrderQueryError';
-  }
-}
+const isOrderError = (code: unknown): code is OrderError =>
+  typeof code === 'string' && Object.hasOwn(MESSAGES, code);
 
+// Mensagem para um erro vindo do TanStack Query (consulta ou escrita de pedido).
 export function queryErrorMessage(error: unknown): string {
-  return error instanceof OrderQueryError ? orderErrorMessage(error.code) : MESSAGES.unavailable;
+  return error instanceof ResultError && isOrderError(error.error)
+    ? orderErrorMessage(error.error)
+    : MESSAGES.unavailable;
 }

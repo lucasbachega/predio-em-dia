@@ -3,7 +3,7 @@ import { fireEvent, screen } from '@testing-library/react-native';
 import { renderWithUi } from '@tests/render-ui';
 import { Text } from '../../primitives/Text';
 
-import { ScreenState, type ScreenStatus } from './ScreenState';
+import { ScreenState, screenStatus, type ScreenStatus } from './ScreenState';
 
 const EMPTY = {
   title: 'Nenhum chamado aberto',
@@ -61,5 +61,16 @@ describe('ScreenState', () => {
       </ScreenState>,
     );
     expect(screen.getByText('Não foi possível carregar.')).toBeOnTheScreen();
+  });
+});
+
+describe('screenStatus', () => {
+  it.each([
+    [{ isPending: true, isError: true }, true, 'loading'],
+    [{ isPending: false, isError: true }, true, 'error'],
+    [{ isPending: false, isError: false }, true, 'empty'],
+    [{ isPending: false, isError: false }, false, 'ready'],
+  ] as const)('%o, vazio=%s → %s', (query, isEmpty, expected) => {
+    expect(screenStatus(query, isEmpty)).toBe(expected);
   });
 });

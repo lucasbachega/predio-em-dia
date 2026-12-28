@@ -10,7 +10,7 @@ import {
   SearchField,
   Text,
   useAppTheme,
-  type ScreenStatus,
+  screenStatus,
 } from '@/components';
 
 import { searchProfessionals, type ProfessionalId, type TicketForOrder } from '../../model';
@@ -37,13 +37,7 @@ export function ProfessionalsScreen({
 
   const visible = searchProfessionals(professionals.data ?? [], query);
   const searching = query.trim() !== '';
-  const status: ScreenStatus = professionals.isPending
-    ? 'loading'
-    : professionals.isError
-      ? 'error'
-      : visible.length === 0
-        ? 'empty'
-        : 'ready';
+  const status = screenStatus(professionals, visible.length === 0);
 
   return (
     <Screen padded={false} banner={<OfflineBanner visible={!online} />} testID="professionals">

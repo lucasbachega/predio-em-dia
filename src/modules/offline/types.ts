@@ -1,4 +1,4 @@
-import type { JsonObject } from '@/modules/core/json';
+import type { JsonObject } from '@/utils/json';
 
 export type OpKind = 'create' | 'update' | 'delete';
 export type OpStatus = 'pending' | 'in_flight' | 'failed';

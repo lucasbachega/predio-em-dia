@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { parseMoneyToCents } from '@/modules/core/money';
+import { parseMoneyToCents } from '@/utils/money';
 
 import { TICKET_CATEGORIES, TICKET_URGENCIES } from './ticket';
 

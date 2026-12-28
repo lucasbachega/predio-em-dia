@@ -1,8 +1,8 @@
-import type { Result } from '@/modules/core/result';
+import type { Result } from '@/utils/result';
 
 import type { AuthSession, Credentials } from '../model';
 
-import type { AuthGateway, SignInError } from './auth-gateway';
+import type { AuthGateway, SignInError } from './ports';
 
 // Limpezas locais ao sair (cache de queries, banco local, fila). Cada módulo registra a sua.
 export type SignOutCleanup = () => Promise<void>;

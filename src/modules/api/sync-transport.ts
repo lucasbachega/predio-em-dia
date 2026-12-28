@@ -3,7 +3,7 @@ import { TicketRow } from '@contracts/ticket.ts';
 import { FunctionsHttpError } from '@supabase/supabase-js';
 import { z } from 'zod';
 
-import { err, ok, type Result } from '@/modules/core/result';
+import { err, ok, type Result } from '@/utils/result';
 import type { OpOutcome, OutboxOp, SyncTransport, TransportFailure } from '@/modules/offline';
 
 import type { AppSupabaseClient } from './client';

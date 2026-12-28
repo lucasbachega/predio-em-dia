@@ -74,9 +74,7 @@ export function SignedInGate({ children }: { readonly children: ReactNode }): Re
           onRetry={() => void query.refetch()}
         />
       ) : (
-        <ScreenState status="loading" empty={{ title: '' }}>
-          {null}
-        </ScreenState>
+        <ScreenState status="loading">{null}</ScreenState>
       )}
     </Screen>
   );

@@ -1,6 +1,6 @@
 import { TicketCreateData, TicketPatch, type TicketRecord } from '@contracts/ticket.ts';
 
-import { err, ok } from '@/modules/core/result';
+import { err, ok } from '@/utils/result';
 import { applyPatch, canTransition, fromRecord } from '@/features/tickets/model';
 import type { OpOutcome, OutboxOp, SyncTransport, TransportFailure } from '@/modules/offline';
 

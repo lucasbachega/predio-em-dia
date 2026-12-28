@@ -1,6 +1,11 @@
-export { createAuthService } from './services/auth-service';
-export type { AuthService, PendingChangesCounter, SignOutCleanup } from './services/auth-service';
-export type { AuthGateway, SignInError } from './services/auth-gateway';
+export { createAuthService } from './services';
+export type {
+  AuthGateway,
+  AuthService,
+  PendingChangesCounter,
+  SignInError,
+  SignOutCleanup,
+} from './services';
 export type { AuthSession, UserId } from './model';
 export { createDeviceSessionStorage } from './data/expo-stores';
 export { createSupabaseAuthGateway } from './data/supabase-auth-gateway';

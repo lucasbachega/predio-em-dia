@@ -61,6 +61,17 @@ module.exports = defineConfig([
         {
           zones: [
             {
+              target: './src/utils',
+              from: [
+                './src/features',
+                './src/components',
+                './src/modules',
+                './src/setup',
+                './src/app',
+              ],
+              message: 'utils são funções puras: não importam nada do app.',
+            },
+            {
               target: './src/modules/offline',
               from: './src/features',
               message: 'A fila é genérica e não conhece features.',

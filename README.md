@@ -69,7 +69,8 @@ O perfil `preview` gera um APK de distribuição interna ("Prédio em Dia (hml)"
 
 | Comando                   | O que faz                                                     |
 | ------------------------- | ------------------------------------------------------------- |
-| `npm run check`           | Typecheck, lint e testes do app                               |
+| `npm run check`           | Typecheck, lint, código sem uso e testes do app               |
+| `npm run lint:unused`     | Arquivos, exports e pacotes sem uso (knip)                    |
 | `npm test`                | Testes do app (Jest)                                          |
 | `npm run db:test`         | Testes do banco com pgTAP (precisa do Supabase local)         |
 | `npm run functions:check` | Typecheck, lint e testes da Edge Function (precisa do Deno 2) |
@@ -225,7 +226,7 @@ src/
       components/         TicketCard/, TicketForm/, ResolveTicketDialog/, SyncIndicator/, TicketLoader/
       hooks/              TicketsProvider/ (injeta o serviço), queries.ts (leituras), mutations.ts (escritas), keys.ts
       model/              tipos, regras e validação. Puro: sem React, banco ou rede
-      services/           casos de uso (TicketService) e as portas que eles usam
+      services/           ticket-service.ts (casos de uso), ports.ts (o que ele precisa de fora), index.ts
       data/               implementação das portas: SQLite e adapter da fila
       labels.ts           rótulos da interface
       messages.ts         mensagens de erro
@@ -237,8 +238,9 @@ src/
     database/             SQLite: conexão, migrações por módulo, leitura de linhas
     api/                  cliente Supabase, tipos do banco e transporte da fila
     connectivity/         NetInfo ligado ao onlineManager do TanStack e useIsOnline
-    core/                 Result, erros, datas, dinheiro, JSON, logger
-  setup/                  AppProviders/, RootNavigator/, SignedInGate/ e criação dos serviços
+    core/                 configuração, erros do app, logger e o aviso de mudança no banco local
+  utils/                  funções puras: datas, dinheiro, Result e unwrap, JSON
+  setup/                  AppProviders/, RootNavigator/, SignedInGate/, AppErrorBoundary/ e criação dos serviços
 tests/                    fakes, fábricas e utilitários de teste (importados por @tests/*)
 supabase/
   migrations/             tabelas, RLS, funções SQL e permissões

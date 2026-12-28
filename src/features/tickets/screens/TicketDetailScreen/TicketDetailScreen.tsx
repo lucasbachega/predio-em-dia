@@ -2,15 +2,10 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { useIsOnline } from '@/modules/connectivity';
-import { formatDateTime } from '@/modules/core/date';
-import { formatCents } from '@/modules/core/money';
 import {
   Button,
   ConfirmDialog,
-  Icon,
   IconButton,
-  InfoRow,
-  Section,
   OfflineBanner,
   Screen,
   ScreenState,
@@ -19,28 +14,16 @@ import {
   Text,
   useAppTheme,
   useFeedback,
-  type ScreenStatus,
+  screenStatus,
 } from '@/components';
 
-import type { TicketDetailView } from '../../services';
-import {
-  canDelete,
-  canRequestProfessional,
-  canTransition,
-  type ResolutionValues,
-  type Ticket,
-  type TicketId,
-} from '../../model';
+import { canDelete, canTransition, type ResolutionValues, type TicketId } from '../../model';
 
-import {
-  CATEGORY_LABEL,
-  STATUS_LABEL,
-  STATUS_TONE,
-  URGENCY_LABEL,
-  URGENCY_TONE,
-} from '../../labels';
-import { syncErrorMessage } from '../../messages';
+import { STATUS_LABEL, STATUS_TONE, URGENCY_LABEL, URGENCY_TONE } from '../../labels';
+import { ProfessionalAction } from '../../components/ProfessionalAction';
 import { ResolveTicketDialog } from '../../components/ResolveTicketDialog';
+import { SyncFailureCard } from '../../components/SyncFailureCard';
+import { TicketInfo } from '../../components/TicketInfo';
 import { useTicket } from '../../hooks/queries';
 import {
   useDiscardChange,
@@ -54,158 +37,12 @@ import {
 
 const UNDO_SNACKBAR_MS = 6_000;
 
-function Details({ ticket }: { readonly ticket: Ticket }) {
-  return (
-    <Section title="Detalhes">
-      <InfoRow
-        icon={<Icon name="location" size={20} tone="muted" />}
-        label="Local"
-        value={ticket.location}
-      />
-      <InfoRow
-        icon={<Icon name={ticket.category} size={20} tone="muted" />}
-        label="Categoria"
-        value={CATEGORY_LABEL[ticket.category]}
-      />
-      <InfoRow
-        icon={<Icon name="calendar" size={20} tone="muted" />}
-        label="Aberto em"
-        value={formatDateTime(ticket.createdAt)}
-      />
-      {ticket.assignedProfessionalName === null ? null : (
-        <InfoRow
-          icon={<Icon name="professional" size={20} tone="muted" />}
-          label="Profissional"
-          value={ticket.assignedProfessionalName}
-        />
-      )}
-      {ticket.description === null ? null : (
-        <InfoRow label="Descrição" value={ticket.description} />
-      )}
-    </Section>
-  );
-}
-
-function Resolution({ ticket }: { readonly ticket: Ticket }) {
-  if (ticket.status !== 'resolved') return null;
-  return (
-    <Section title="Resolução">
-      {ticket.resolvedAt === null ? null : (
-        <InfoRow
-          icon={<Icon name="check" size={20} tone="success" />}
-          label="Resolvido em"
-          value={formatDateTime(ticket.resolvedAt)}
-        />
-      )}
-      <InfoRow
-        icon={<Icon name="receipt" size={20} tone="muted" />}
-        label="Custo"
-        value={
-          ticket.resolutionCostCents === null
-            ? 'Não informado'
-            : formatCents(ticket.resolutionCostCents)
-        }
-      />
-      {ticket.resolutionNote === null ? null : (
-        <InfoRow label="Observação" value={ticket.resolutionNote} />
-      )}
-    </Section>
-  );
-}
-
-function SyncFailure({
-  view,
-  busy,
-  onRetry,
-  onDiscard,
-}: {
-  readonly view: TicketDetailView;
-  readonly busy: boolean;
-  readonly onRetry: () => void;
-  readonly onDiscard: () => void;
-}) {
-  const theme = useAppTheme();
-  return (
-    <View
-      style={{
-        gap: theme.spacing.sm,
-        padding: theme.spacing.lg,
-        borderRadius: theme.radius.lg,
-        backgroundColor: theme.colors.dangerContainer,
-      }}
-      testID="sync-failure"
-    >
-      <View style={[styles.row, { gap: theme.spacing.sm }]}>
-        <Icon name="syncError" size={20} tone="danger" />
-        <Text variant="bodyStrong" tone="danger">
-          Esta alteração não foi enviada
-        </Text>
-      </View>
-      <Text>{syncErrorMessage(view.syncError)}</Text>
-      <View style={[styles.row, { gap: theme.spacing.sm }]}>
-        <Button
-          label="Tentar de novo"
-          icon="retry"
-          variant="secondary"
-          disabled={busy}
-          onPress={onRetry}
-        />
-        <Button
-          label="Descartar alteração"
-          variant="tertiary"
-          disabled={busy}
-          onPress={onDiscard}
-        />
-      </View>
-    </View>
-  );
-}
-
 export interface TicketDetailScreenProps {
   readonly id: TicketId;
   readonly onEdit: () => void;
   readonly onDeleted: () => void;
   readonly onRequestProfessional?: () => void;
   readonly onViewOrder?: () => void;
-}
-
-function ProfessionalAction({
-  ticket,
-  online,
-  onRequestProfessional,
-  onViewOrder,
-}: {
-  readonly ticket: Ticket;
-  readonly online: boolean;
-  readonly onRequestProfessional?: () => void;
-  readonly onViewOrder?: () => void;
-}) {
-  if (ticket.status === 'in_progress' && onViewOrder !== undefined) {
-    return (
-      <Button
-        label="Ver pedido"
-        icon="professional"
-        size="lg"
-        fullWidth
-        onPress={onViewOrder}
-        testID="ticket-view-order"
-      />
-    );
-  }
-  if (ticket.status !== 'open' || onRequestProfessional === undefined) return null;
-  const allowed = canRequestProfessional(ticket, online);
-  return (
-    <Button
-      label="Chamar profissional"
-      icon="professional"
-      size="lg"
-      fullWidth
-      disabled={!allowed}
-      accessibilityHint={allowed ? undefined : 'Precisa de internet para chamar um profissional'}
-      onPress={onRequestProfessional}
-      testID="ticket-request-professional"
-    />
-  );
 }
 
 export function TicketDetailScreen({
@@ -254,13 +91,12 @@ export function TicketDetailScreen({
   };
 
   const view = query.data ?? null;
-  const status: ScreenStatus = query.isPending ? 'loading' : view === null ? 'error' : 'ready';
+  const status = screenStatus({ isPending: query.isPending, isError: view === null });
 
   return (
     <Screen scrollable banner={<OfflineBanner visible={!online} />} testID="ticket-detail">
       <ScreenState
         status={status}
-        empty={{ title: '' }}
         error={{
           title: 'Chamado não encontrado',
           message: 'Ele pode ter sido excluído.',
@@ -296,8 +132,8 @@ export function TicketDetailScreen({
             </View>
 
             {view.sync === 'failed' ? (
-              <SyncFailure
-                view={view}
+              <SyncFailureCard
+                errorCode={view.syncError}
                 busy={busy}
                 onRetry={() => {
                   retrySync.mutate();
@@ -345,8 +181,7 @@ export function TicketDetailScreen({
               ) : null}
             </View>
 
-            <Details ticket={view.ticket} />
-            <Resolution ticket={view.ticket} />
+            <TicketInfo ticket={view.ticket} />
 
             {canDelete(view.ticket) ? (
               <Button

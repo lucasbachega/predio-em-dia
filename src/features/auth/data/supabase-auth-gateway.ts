@@ -6,9 +6,9 @@ import {
 import { z } from 'zod';
 
 import type { KeyValueStore } from '@/modules/core/key-value-store';
-import { err, ok } from '@/modules/core/result';
+import { err, ok } from '@/utils/result';
 
-import type { AuthGateway } from '../services/auth-gateway';
+import type { AuthGateway } from '../services';
 import type { AuthSession, UserId } from '../model';
 
 const StoredSession = z.object({

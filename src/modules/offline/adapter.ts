@@ -1,4 +1,4 @@
-import type { JsonObject } from '@/modules/core/json';
+import type { JsonObject } from '@/utils/json';
 import type { SqlRunner } from '@/modules/database';
 
 import type { OutboxOp } from './types';

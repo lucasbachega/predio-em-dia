@@ -2,8 +2,8 @@ import type { TicketCreateData } from '@contracts/ticket.ts';
 
 import type { ChangeBus } from '@/modules/core/change-bus';
 import type { AppError, RuleCode } from '@/modules/core/errors';
-import type { JsonObject } from '@/modules/core/json';
-import { err, ok, type Result } from '@/modules/core/result';
+import type { JsonObject } from '@/utils/json';
+import { err, ok, type Result } from '@/utils/result';
 import type { SqlExecutor, SqlRunner } from '@/modules/database';
 import type { EntitySyncState, OpKind, OutboxStore } from '@/modules/offline';
 
@@ -16,24 +16,16 @@ import {
   restoreTicket,
   type ResolutionValues,
   type Ticket,
+  type TicketChange,
   type TicketFormValues,
   type TicketId,
 } from '../model';
 
-import type { StoredTicket, TicketRepository } from './ticket-repository';
-
-export const TICKET_ENTITY = 'ticket';
+import type { StoredTicket, TicketRepository } from './ports';
+import { TICKET_ENTITY } from './ticket-sync';
 
 // Janela para o "Desfazer" da exclusão: o delete fica na fila sem sair do aparelho.
 export const UNDO_WINDOW_MS = 8_000;
-
-export const TICKET_CREATE_KEYS: ReadonlySet<string> = new Set<keyof TicketCreateData>([
-  'title',
-  'description',
-  'location',
-  'category',
-  'urgency',
-]);
 
 export interface TicketView {
   readonly ticket: Ticket;
@@ -74,6 +66,13 @@ interface Op {
 }
 
 type Change = Result<{ readonly ticket: Ticket; readonly op: Op | null }, RuleCode>;
+
+// Edição aceita pelo domínio vira uma op "update" com só os campos alterados.
+function asUpdate(result: Result<TicketChange, RuleCode>): Change {
+  return result.ok
+    ? ok({ ticket: result.value.ticket, op: { kind: 'update', payload: result.value.patch } })
+    : result;
+}
 
 function createData(ticket: Ticket): TicketCreateData {
   const { title, description, location, category, urgency } = ticket;
@@ -150,28 +149,14 @@ export function createTicketService({
       change(id, ({ ticket }) => {
         const result = editTicket(ticket, values, timestamp());
         if (!result.ok) return result;
-        if (result.value === null) return ok({ ticket, op: null });
-        return ok({
-          ticket: result.value.ticket,
-          op: { kind: 'update', payload: result.value.patch },
-        });
+        // Nada mudou: não grava nem enfileira.
+        return result.value === null ? ok({ ticket, op: null }) : asUpdate(ok(result.value));
       }),
 
     resolve: (id, resolution) =>
-      change(id, ({ ticket }) => {
-        const result = resolveTicket(ticket, resolution, timestamp());
-        return result.ok
-          ? ok({ ticket: result.value.ticket, op: { kind: 'update', payload: result.value.patch } })
-          : result;
-      }),
+      change(id, ({ ticket }) => asUpdate(resolveTicket(ticket, resolution, timestamp()))),
 
-    reopen: (id) =>
-      change(id, ({ ticket }) => {
-        const result = reopenTicket(ticket, timestamp());
-        return result.ok
-          ? ok({ ticket: result.value.ticket, op: { kind: 'update', payload: result.value.patch } })
-          : result;
-      }),
+    reopen: (id) => change(id, ({ ticket }) => asUpdate(reopenTicket(ticket, timestamp()))),
 
     remove: (id) =>
       change(id, ({ ticket }) => {

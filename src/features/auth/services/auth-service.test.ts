@@ -1,4 +1,4 @@
-import type { AuthGateway } from './auth-gateway';
+import type { AuthGateway } from './ports';
 import { createAuthService } from './auth-service';
 
 function fakeGateway(overrides: Partial<AuthGateway> = {}): AuthGateway {

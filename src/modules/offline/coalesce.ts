@@ -1,4 +1,4 @@
-import { compactJson, type JsonObject } from '@/modules/core/json';
+import { compactJson, type JsonObject } from '@/utils/json';
 
 import type { MergeRules, NewOp, OpKind, OutboxOp } from './types';
 

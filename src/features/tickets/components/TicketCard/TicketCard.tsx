@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 
-import { formatRelative } from '@/modules/core/date';
+import { formatRelative } from '@/utils/date';
 import { Card, Icon, SyncStatusBadge, Tag, Text, toneContainer, useAppTheme } from '@/components';
 
 import type { TicketView } from '../../services';

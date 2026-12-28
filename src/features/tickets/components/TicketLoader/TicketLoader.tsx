@@ -19,9 +19,7 @@ export function TicketLoader({
   return (
     <Screen>
       {query.isPending ? (
-        <ScreenState status="loading" empty={{ title: '' }}>
-          {null}
-        </ScreenState>
+        <ScreenState status="loading">{null}</ScreenState>
       ) : (
         <ErrorState title="Chamado não encontrado" message="Ele pode ter sido excluído." />
       )}

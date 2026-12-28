@@ -1,4 +1,4 @@
-import { OfflineBanner, Screen, ScreenState, type ScreenStatus } from '@/components';
+import { OfflineBanner, Screen, ScreenState, screenStatus } from '@/components';
 import { useIsOnline } from '@/modules/connectivity';
 
 import { TicketForm } from '../../components/TicketForm';
@@ -20,13 +20,12 @@ export function EditTicketScreen({ id, onDone }: EditTicketScreenProps): React.J
   const save = (values: TicketFormValues) =>
     update.mutateAsync(values).then(onDone, () => undefined);
 
-  const status: ScreenStatus = query.isPending ? 'loading' : ticket === null ? 'error' : 'ready';
+  const status = screenStatus({ isPending: query.isPending, isError: ticket === null });
 
   return (
     <Screen scrollable banner={<OfflineBanner visible={!online} />}>
       <ScreenState
         status={status}
-        empty={{ title: '' }}
         error={{ title: 'Chamado não encontrado', message: 'Ele pode ter sido excluído.' }}
       >
         {ticket === null ? null : (

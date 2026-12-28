@@ -1,9 +1,21 @@
-import type { Result } from '@/modules/core/result';
+import type { Result } from '@/utils/result';
 import type { DiscardError, SyncEngine, SyncStatus } from '@/modules/offline';
+
+import type { TicketCreateData } from '@contracts/ticket.ts';
 
 import type { TicketId } from '../model';
 
-import { TICKET_ENTITY } from './ticket-service';
+// Como os chamados entram na fila offline.
+export const TICKET_ENTITY = 'ticket';
+
+// Campos que um "create" leva; edições antes do primeiro envio são fundidas nele.
+export const TICKET_CREATE_KEYS: ReadonlySet<string> = new Set<keyof TicketCreateData>([
+  'title',
+  'description',
+  'location',
+  'category',
+  'urgency',
+]);
 
 // O que as telas de chamados precisam da sincronização; a fila em si fica fora da feature.
 export interface TicketSyncControls {

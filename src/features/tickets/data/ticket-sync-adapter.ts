@@ -2,8 +2,8 @@ import { TicketPatch, TicketRecord } from '@contracts/ticket.ts';
 
 import type { SyncEntityAdapter } from '@/modules/offline';
 
-import { TICKET_ENTITY } from '../services/ticket-service';
-import type { TicketRepository } from '../services/ticket-repository';
+import { TICKET_ENTITY } from '../services';
+import type { TicketRepository } from '../services';
 import { applyPatch, fromRecord, resolveTicketConflict, type TicketId } from '../model';
 
 interface Deps {

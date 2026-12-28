@@ -4,7 +4,7 @@ import { useController, useForm, type Control } from 'react-hook-form';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { useIsOnline } from '@/modules/connectivity';
-import { formatCents } from '@/modules/core/money';
+import { formatCents } from '@/utils/money';
 import {
   Button,
   Chip,
@@ -16,7 +16,7 @@ import {
   SegmentedControl,
   Text,
   useAppTheme,
-  type ScreenStatus,
+  screenStatus,
 } from '@/components';
 
 import {
@@ -125,17 +125,16 @@ export function RequestServiceScreen({
       .mutateAsync({ ticketId: ticket.id, professionalId, ...values })
       .then(onDone, () => undefined);
 
-  const status: ScreenStatus = professionals.isPending
-    ? 'loading'
-    : professional === undefined
-      ? 'error'
-      : 'ready';
+  // Profissional fora da lista da categoria conta como erro da tela.
+  const status = screenStatus({
+    isPending: professionals.isPending,
+    isError: professional === undefined,
+  });
 
   return (
     <Screen scrollable banner={<OfflineBanner visible={!online} />} testID="request-service">
       <ScreenState
         status={status}
-        empty={{ title: '' }}
         error={{
           message: professionals.isError
             ? queryErrorMessage(professionals.error)

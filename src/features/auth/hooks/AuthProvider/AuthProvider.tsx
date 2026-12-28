@@ -1,9 +1,8 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
-import type { Result } from '@/modules/core/result';
+import type { Result } from '@/utils/result';
 
-import type { SignInError } from '../../services/auth-gateway';
-import type { AuthService } from '../../services/auth-service';
+import type { AuthService, SignInError } from '../../services';
 import type { AuthSession, Credentials } from '../../model';
 
 export type AuthState =

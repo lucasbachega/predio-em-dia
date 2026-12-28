@@ -2,8 +2,8 @@ import { useState } from 'react';
 import { View } from 'react-native';
 
 import { useIsOnline } from '@/modules/connectivity';
-import { formatDateTime } from '@/modules/core/date';
-import { formatCents } from '@/modules/core/money';
+import { formatDateTime } from '@/utils/date';
+import { formatCents } from '@/utils/money';
 import {
   Button,
   ConfirmDialog,
@@ -17,7 +17,7 @@ import {
   Text,
   useAppTheme,
   useFeedback,
-  type ScreenStatus,
+  screenStatus,
 } from '@/components';
 
 import type { OrderSummary, TicketForOrder } from '../../model';
@@ -113,13 +113,7 @@ export function OrderSummaryScreen({
   };
 
   const data = order.data ?? null;
-  const status: ScreenStatus = order.isPending
-    ? 'loading'
-    : order.isError
-      ? 'error'
-      : data === null
-        ? 'empty'
-        : 'ready';
+  const status = screenStatus(order, data === null);
 
   return (
     <Screen scrollable banner={<OfflineBanner visible={!online} />} testID="order-summary">

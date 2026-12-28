@@ -4,7 +4,7 @@ import type { TicketCategory } from '@contracts/ticket.ts';
 
 import { orderKeys } from './keys';
 import { useOrderService } from './OrdersProvider';
-import { unwrap } from './unwrap';
+import { unwrap } from '@/utils/result';
 
 // O serviço já checa a rede e devolve "offline"; o Query não precisa pausar sozinho.
 export function useProfessionals(category: TicketCategory) {

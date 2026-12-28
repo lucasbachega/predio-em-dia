@@ -2,15 +2,14 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { useFeedback } from '@/components';
 import { devLogger } from '@/modules/core/logger';
-import type { Result } from '@/modules/core/result';
+import { ResultError, unwrap, type Result } from '@/utils/result';
 
-import { OrderQueryError, queryErrorMessage } from '../messages';
+import { queryErrorMessage } from '../messages';
 import type { OrderId } from '../model';
 import type { OrderError, OrderService, RequestServiceInput } from '../services';
 
 import { orderKeys } from './keys';
 import { useOrderService } from './OrdersProvider';
-import { unwrap } from './unwrap';
 
 // Escritas do pedido: dependem do servidor, então o resultado só aparece depois da resposta.
 function useOrderWrite<TVars, TData>(
@@ -25,7 +24,7 @@ function useOrderWrite<TVars, TData>(
     mutationFn: (vars: TVars) => unwrap(write(service, vars)),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: orderKeys.active(ticketId) }),
     onError: (error) => {
-      if (!(error instanceof OrderQueryError)) devLogger.error(logLabel, error);
+      if (!(error instanceof ResultError)) devLogger.error(logLabel, error);
       feedback.show({ message: queryErrorMessage(error), tone: 'error' });
     },
   });

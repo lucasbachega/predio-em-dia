@@ -1,4 +1,4 @@
-import type { SignInError } from './services/auth-gateway';
+import type { SignInError } from './services/ports';
 
 export function signInErrorMessage(error: SignInError): string {
   switch (error.kind) {

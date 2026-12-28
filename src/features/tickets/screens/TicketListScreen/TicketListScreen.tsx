@@ -11,7 +11,7 @@ import {
   SegmentedControl,
   Text,
   useAppTheme,
-  type ScreenStatus,
+  screenStatus,
 } from '@/components';
 
 import type { TicketView } from '../../services';
@@ -59,13 +59,7 @@ export function TicketListScreen({
     count: views.filter((view) => view.ticket.status === status).length,
   }));
 
-  const status: ScreenStatus = query.isPending
-    ? 'loading'
-    : query.isError
-      ? 'error'
-      : visible.length === 0
-        ? 'empty'
-        : 'ready';
+  const status = screenStatus(query, visible.length === 0);
 
   const empty = EMPTY_TAB[tab];
   // No vazio de "Abertos" o próprio vazio já oferece criar; o botão flutuante seria repetido.

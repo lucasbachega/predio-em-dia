@@ -8,12 +8,13 @@
 
 ## Decisão
 
-Cinco pastas no topo de `src`, no formato comum em projetos de front-end:
+Seis pastas no topo de `src`, no formato comum em projetos de front-end:
 
 - `app/`: rotas do Expo Router.
 - `components/`: o design system (`primitives`, `patterns`, `feedback`, `theme`).
 - `features/<nome>/`: `screens/`, `components/`, `hooks/`, `model/`, `services/`, `data/`, `labels.ts`, `messages.ts` e `index.ts`.
 - `modules/`: infraestrutura sem tela (`offline`, `database`, `api`, `connectivity`, `core`).
+- `utils/`: funções puras (datas, dinheiro, `Result`), sem dependência de nada do app.
 - `setup/`: providers, navegação raiz e criação dos serviços.
 
 Todo componente, tela ou provider tem uma pasta com o mesmo nome contendo o arquivo, o teste e um `index.ts`. Arquivos sem tela ficam soltos com o teste ao lado.

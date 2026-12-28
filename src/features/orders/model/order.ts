@@ -1,6 +1,6 @@
 import type { TicketCategory, TicketStatus } from '@contracts/ticket.ts';
 
-import type { Brand } from '@/modules/core/brand';
+import type { Brand } from '@/utils/brand';
 
 export type ProfessionalId = Brand<string, 'ProfessionalId'>;
 export type OrderId = Brand<string, 'OrderId'>;

@@ -44,7 +44,7 @@ describe('OrdersProvider', () => {
     await waitFor(() => {
       expect(result.current.isError).toBe(true);
     });
-    expect(result.current.error).toMatchObject({ code: 'offline' });
+    expect(result.current.error).toMatchObject({ error: 'offline' });
   });
 
   it('os hooks avisam quando usados fora do provider', async () => {
