@@ -25,7 +25,7 @@ create temporary table o on commit drop as
 
 select is((select status from o), 'requested', 'o pedido nasce como solicitado');
 select matches((select protocol from o), '^PD-[0-9A-F]{8}$', 'o pedido recebe um protocolo');
-select is((select price_from_cents from o), 12000, 'o pedido guarda o preço de referência do momento (RN08)');
+select is((select price_from_cents from o), 12000, 'o pedido guarda o preço de referência do momento');
 select ok(
   (select status = 'in_progress' and assigned_professional_name = 'Eletricista de teste' and version = 2
      from public.tickets where id = 'aaaaaaaa-0000-0000-0000-000000000001'),

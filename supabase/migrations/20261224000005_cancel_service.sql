@@ -1,4 +1,4 @@
--- Cancela o pedido simulado e devolve o chamado para "aberto" numa única transação (RN14).
+-- Cancela o pedido simulado e devolve o chamado para "aberto" numa única transação.
 create or replace function public.cancel_service(p_order_id uuid)
 returns public.service_orders
 language plpgsql

@@ -78,7 +78,7 @@ insert into r values ('reopen', public.apply_ticket_op(
     "patch": {"status": "open"}}'));
 select ok((select status = 'open' and resolved_at is null and resolution_cost_cents is null
              and resolution_note is null from public.tickets),
-  'reabrir limpa data, custo e observação (RN10)');
+  'reabrir limpa data, custo e observação');
 
 -- chave presente com null define null
 insert into r values ('clear-description', public.apply_ticket_op(

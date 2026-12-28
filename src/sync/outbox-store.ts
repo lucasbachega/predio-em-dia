@@ -27,7 +27,7 @@ export interface OutboxStore {
   readonly count: (db: SqlRunner) => Promise<number>;
   readonly list: (db: SqlRunner) => Promise<readonly OutboxOp[]>;
 
-  // Processador da fila (Etapa 5).
+  // Usado pelo processador da fila.
   readonly readyHeads: (db: SqlRunner, now: number, limit: number) => Promise<readonly OutboxOp[]>;
   readonly markInFlight: (db: SqlRunner, seqs: readonly number[]) => Promise<void>;
   readonly releaseInFlight: (db: SqlRunner) => Promise<void>;
