@@ -6,14 +6,7 @@ import { Card, Icon, Text, useAppTheme } from '@/components';
 import type { Professional } from '../../model';
 
 import { formatRating } from '../../labels';
-
-function initials(name: string): string {
-  const words = name.split(/\s+/).filter((word) => word.length > 2);
-  return words
-    .slice(0, 2)
-    .map((word) => word.charAt(0).toUpperCase())
-    .join('');
-}
+import { initials } from '@/utils/initials';
 
 export function ProfessionalCard({
   professional,

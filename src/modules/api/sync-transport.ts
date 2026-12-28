@@ -4,20 +4,30 @@ import { FunctionsHttpError } from '@supabase/supabase-js';
 import { z } from 'zod';
 
 import { failure, success, type Result } from '@/utils/result';
-import type { OpOutcome, OutboxOp, SyncTransport, TransportFailure } from '@/modules/offline';
+import type {
+  OperationOutcome,
+  OutboxOperation,
+  SyncTransport,
+  TransportFailure,
+} from '@/modules/offline';
 
 import type { AppSupabaseClient } from './client';
 
 const PushCursor = z.object({ updatedAt: z.string(), id: z.uuid() });
 const Rows = z.array(z.unknown());
 
-function toContractOp(op: OutboxOp): unknown {
-  const base = { opId: op.opId, entity: op.entity, entityId: op.entityId };
-  if (op.kind === 'create') return { ...base, kind: 'create', data: op.payload };
-  if (op.kind === 'update') {
-    return { ...base, kind: 'update', baseVersion: op.baseVersion, patch: op.payload };
+function toContractOperation(operation: OutboxOperation): unknown {
+  const base = { opId: operation.opId, entity: operation.entity, entityId: operation.entityId };
+  if (operation.kind === 'create') return { ...base, kind: 'create', data: operation.payload };
+  if (operation.kind === 'update') {
+    return {
+      ...base,
+      kind: 'update',
+      baseVersion: operation.baseVersion,
+      patch: operation.payload,
+    };
   }
-  return { ...base, kind: 'delete', baseVersion: op.baseVersion };
+  return { ...base, kind: 'delete', baseVersion: operation.baseVersion };
 }
 
 function fromStatus(status: number): TransportFailure {
@@ -44,15 +54,15 @@ export function createSupabaseSyncTransport(
   { timeoutMs = 15_000 }: { readonly timeoutMs?: number } = {},
 ): SyncTransport {
   return {
-    push: async (ops) => {
+    push: async (operations) => {
       const valid: TicketOp[] = [];
-      const invalid: OpOutcome[] = [];
-      for (const op of ops) {
-        const parsed = TicketOp.safeParse(toContractOp(op));
+      const invalid: OperationOutcome[] = [];
+      for (const operation of operations) {
+        const parsed = TicketOp.safeParse(toContractOperation(operation));
         if (parsed.success) valid.push(parsed.data);
         else
           invalid.push({
-            opId: op.opId,
+            opId: operation.opId,
             status: 'rejected',
             code: 'invalid_local_op',
             retryable: false,

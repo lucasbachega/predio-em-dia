@@ -1,4 +1,4 @@
-import type { OutboxOp } from '@/modules/offline';
+import type { OutboxOperation } from '@/modules/offline';
 
 import { createFakeSupabase, type FakeReply } from '@tests/fakes/supabase-fetch';
 
@@ -26,7 +26,7 @@ const ROW = {
   deleted_at: null,
 };
 
-function op(overrides: Partial<OutboxOp> = {}): OutboxOp {
+function anOperation(overrides: Partial<OutboxOperation> = {}): OutboxOperation {
   return {
     seq: 1,
     opId: OP_ID,
@@ -51,13 +51,13 @@ function setup(reply: (url: URL, body: unknown) => FakeReply) {
 
 describe('transporte Supabase da fila', () => {
   describe('push', () => {
-    it('converte as ops para o contrato e devolve os resultados', async () => {
+    it('converte as operações para o contrato e devolve os resultados', async () => {
       const { transport, requests } = setup(() => ({
         status: 200,
         body: { results: [{ opId: OP_ID, status: 'applied', record: { ...TICKET_RECORD } }] },
       }));
 
-      const result = await transport.push([op()]);
+      const result = await transport.push([anOperation()]);
 
       expect(requests[0]?.url.pathname).toBe('/functions/v1/sync-push');
       expect(requests[0]?.body).toEqual({
@@ -75,10 +75,10 @@ describe('transporte Supabase da fila', () => {
       expect(result).toEqual({ ok: true, value: [expect.objectContaining({ status: 'applied' })] });
     });
 
-    it('op fora do contrato vira rejeição definitiva sem ir ao servidor', async () => {
+    it('operação fora do contrato vira rejeição definitiva sem ir ao servidor', async () => {
       const { transport, requests } = setup(() => ({ status: 500 }));
 
-      const result = await transport.push([op({ baseVersion: null })]);
+      const result = await transport.push([anOperation({ baseVersion: null })]);
 
       expect(requests).toHaveLength(0);
       expect(result).toEqual({
@@ -94,19 +94,19 @@ describe('transporte Supabase da fila', () => {
       [422, { kind: 'definitive', detail: 'http_422' }],
     ] as const)('HTTP %i vira %o', async (status, failure) => {
       const { transport } = setup(() => ({ status, body: { error: 'x' } }));
-      expect(await transport.push([op({ kind: 'delete', payload: {} })])).toEqual({
+      expect(await transport.push([anOperation({ kind: 'delete', payload: {} })])).toEqual({
         ok: false,
         error: failure,
       });
     });
 
     it('sem rede ou resposta fora do contrato: temporário', async () => {
-      expect(await setup(() => 'network_error').transport.push([op()])).toEqual({
+      expect(await setup(() => 'network_error').transport.push([anOperation()])).toEqual({
         ok: false,
         error: { kind: 'temporary', detail: 'network' },
       });
       expect(
-        await setup(() => ({ status: 200, body: { nada: true } })).transport.push([op()]),
+        await setup(() => ({ status: 200, body: { nada: true } })).transport.push([anOperation()]),
       ).toEqual({
         ok: false,
         error: { kind: 'temporary', detail: 'invalid_response' },

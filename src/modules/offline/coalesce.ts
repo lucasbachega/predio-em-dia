@@ -1,19 +1,22 @@
 import { compactJson, type JsonObject } from '@/utils/json';
 
-import type { MergeRules, NewOp, OpKind, OutboxOp } from './types';
+import type { MergeRules, NewOperation, OperationKind, OutboxOperation } from './types';
 
 export type CoalesceDecision =
   | { readonly type: 'append' }
   | {
       readonly type: 'replace';
-      readonly kind: OpKind;
+      readonly kind: OperationKind;
       readonly payload: JsonObject;
       readonly baseVersion: number | null;
     }
   | { readonly type: 'cancel' };
 
-type LastOp = Pick<OutboxOp, 'kind' | 'payload' | 'baseVersion' | 'status' | 'attempts'>;
-type IncomingOp = Pick<NewOp, 'kind' | 'payload'>;
+type LastOperation = Pick<
+  OutboxOperation,
+  'kind' | 'payload' | 'baseVersion' | 'status' | 'attempts'
+>;
+type IncomingOperation = Pick<NewOperation, 'kind' | 'payload'>;
 
 const APPEND: CoalesceDecision = { type: 'append' };
 
@@ -21,20 +24,20 @@ function merge(base: JsonObject, patch: JsonObject): JsonObject {
   return { ...compactJson(base), ...compactJson(patch) };
 }
 
-function invalid(last: OpKind, next: OpKind): never {
+function invalid(last: OperationKind, next: OperationKind): never {
   throw new Error(`Operação "${next}" não pode seguir "${last}" na mesma entidade`);
 }
 
 export function coalesce(
-  last: LastOp | null,
-  next: IncomingOp,
+  last: LastOperation | null,
+  next: IncomingOperation,
   rules: MergeRules,
 ): CoalesceDecision {
   if (last === null) return APPEND;
   if (last.kind === 'delete') invalid(last.kind, next.kind);
   if (next.kind === 'create') invalid(last.kind, next.kind);
 
-  // Só funde com o que nunca saiu do aparelho. Uma op que já foi tentada pode ter sido
+  // Só funde com o que nunca saiu do aparelho. Uma operação que já foi tentada pode ter sido
   // aplicada no servidor; mudar o conteúdo dela faria o reenvio responder "duplicate"
   // e descartar a mudança nova.
   if (last.status !== 'pending' || last.attempts > 0) return APPEND;

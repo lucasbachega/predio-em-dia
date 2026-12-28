@@ -7,8 +7,8 @@ describe('adapter node:sqlite', () => {
     await db.exec('CREATE TABLE t (a TEXT)');
 
     await expect(
-      db.transaction(async (tx) => {
-        await tx.run('INSERT INTO t VALUES (?)', ['x']);
+      db.transaction(async (transaction) => {
+        await transaction.run('INSERT INTO t VALUES (?)', ['x']);
         throw new Error('falhou no meio');
       }),
     ).rejects.toThrow('falhou no meio');
@@ -22,10 +22,10 @@ describe('adapter node:sqlite', () => {
 
     await Promise.all(
       [1, 2, 3].map((n) =>
-        db.transaction(async (tx) => {
-          await tx.run('INSERT INTO t VALUES (?)', [n]);
+        db.transaction(async (transaction) => {
+          await transaction.run('INSERT INTO t VALUES (?)', [n]);
           await Promise.resolve();
-          return tx.run('INSERT INTO t VALUES (?)', [n]);
+          return transaction.run('INSERT INTO t VALUES (?)', [n]);
         }),
       ),
     );

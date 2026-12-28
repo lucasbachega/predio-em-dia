@@ -37,11 +37,13 @@ export function createLocalDatabase({ connect, modules, now }: Options): LocalDa
   async function migrate(db: SqlExecutor): Promise<void> {
     await db.exec(BOOTSTRAP_SQL);
     for (const migration of modules.flatMap((module) => module.migrations)) {
-      await db.transaction(async (tx) => {
-        const applied = await tx.first('SELECT 1 FROM _migrations WHERE id = ?', [migration.id]);
+      await db.transaction(async (transaction) => {
+        const applied = await transaction.first('SELECT 1 FROM _migrations WHERE id = ?', [
+          migration.id,
+        ]);
         if (applied !== null) return;
-        await tx.exec(migration.sql);
-        await tx.run('INSERT INTO _migrations (id, applied_at) VALUES (?, ?)', [
+        await transaction.exec(migration.sql);
+        await transaction.run('INSERT INTO _migrations (id, applied_at) VALUES (?, ?)', [
           migration.id,
           now(),
         ]);
@@ -49,8 +51,8 @@ export function createLocalDatabase({ connect, modules, now }: Options): LocalDa
     }
   }
 
-  async function clearTables(tx: SqlRunner): Promise<void> {
-    for (const table of tables) await tx.run(`DELETE FROM ${table}`);
+  async function clearTables(transaction: SqlRunner): Promise<void> {
+    for (const table of tables) await transaction.run(`DELETE FROM ${table}`);
   }
 
   const open = (): Promise<SqlExecutor> => {
@@ -69,11 +71,11 @@ export function createLocalDatabase({ connect, modules, now }: Options): LocalDa
     open,
     claimFor: async (userId) => {
       const db = await open();
-      await db.transaction(async (tx) => {
-        const row = await tx.first('SELECT value FROM _meta WHERE key = ?', [OWNER_KEY]);
+      await db.transaction(async (transaction) => {
+        const row = await transaction.first('SELECT value FROM _meta WHERE key = ?', [OWNER_KEY]);
         if (row?.value === userId) return;
-        await clearTables(tx);
-        await tx.run('INSERT OR REPLACE INTO _meta (key, value) VALUES (?, ?)', [
+        await clearTables(transaction);
+        await transaction.run('INSERT OR REPLACE INTO _meta (key, value) VALUES (?, ?)', [
           OWNER_KEY,
           userId,
         ]);
@@ -82,9 +84,9 @@ export function createLocalDatabase({ connect, modules, now }: Options): LocalDa
     },
     wipe: async () => {
       const db = await open();
-      await db.transaction(async (tx) => {
-        await clearTables(tx);
-        await tx.run('DELETE FROM _meta WHERE key = ?', [OWNER_KEY]);
+      await db.transaction(async (transaction) => {
+        await clearTables(transaction);
+        await transaction.run('DELETE FROM _meta WHERE key = ?', [OWNER_KEY]);
       });
     },
   };

@@ -6,14 +6,11 @@ import { Button, ConfirmDialog, Text, useAppTheme, useFeedback } from '@/compone
 
 import { useAuth } from '../../hooks/AuthProvider';
 import { signOutWarning } from '../../messages';
+import { initials } from '@/utils/initials';
 
 type DialogState = { readonly open: false } | { readonly open: true; readonly pending: number };
 
 const HINT = 'Sai e apaga os chamados salvos neste celular';
-
-function initialOf(email: string): string {
-  return (email.trim().charAt(0) || '?').toLocaleUpperCase('pt-BR');
-}
 
 function Avatar({ email, onPress }: { readonly email: string; readonly onPress: () => void }) {
   const theme = useAppTheme();
@@ -35,7 +32,7 @@ function Avatar({ email, onPress }: { readonly email: string; readonly onPress: 
       testID="account-button"
     >
       <Text variant="title" tone="primary">
-        {initialOf(email)}
+        {initials(email, 1)}
       </Text>
     </Pressable>
   );

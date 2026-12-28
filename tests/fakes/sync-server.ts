@@ -2,7 +2,12 @@ import { TicketCreateData, TicketPatch, type TicketRecord } from '@contracts/tic
 
 import { failure, success } from '@/utils/result';
 import { applyPatch, canTransition, fromRecord } from '@/features/tickets/model';
-import type { OpOutcome, OutboxOp, SyncTransport, TransportFailure } from '@/modules/offline';
+import type {
+  OperationOutcome,
+  OutboxOperation,
+  SyncTransport,
+  TransportFailure,
+} from '@/modules/offline';
 
 type Injected = TransportFailure | 'lose_response';
 
@@ -10,12 +15,12 @@ type Injected = TransportFailure | 'lose_response';
 // idempotência por op_id, transições e exclusão lógica.
 export function createFakeSyncServer() {
   const tickets = new Map<string, TicketRecord>();
-  const processed = new Map<string, OpOutcome>();
-  const pushes: (readonly OutboxOp[])[] = [];
+  const processed = new Map<string, OperationOutcome>();
+  const pushes: (readonly OutboxOperation[])[] = [];
   const injected: Injected[] = [];
   let tick = 0;
   let beforeRespond: (() => Promise<void>) | null = null;
-  let rewrite: ((results: OpOutcome[]) => OpOutcome[]) | null = null;
+  let rewrite: ((results: OperationOutcome[]) => OperationOutcome[]) | null = null;
   const pullFailures: TransportFailure[] = [];
 
   const stamp = () => new Date(Date.UTC(2026, 11, 24, 15, 0, 0, ++tick)).toISOString();
@@ -29,19 +34,19 @@ export function createFakeSyncServer() {
     return save({ ...current, ...changes, version: current.version + 1, updatedAt: stamp() });
   }
 
-  function apply(op: OutboxOp): OpOutcome {
-    const done = processed.get(op.opId);
-    if (done !== undefined) return { ...done, status: 'duplicate' } as OpOutcome;
+  function apply(operation: OutboxOperation): OperationOutcome {
+    const done = processed.get(operation.opId);
+    if (done !== undefined) return { ...done, status: 'duplicate' } as OperationOutcome;
 
-    const current = tickets.get(op.entityId) ?? null;
+    const current = tickets.get(operation.entityId) ?? null;
     let record: TicketRecord;
 
-    if (op.kind === 'create') {
-      if (current !== null) return { opId: op.opId, status: 'conflict', current };
-      const data = TicketCreateData.parse(op.payload);
+    if (operation.kind === 'create') {
+      if (current !== null) return { opId: operation.opId, status: 'conflict', current };
+      const data = TicketCreateData.parse(operation.payload);
       const at = stamp();
       record = save({
-        id: op.entityId,
+        id: operation.entityId,
         ...data,
         status: 'open',
         assignedProfessionalName: null,
@@ -54,13 +59,17 @@ export function createFakeSyncServer() {
         deletedAt: null,
       });
     } else {
-      if (current === null || current.version !== op.baseVersion || current.deletedAt !== null) {
-        return { opId: op.opId, status: 'conflict', current };
+      if (
+        current === null ||
+        current.version !== operation.baseVersion ||
+        current.deletedAt !== null
+      ) {
+        return { opId: operation.opId, status: 'conflict', current };
       }
-      if (op.kind === 'delete') {
+      if (operation.kind === 'delete') {
         if (current.status === 'in_progress') {
           return {
-            opId: op.opId,
+            opId: operation.opId,
             status: 'rejected',
             code: 'ticket_in_progress',
             retryable: false,
@@ -68,10 +77,10 @@ export function createFakeSyncServer() {
         }
         record = bump(current, { deletedAt: stamp() });
       } else {
-        const patch = TicketPatch.parse(op.payload);
+        const patch = TicketPatch.parse(operation.payload);
         if (patch.status !== undefined && !canTransition(current.status, patch.status)) {
           return {
-            opId: op.opId,
+            opId: operation.opId,
             status: 'rejected',
             code: 'invalid_transition',
             retryable: false,
@@ -82,19 +91,19 @@ export function createFakeSyncServer() {
       }
     }
 
-    const outcome: OpOutcome = { opId: op.opId, status: 'applied', record };
-    processed.set(op.opId, outcome);
+    const outcome: OperationOutcome = { opId: operation.opId, status: 'applied', record };
+    processed.set(operation.opId, outcome);
     return outcome;
   }
 
   const transport: SyncTransport = {
-    push: async (ops) => {
-      pushes.push(ops);
+    push: async (operations) => {
+      pushes.push(operations);
       const injectedFailure = injected.shift();
       if (injectedFailure !== undefined && injectedFailure !== 'lose_response') {
         return failure(injectedFailure);
       }
-      let results = ops.map(apply);
+      let results = operations.map(apply);
       if (rewrite !== null) {
         results = rewrite(results);
         rewrite = null;
@@ -137,7 +146,7 @@ export function createFakeSyncServer() {
     fail: (...failures: Injected[]) => injected.push(...failures),
     failPull: (failure: TransportFailure) => pullFailures.push(failure),
     // Troca as respostas do próximo lote (respostas faltando, rejeições temporárias…).
-    rewriteNext: (change: (results: OpOutcome[]) => OpOutcome[]) => {
+    rewriteNext: (change: (results: OperationOutcome[]) => OperationOutcome[]) => {
       rewrite = change;
     },
     onBeforeRespond: (hook: (() => Promise<void>) | null) => {

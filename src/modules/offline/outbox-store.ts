@@ -9,12 +9,19 @@ import {
 } from '@/modules/database';
 
 import { coalesce } from './coalesce';
-import type { EntitySyncState, MergeRules, NewOp, OpKind, OpStatus, OutboxOp } from './types';
+import type {
+  EntitySyncState,
+  MergeRules,
+  NewOperation,
+  OperationKind,
+  OperationStatus,
+  OutboxOperation,
+} from './types';
 
 export interface OutboxStore {
-  readonly enqueue: (tx: SqlRunner, op: NewOp) => Promise<void>;
+  readonly enqueue: (transaction: SqlRunner, operation: NewOperation) => Promise<void>;
   readonly cancelPendingDelete: (
-    tx: SqlRunner,
+    transaction: SqlRunner,
     entity: string,
     entityId: string,
   ) => Promise<boolean>;
@@ -25,30 +32,47 @@ export interface OutboxStore {
     entity: string,
   ) => Promise<ReadonlyMap<string, EntitySyncState>>;
   readonly count: (db: SqlRunner) => Promise<number>;
-  readonly list: (db: SqlRunner) => Promise<readonly OutboxOp[]>;
+  readonly list: (db: SqlRunner) => Promise<readonly OutboxOperation[]>;
 
   // Usado pelo processador da fila.
-  readonly readyHeads: (db: SqlRunner, now: number, limit: number) => Promise<readonly OutboxOp[]>;
+  readonly readyHeads: (
+    db: SqlRunner,
+    now: number,
+    limit: number,
+  ) => Promise<readonly OutboxOperation[]>;
   readonly markInFlight: (db: SqlRunner, seqs: readonly number[]) => Promise<void>;
   readonly releaseInFlight: (db: SqlRunner) => Promise<void>;
-  readonly remove: (tx: SqlRunner, seq: number) => Promise<void>;
-  readonly removeAllFor: (tx: SqlRunner, entity: string, entityId: string) => Promise<void>;
+  readonly remove: (transaction: SqlRunner, seq: number) => Promise<void>;
+  readonly removeAllFor: (
+    transaction: SqlRunner,
+    entity: string,
+    entityId: string,
+  ) => Promise<void>;
   readonly rebase: (
-    tx: SqlRunner,
+    transaction: SqlRunner,
     entity: string,
     entityId: string,
     version: number,
   ) => Promise<void>;
-  readonly reschedule: (tx: SqlRunner, seq: number, at: number, error: string) => Promise<void>;
-  readonly fail: (tx: SqlRunner, seq: number, error: string) => Promise<void>;
-  readonly replace: (tx: SqlRunner, seq: number, payload: JsonObject) => Promise<void>;
-  readonly retryFailed: (tx: SqlRunner, entity: string, entityId: string) => Promise<number>;
+  readonly reschedule: (
+    transaction: SqlRunner,
+    seq: number,
+    at: number,
+    error: string,
+  ) => Promise<void>;
+  readonly fail: (transaction: SqlRunner, seq: number, error: string) => Promise<void>;
+  readonly replace: (transaction: SqlRunner, seq: number, payload: JsonObject) => Promise<void>;
+  readonly retryFailed: (
+    transaction: SqlRunner,
+    entity: string,
+    entityId: string,
+  ) => Promise<number>;
   readonly expedite: (db: SqlRunner, entity: string, entityId: string) => Promise<void>;
   readonly opsFor: (
     db: SqlRunner,
     entity: string,
     entityId: string,
-  ) => Promise<readonly OutboxOp[]>;
+  ) => Promise<readonly OutboxOperation[]>;
   readonly nextWakeAt: (db: SqlRunner, now: number) => Promise<number | null>;
   readonly totals: (
     db: SqlRunner,
@@ -62,8 +86,8 @@ interface Options {
   readonly rules: Readonly<Record<string, MergeRules>>;
 }
 
-const KINDS: readonly OpKind[] = ['create', 'update', 'delete'];
-const STATUSES: readonly OpStatus[] = ['pending', 'in_flight', 'failed'];
+const KINDS: readonly OperationKind[] = ['create', 'update', 'delete'];
+const STATUSES: readonly OperationStatus[] = ['pending', 'in_flight', 'failed'];
 
 function oneOf<T extends string>(values: readonly T[], value: string): T {
   const found = values.find((candidate) => candidate === value);
@@ -79,7 +103,7 @@ function parsePayload(raw: string): JsonObject {
   return value as JsonObject;
 }
 
-function toOp(row: SqlRow): OutboxOp {
+function toOperation(row: SqlRow): OutboxOperation {
   return {
     seq: readInt(row, 'seq'),
     opId: readText(row, 'op_id'),
@@ -96,7 +120,7 @@ function toOp(row: SqlRow): OutboxOp {
   };
 }
 
-// A pior situação entre as ops da entidade é a que aparece para o usuário.
+// A pior situação entre as operações da entidade é a que aparece para o usuário.
 const RANK_SQL = `MAX(CASE status WHEN 'failed' THEN 3 WHEN 'in_flight' THEN 2 ELSE 1 END)`;
 
 function stateFromRank(rank: number | null): EntitySyncState {
@@ -113,45 +137,43 @@ export function createOutboxStore({ newId, now, rules }: Options): OutboxStore {
   };
 
   return {
-    enqueue: async (tx, op) => {
-      const lastRow = await tx.first(
+    enqueue: async (transaction, operation) => {
+      const lastRow = await transaction.first(
         'SELECT * FROM outbox WHERE entity = ? AND entity_id = ? ORDER BY seq DESC LIMIT 1',
-        [op.entity, op.entityId],
+        [operation.entity, operation.entityId],
       );
-      const last = lastRow === null ? null : toOp(lastRow);
-      const decision = coalesce(last, op, rulesFor(op.entity));
+      const last = lastRow === null ? null : toOperation(lastRow);
+      const decision = coalesce(last, operation, rulesFor(operation.entity));
 
       if (decision.type === 'append' || last === null) {
-        await tx.run(
+        await transaction.run(
           `INSERT INTO outbox (op_id, entity, entity_id, kind, payload, base_version, next_attempt_at, created_at)
            VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
           [
             newId(),
-            op.entity,
-            op.entityId,
-            op.kind,
-            JSON.stringify(compactJson(op.payload)),
-            op.baseVersion,
-            op.notBefore ?? 0,
+            operation.entity,
+            operation.entityId,
+            operation.kind,
+            JSON.stringify(compactJson(operation.payload)),
+            operation.baseVersion,
+            operation.notBefore ?? 0,
             now(),
           ],
         );
         return;
       }
       if (decision.type === 'cancel') {
-        await tx.run('DELETE FROM outbox WHERE seq = ?', [last.seq]);
+        await transaction.run('DELETE FROM outbox WHERE seq = ?', [last.seq]);
         return;
       }
-      await tx.run('UPDATE outbox SET kind = ?, payload = ?, base_version = ? WHERE seq = ?', [
-        decision.kind,
-        JSON.stringify(decision.payload),
-        decision.baseVersion,
-        last.seq,
-      ]);
+      await transaction.run(
+        'UPDATE outbox SET kind = ?, payload = ?, base_version = ? WHERE seq = ?',
+        [decision.kind, JSON.stringify(decision.payload), decision.baseVersion, last.seq],
+      );
     },
 
-    cancelPendingDelete: async (tx, entity, entityId) => {
-      const result = await tx.run(
+    cancelPendingDelete: async (transaction, entity, entityId) => {
+      const result = await transaction.run(
         `DELETE FROM outbox
          WHERE seq = (SELECT MAX(seq) FROM outbox WHERE entity = ? AND entity_id = ?)
            AND kind = 'delete' AND status = 'pending' AND attempts = 0`,
@@ -189,9 +211,9 @@ export function createOutboxStore({ newId, now, rules }: Options): OutboxStore {
       return row === null ? 0 : readInt(row, 'total');
     },
 
-    list: async (db) => (await db.all('SELECT * FROM outbox ORDER BY seq')).map(toOp),
+    list: async (db) => (await db.all('SELECT * FROM outbox ORDER BY seq')).map(toOperation),
 
-    // Só a op mais antiga de cada entidade pode sair: o base_version das seguintes depende do ack dela.
+    // Só a operação mais antiga de cada entidade pode sair: o base_version das seguintes depende do ack dela.
     readyHeads: async (db, at, limit) =>
       (
         await db.all(
@@ -201,7 +223,7 @@ export function createOutboxStore({ newId, now, rules }: Options): OutboxStore {
            ORDER BY o.seq LIMIT ?`,
           [at, limit],
         )
-      ).map(toOp),
+      ).map(toOperation),
 
     markInFlight: async (db, seqs) => {
       await db.run(
@@ -211,43 +233,46 @@ export function createOutboxStore({ newId, now, rules }: Options): OutboxStore {
       );
     },
 
-    // Seguro por I4: reenviar uma op que o servidor já aplicou devolve "duplicate".
+    // Seguro: reenviar uma operação que o servidor já aplicou devolve "duplicate".
     releaseInFlight: async (db) => {
       await db.run("UPDATE outbox SET status = 'pending' WHERE status = 'in_flight'");
     },
 
-    remove: async (tx, seq) => {
-      await tx.run('DELETE FROM outbox WHERE seq = ?', [seq]);
+    remove: async (transaction, seq) => {
+      await transaction.run('DELETE FROM outbox WHERE seq = ?', [seq]);
     },
 
-    removeAllFor: async (tx, entity, entityId) => {
-      await tx.run('DELETE FROM outbox WHERE entity = ? AND entity_id = ?', [entity, entityId]);
+    removeAllFor: async (transaction, entity, entityId) => {
+      await transaction.run('DELETE FROM outbox WHERE entity = ? AND entity_id = ?', [
+        entity,
+        entityId,
+      ]);
     },
 
-    rebase: async (tx, entity, entityId, version) => {
-      await tx.run(
+    rebase: async (transaction, entity, entityId, version) => {
+      await transaction.run(
         "UPDATE outbox SET base_version = ? WHERE entity = ? AND entity_id = ? AND kind <> 'create'",
         [version, entity, entityId],
       );
     },
 
-    reschedule: async (tx, seq, at, error) => {
-      await tx.run(
+    reschedule: async (transaction, seq, at, error) => {
+      await transaction.run(
         "UPDATE outbox SET status = 'pending', next_attempt_at = ?, last_error = ? WHERE seq = ?",
         [at, error, seq],
       );
     },
 
-    fail: async (tx, seq, error) => {
-      await tx.run("UPDATE outbox SET status = 'failed', last_error = ? WHERE seq = ?", [
+    fail: async (transaction, seq, error) => {
+      await transaction.run("UPDATE outbox SET status = 'failed', last_error = ? WHERE seq = ?", [
         error,
         seq,
       ]);
     },
 
     // Op reescrita depois de um conflito é outra operação: ganha op_id novo (o antigo não foi gravado).
-    replace: async (tx, seq, payload) => {
-      await tx.run(
+    replace: async (transaction, seq, payload) => {
+      await transaction.run(
         `UPDATE outbox SET op_id = ?, payload = ?, status = 'pending', attempts = 0,
            next_attempt_at = 0, last_error = NULL
          WHERE seq = ?`,
@@ -255,9 +280,9 @@ export function createOutboxStore({ newId, now, rules }: Options): OutboxStore {
       );
     },
 
-    retryFailed: async (tx, entity, entityId) =>
+    retryFailed: async (transaction, entity, entityId) =>
       (
-        await tx.run(
+        await transaction.run(
           `UPDATE outbox SET status = 'pending', attempts = 0, next_attempt_at = 0, last_error = NULL
            WHERE entity = ? AND entity_id = ? AND status = 'failed'`,
           [entity, entityId],
@@ -278,7 +303,7 @@ export function createOutboxStore({ newId, now, rules }: Options): OutboxStore {
           entity,
           entityId,
         ])
-      ).map(toOp),
+      ).map(toOperation),
 
     nextWakeAt: async (db, at) => {
       const row = await db.first(

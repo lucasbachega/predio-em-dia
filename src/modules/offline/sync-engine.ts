@@ -9,15 +9,15 @@ import type { OutboxStore } from './outbox-store';
 import { nextRetry } from './retry-policy';
 import type { SyncNotice, SyncStatus } from './status';
 import { readCursor, writeCursor } from './sync-state';
-import type { OpOutcome, SyncTransport } from './transport';
-import type { OutboxOp } from './types';
+import type { OperationOutcome, SyncTransport } from './transport';
+import type { OutboxOperation } from './types';
 
 export interface Timers {
   readonly setTimeout: (callback: () => void, ms: number) => unknown;
   readonly clearTimeout: (handle: unknown) => void;
 }
 
-export interface SyncEngineDeps {
+export interface SyncEngineDependencies {
   readonly db: SqlExecutor;
   readonly outbox: OutboxStore;
   readonly transport: SyncTransport;
@@ -46,7 +46,7 @@ export interface SyncEngine {
   readonly syncNow: (options?: { readonly pull?: boolean }) => Promise<void>;
   readonly retry: (entity: string, entityId: string) => Promise<void>;
   readonly discard: (entity: string, entityId: string) => Promise<Result<void, DiscardError>>;
-  // Sobe agora as ops de uma entidade e diz se ela chegou ao servidor (ex.: antes do pedido).
+  // Sobe agora as operações de uma entidade e diz se ela chegou ao servidor (ex.: antes do pedido).
   readonly flushEntity: (entity: string, entityId: string) => Promise<Result<void, FlushError>>;
   readonly getStatus: () => SyncStatus;
   readonly subscribe: (listener: () => void) => () => void;
@@ -59,12 +59,12 @@ const MAX_PULL_PAGES = 50;
 
 type PushOutcome = 'done' | 'unauthorized';
 
-export function createSyncEngine(deps: SyncEngineDeps): SyncEngine {
-  const { db, outbox, transport, connectivity, changes, logger, now, timers } = deps;
-  const batchSize = deps.batchSize ?? 25;
-  const pullLimit = deps.pullLimit ?? 200;
-  const debounceMs = deps.debounceMs ?? 500;
-  const adapters = new Map(deps.adapters.map((adapter) => [adapter.entity, adapter]));
+export function createSyncEngine(dependencies: SyncEngineDependencies): SyncEngine {
+  const { db, outbox, transport, connectivity, changes, logger, now, timers } = dependencies;
+  const batchSize = dependencies.batchSize ?? 25;
+  const pullLimit = dependencies.pullLimit ?? 200;
+  const debounceMs = dependencies.debounceMs ?? 500;
+  const adapters = new Map(dependencies.adapters.map((adapter) => [adapter.entity, adapter]));
 
   let status: SyncStatus = { phase: 'idle', pending: 0, failed: 0 };
   let paused = false;
@@ -113,61 +113,69 @@ export function createSyncEngine(deps: SyncEngineDeps): SyncEngine {
     for (const notice of notices) for (const listener of noticeListeners) listener(notice);
   }
 
-  async function scheduleRetry(tx: SqlRunner, op: OutboxOp, detail: string): Promise<void> {
-    const decision = nextRetry(op.attempts + 1, deps.random);
-    if (decision.type === 'give_up') await outbox.fail(tx, op.seq, detail);
-    else await outbox.reschedule(tx, op.seq, now() + decision.delayMs, detail);
+  async function scheduleRetry(
+    transaction: SqlRunner,
+    operation: OutboxOperation,
+    detail: string,
+  ): Promise<void> {
+    const decision = nextRetry(operation.attempts + 1, dependencies.random);
+    if (decision.type === 'give_up') await outbox.fail(transaction, operation.seq, detail);
+    else await outbox.reschedule(transaction, operation.seq, now() + decision.delayMs, detail);
   }
 
   async function applyOutcome(
-    tx: SqlRunner,
-    op: OutboxOp,
-    outcome: OpOutcome | undefined,
+    transaction: SqlRunner,
+    operation: OutboxOperation,
+    outcome: OperationOutcome | undefined,
     notices: SyncNotice[],
   ): Promise<void> {
     if (outcome === undefined) {
-      await scheduleRetry(tx, op, 'missing_result');
+      await scheduleRetry(transaction, operation, 'missing_result');
       return;
     }
-    const adapter = adapterFor(op.entity);
+    const adapter = adapterFor(operation.entity);
 
     switch (outcome.status) {
       case 'applied':
       case 'duplicate': {
         const { version } = adapter.identify(outcome.record);
-        await outbox.remove(tx, op.seq);
-        await outbox.rebase(tx, op.entity, op.entityId, version);
+        await outbox.remove(transaction, operation.seq);
+        await outbox.rebase(transaction, operation.entity, operation.entityId, version);
         await adapter.applyServerState(
-          tx,
+          transaction,
           outcome.record,
-          await outbox.opsFor(tx, op.entity, op.entityId),
+          await outbox.opsFor(transaction, operation.entity, operation.entityId),
         );
         return;
       }
       case 'rejected':
-        if (outcome.retryable) await scheduleRetry(tx, op, outcome.code);
-        else await outbox.fail(tx, op.seq, outcome.code);
+        if (outcome.retryable) await scheduleRetry(transaction, operation, outcome.code);
+        else await outbox.fail(transaction, operation.seq, outcome.code);
         return;
       case 'conflict': {
-        const decision = adapter.resolveConflict(op, outcome.current);
+        const decision = adapter.resolveConflict(operation, outcome.current);
         if (decision.notice !== null) {
-          notices.push({ entity: op.entity, entityId: op.entityId, code: decision.notice });
+          notices.push({
+            entity: operation.entity,
+            entityId: operation.entityId,
+            code: decision.notice,
+          });
         }
         if (decision.type === 'discard_entity') {
-          await outbox.removeAllFor(tx, op.entity, op.entityId);
-          if (outcome.current === null) await adapter.removeLocal(tx, op.entityId);
-          else await adapter.applyServerState(tx, outcome.current, []);
+          await outbox.removeAllFor(transaction, operation.entity, operation.entityId);
+          if (outcome.current === null) await adapter.removeLocal(transaction, operation.entityId);
+          else await adapter.applyServerState(transaction, outcome.current, []);
           return;
         }
         if (outcome.current === null) throw new Error('Conflito sem estado atual do servidor');
         const { version } = adapter.identify(outcome.current);
-        if (decision.type === 'drop') await outbox.remove(tx, op.seq);
-        else await outbox.replace(tx, op.seq, decision.payload);
-        await outbox.rebase(tx, op.entity, op.entityId, version);
+        if (decision.type === 'drop') await outbox.remove(transaction, operation.seq);
+        else await outbox.replace(transaction, operation.seq, decision.payload);
+        await outbox.rebase(transaction, operation.entity, operation.entityId, version);
         await adapter.applyServerState(
-          tx,
+          transaction,
           outcome.current,
-          await outbox.opsFor(tx, op.entity, op.entityId),
+          await outbox.opsFor(transaction, operation.entity, operation.entityId),
         );
       }
     }
@@ -177,20 +185,20 @@ export function createSyncEngine(deps: SyncEngineDeps): SyncEngine {
     let refreshed = false;
     for (let round = 0; round < MAX_ROUNDS && !stopped; round++) {
       // Escolher e marcar na mesma transação: uma edição que chegue agora não é fundida
-      // numa op cujo conteúdo já foi lido para envio (ela entra como op nova).
-      const ops = await db.transaction(async (tx) => {
-        const heads = await outbox.readyHeads(tx, now(), batchSize);
+      // numa operação cujo conteúdo já foi lido para envio (ela entra como operação nova).
+      const operations = await db.transaction(async (transaction) => {
+        const heads = await outbox.readyHeads(transaction, now(), batchSize);
         if (heads.length > 0) {
           await outbox.markInFlight(
-            tx,
-            heads.map((op) => op.seq),
+            transaction,
+            heads.map((operation) => operation.seq),
           );
         }
         return heads;
       });
-      if (ops.length === 0) return 'done';
+      if (operations.length === 0) return 'done';
       await refreshStatus(true);
-      const result = await transport.push(ops);
+      const result = await transport.push(operations);
       // stop() pode ter sido chamado enquanto a requisição estava no ar (ex.: logout).
       if (isStopped()) {
         await outbox.releaseInFlight(db);
@@ -201,16 +209,17 @@ export function createSyncEngine(deps: SyncEngineDeps): SyncEngine {
         const failure = result.error;
         if (failure.kind === 'unauthorized') {
           await outbox.releaseInFlight(db);
-          if (!refreshed && (await deps.refreshSession())) {
+          if (!refreshed && (await dependencies.refreshSession())) {
             refreshed = true;
             continue;
           }
           return 'unauthorized';
         }
-        await db.transaction(async (tx) => {
-          for (const op of ops) {
-            if (failure.kind === 'definitive') await outbox.fail(tx, op.seq, failure.detail);
-            else await scheduleRetry(tx, op, failure.detail);
+        await db.transaction(async (transaction) => {
+          for (const operation of operations) {
+            if (failure.kind === 'definitive')
+              await outbox.fail(transaction, operation.seq, failure.detail);
+            else await scheduleRetry(transaction, operation, failure.detail);
           }
         });
         return 'done';
@@ -218,10 +227,11 @@ export function createSyncEngine(deps: SyncEngineDeps): SyncEngine {
 
       const byOpId = new Map(result.value.map((outcome) => [outcome.opId, outcome]));
       const notices: SyncNotice[] = [];
-      await db.transaction(async (tx) => {
-        for (const op of ops) await applyOutcome(tx, op, byOpId.get(op.opId), notices);
+      await db.transaction(async (transaction) => {
+        for (const operation of operations)
+          await applyOutcome(transaction, operation, byOpId.get(operation.opId), notices);
       });
-      notify(new Set(ops.map((op) => op.entity)), notices);
+      notify(new Set(operations.map((operation) => operation.entity)), notices);
     }
     return 'done';
   }
@@ -239,14 +249,14 @@ export function createSyncEngine(deps: SyncEngineDeps): SyncEngine {
         const { records, next } = result.value;
         if (records.length === 0 || next === null) break;
 
-        // A página e o cursor entram juntos; entidade com op na fila não é tocada.
-        await db.transaction(async (tx) => {
+        // A página e o cursor entram juntos; entidade com operação na fila não é tocada.
+        await db.transaction(async (transaction) => {
           for (const record of records) {
             const { id } = adapter.identify(record);
-            if (await outbox.hasOps(tx, adapter.entity, id)) continue;
-            await adapter.applyServerState(tx, record, []);
+            if (await outbox.hasOps(transaction, adapter.entity, id)) continue;
+            await adapter.applyServerState(transaction, record, []);
           }
-          await writeCursor(tx, adapter.entity, next);
+          await writeCursor(transaction, adapter.entity, next);
         });
         changes.emit(adapter.entity);
         if (records.length < pullLimit) break;
@@ -349,7 +359,9 @@ export function createSyncEngine(deps: SyncEngineDeps): SyncEngine {
     syncNow,
 
     retry: async (entity, entityId) => {
-      const changed = await db.transaction((tx) => outbox.retryFailed(tx, entity, entityId));
+      const changed = await db.transaction((transaction) =>
+        outbox.retryFailed(transaction, entity, entityId),
+      );
       if (changed > 0) changes.emit(entity);
       await syncNow();
     },
@@ -359,10 +371,10 @@ export function createSyncEngine(deps: SyncEngineDeps): SyncEngine {
       const result = await transport.fetch(entity, entityId);
       if (!result.ok) return failure('unavailable');
       const adapter = adapterFor(entity);
-      await db.transaction(async (tx) => {
-        await outbox.removeAllFor(tx, entity, entityId);
-        if (result.value === null) await adapter.removeLocal(tx, entityId);
-        else await adapter.applyServerState(tx, result.value, []);
+      await db.transaction(async (transaction) => {
+        await outbox.removeAllFor(transaction, entity, entityId);
+        if (result.value === null) await adapter.removeLocal(transaction, entityId);
+        else await adapter.applyServerState(transaction, result.value, []);
       });
       changes.emit(entity);
       await refreshStatus(false);
@@ -374,10 +386,12 @@ export function createSyncEngine(deps: SyncEngineDeps): SyncEngine {
       if (!(await outbox.hasOps(db, entity, entityId))) return success(undefined);
       await outbox.expedite(db, entity, entityId);
       await syncNow();
-      const ops = await outbox.opsFor(db, entity, entityId);
-      if (ops.length === 0) return success(undefined);
+      const operations = await outbox.opsFor(db, entity, entityId);
+      if (operations.length === 0) return success(undefined);
       if (paused) return failure('unauthorized');
-      return failure(ops.some((op) => op.status === 'failed') ? 'failed' : 'unavailable');
+      return failure(
+        operations.some((operation) => operation.status === 'failed') ? 'failed' : 'unavailable',
+      );
     },
 
     getStatus: () => status,

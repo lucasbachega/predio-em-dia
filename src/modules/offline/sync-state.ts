@@ -6,8 +6,12 @@ export async function readCursor(db: SqlRunner, entity: string): Promise<string 
   return row === null ? null : readText(row, 'cursor');
 }
 
-export async function writeCursor(tx: SqlRunner, entity: string, cursor: string): Promise<void> {
-  await tx.run('INSERT OR REPLACE INTO sync_state (entity, cursor) VALUES (?, ?)', [
+export async function writeCursor(
+  transaction: SqlRunner,
+  entity: string,
+  cursor: string,
+): Promise<void> {
+  await transaction.run('INSERT OR REPLACE INTO sync_state (entity, cursor) VALUES (?, ?)', [
     entity,
     cursor,
   ]);

@@ -21,7 +21,7 @@ export async function openExpoSqlite(name: string): Promise<SqlExecutor> {
   return {
     ...runnerOf(db),
     // withTransactionAsync não isola outras consultas que rodem no meio; a exclusiva isola.
-    transaction: async <T>(work: (tx: SqlRunner) => Promise<T>) => {
+    transaction: async <T>(work: (transaction: SqlRunner) => Promise<T>) => {
       const box: { outcome?: { readonly value: T } } = {};
       await db.withExclusiveTransactionAsync(async (txn) => {
         box.outcome = { value: await work(runnerOf(txn)) };

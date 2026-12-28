@@ -11,8 +11,12 @@ export interface StoredTicket {
 export interface TicketRepository {
   readonly listActive: (db: SqlRunner) => Promise<readonly Ticket[]>;
   readonly find: (db: SqlRunner, id: TicketId) => Promise<StoredTicket | null>;
-  readonly insert: (tx: SqlRunner, ticket: Ticket) => Promise<void>;
-  readonly save: (tx: SqlRunner, ticket: Ticket) => Promise<void>;
-  readonly saveServerState: (tx: SqlRunner, ticket: Ticket, serverVersion: number) => Promise<void>;
-  readonly remove: (tx: SqlRunner, id: TicketId) => Promise<void>;
+  readonly insert: (transaction: SqlRunner, ticket: Ticket) => Promise<void>;
+  readonly save: (transaction: SqlRunner, ticket: Ticket) => Promise<void>;
+  readonly saveServerState: (
+    transaction: SqlRunner,
+    ticket: Ticket,
+    serverVersion: number,
+  ) => Promise<void>;
+  readonly remove: (transaction: SqlRunner, id: TicketId) => Promise<void>;
 }

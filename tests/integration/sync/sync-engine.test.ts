@@ -48,7 +48,7 @@ describe('SyncEngine (SQLite real + servidor falso)', () => {
     expect(harness.engine.getStatus()).toEqual({ phase: 'idle', pending: 0, failed: 0 });
   });
 
-  it('manda uma op por chamado em cada lote e rebaseia a seguinte com a versão nova', async () => {
+  it('manda uma operação por chamado em cada lote e rebaseia a seguinte com a versão nova', async () => {
     const harness = await startOffline();
     const a = await harness.service.create(TICKET_FORM);
     await harness.service.resolve(a.id, { costCents: 9_000, note: null });
@@ -57,7 +57,7 @@ describe('SyncEngine (SQLite real + servidor falso)', () => {
     harness.connectivity.set(true);
     await harness.engine.syncNow();
 
-    expect(harness.server.pushes.map((batch) => batch.map((op) => op.kind))).toEqual([
+    expect(harness.server.pushes.map((batch) => batch.map((operation) => operation.kind))).toEqual([
       ['create', 'create'],
       ['update'],
     ]);
@@ -90,7 +90,7 @@ describe('SyncEngine (SQLite real + servidor falso)', () => {
     expect((await harness.service.get(ticket.id))?.ticket.urgency).toBe('low');
   });
 
-  it('resposta perdida: o reenvio com o mesmo op_id recebe duplicate e a op sai', async () => {
+  it('resposta perdida: o reenvio com o mesmo op_id recebe duplicate e a operação sai', async () => {
     const harness = await createSyncHarness();
     const ticket = await harness.service.create(TICKET_FORM);
     harness.server.fail('lose_response');
@@ -124,10 +124,10 @@ describe('SyncEngine (SQLite real + servidor falso)', () => {
     const waits: number[] = [];
     for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
       await harness.engine.syncNow();
-      const [op] = await harness.outbox.list(harness.db);
-      if (op?.status === 'pending') {
-        waits.push(op.nextAttemptAt - harness.clock.now.getTime());
-        harness.advance(op.nextAttemptAt - harness.clock.now.getTime());
+      const [operation] = await harness.outbox.list(harness.db);
+      if (operation?.status === 'pending') {
+        waits.push(operation.nextAttemptAt - harness.clock.now.getTime());
+        harness.advance(operation.nextAttemptAt - harness.clock.now.getTime());
       }
     }
 
@@ -232,7 +232,7 @@ describe('SyncEngine (SQLite real + servidor falso)', () => {
       expect(harness.server.tickets.has(ticket.id)).toBe(true);
     });
 
-    it('sem renovar, pausa a fila e mantém a op pendente', async () => {
+    it('sem renovar, pausa a fila e mantém a operação pendente', async () => {
       const harness = await createSyncHarness();
       harness.server.fail({ kind: 'unauthorized' });
       await harness.service.create(TICKET_FORM);
@@ -244,7 +244,7 @@ describe('SyncEngine (SQLite real + servidor falso)', () => {
     });
   });
 
-  it('op que ficou em voo quando o app morreu volta para a fila no início', async () => {
+  it('operação que ficou em voo quando o app morreu volta para a fila no início', async () => {
     const harness = await createSyncHarness();
     const ticket = await harness.service.create(TICKET_FORM);
     await harness.db.run("UPDATE outbox SET status = 'in_flight', attempts = 1");
@@ -386,7 +386,7 @@ describe('SyncEngine (SQLite real + servidor falso)', () => {
   });
 
   describe('respostas incompletas e falhas no pull', () => {
-    it('op sem resposta ou com rejeição temporária volta para a fila com espera', async () => {
+    it('operação sem resposta ou com rejeição temporária volta para a fila com espera', async () => {
       const harness = await createSyncHarness();
       const a = await harness.service.create(TICKET_FORM);
       const b = await harness.service.create({ ...TICKET_FORM, title: 'Segundo' });
@@ -396,8 +396,10 @@ describe('SyncEngine (SQLite real + servidor falso)', () => {
 
       await harness.engine.syncNow();
 
-      const ops = await harness.outbox.list(harness.db);
-      expect(ops.map((op) => [op.entityId, op.status, op.lastError])).toEqual([
+      const operations = await harness.outbox.list(harness.db);
+      expect(
+        operations.map((operation) => [operation.entityId, operation.status, operation.lastError]),
+      ).toEqual([
         [a.id, 'pending', 'missing_result'],
         [b.id, 'pending', 'lock_timeout'],
       ]);
@@ -440,7 +442,7 @@ describe('SyncEngine (SQLite real + servidor falso)', () => {
     harness.engine.stop();
   });
 
-  it('parar no meio do envio não aplica a resposta e devolve a op para a fila', async () => {
+  it('parar no meio do envio não aplica a resposta e devolve a operação para a fila', async () => {
     const harness = await createSyncHarness();
     await harness.service.create(TICKET_FORM);
     harness.server.onBeforeRespond(() => {
@@ -461,18 +463,18 @@ describe('SyncEngine (SQLite real + servidor falso)', () => {
     const ticket = await createSynced(harness);
     await harness.service.update(ticket.id, { ...TICKET_FORM, title: 'Primeira edição' });
 
-    // Força a edição a acontecer logo depois de a fila escolher as ops do lote.
+    // Força a edição a acontecer logo depois de a fila escolher as operações do lote.
     const readyHeads = harness.outbox.readyHeads;
     const pending: { edit?: Promise<unknown> } = {};
     jest.spyOn(harness.outbox, 'readyHeads').mockImplementation(async (runner, ...rest) => {
-      const ops = await readyHeads(runner, ...rest);
+      const operations = await readyHeads(runner, ...rest);
       pending.edit ??= harness.service.update(ticket.id, {
         ...TICKET_FORM,
         title: 'Segunda edição',
       });
-      // Fora de transação nada segura a edição: ela termina antes de as ops serem marcadas.
+      // Fora de transação nada segura a edição: ela termina antes de as operações serem marcadas.
       if (runner === harness.db) await pending.edit;
-      return ops;
+      return operations;
     });
 
     await harness.engine.syncNow();
@@ -484,7 +486,7 @@ describe('SyncEngine (SQLite real + servidor falso)', () => {
   });
 
   describe('flushEntity', () => {
-    it('sobe na hora todas as ops do chamado e confirma que ele chegou ao servidor', async () => {
+    it('sobe na hora todas as operações do chamado e confirma que ele chegou ao servidor', async () => {
       const harness = await startOffline();
       const ticket = await harness.service.create(TICKET_FORM);
       await harness.service.resolve(ticket.id, { costCents: null, note: null });

@@ -52,7 +52,7 @@ export type TicketConflictResolution =
       readonly notice: TicketSyncNotice | null;
     };
 
-interface ConflictingOp {
+interface ConflictingOperation {
   readonly kind: 'create' | 'update' | 'delete';
   readonly patch: TicketPatch | null;
 }
@@ -60,20 +60,20 @@ interface ConflictingOp {
 // Em ordem: a exclusão no servidor vence; o servidor manda no que é dele (status fora das
 // transições manuais, "em andamento"); o resto do que o síndico editou é reenviado.
 export function resolveTicketConflict(
-  op: ConflictingOp,
+  operation: ConflictingOperation,
   current: TicketRecord | null,
 ): TicketConflictResolution {
   if (current === null || current.deletedAt !== null) {
-    return { type: 'drop', notice: op.kind === 'delete' ? null : 'deleted_elsewhere' };
+    return { type: 'drop', notice: operation.kind === 'delete' ? null : 'deleted_elsewhere' };
   }
-  if (op.kind === 'create') return { type: 'drop', notice: null };
-  if (op.kind === 'delete') {
+  if (operation.kind === 'create') return { type: 'drop', notice: null };
+  if (operation.kind === 'delete') {
     return current.status === 'in_progress'
       ? { type: 'drop', notice: 'delete_cancelled_in_progress' }
       : { type: 'resend', patch: null, notice: null };
   }
 
-  const { status, ...rest } = op.patch ?? {};
+  const { status, ...rest } = operation.patch ?? {};
   const keepStatus = status !== undefined && canTransition(current.status, status);
   const notice =
     status !== undefined && !keepStatus && status !== current.status

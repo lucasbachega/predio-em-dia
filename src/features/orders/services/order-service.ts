@@ -24,23 +24,27 @@ export interface OrderService {
   readonly cancel: (orderId: OrderId) => Promise<Result<void, OrderError>>;
 }
 
-interface Deps {
+interface OrderServiceDependencies {
   readonly gateway: OrdersGateway;
   readonly sync: TicketSyncPort;
   readonly isOnline: () => boolean;
 }
 
-const FLUSH_ERROR: Readonly<Record<FlushError, OrderError>> = {
+// Por que o chamado não subiu → o que dizer sobre o pedido.
+const ORDER_ERROR_BY_FLUSH_ERROR: Readonly<Record<FlushError, OrderError>> = {
   offline: 'offline',
   unauthorized: 'unauthorized',
   failed: 'ticket_not_synced',
   unavailable: 'ticket_not_synced',
 };
 
-export function createOrderService({ gateway, sync, isOnline }: Deps): OrderService {
-  const online = <T>(work: () => Promise<Result<T, OrderError>>) =>
-    isOnline() ? work() : Promise.resolve(failure<OrderError>('offline'));
+const OFFLINE = failure<OrderError>('offline');
 
+export function createOrderService({
+  gateway,
+  sync,
+  isOnline,
+}: OrderServiceDependencies): OrderService {
   // Depois do pedido ou do cancelamento, o pull traz o status novo do chamado para o aparelho.
   const refreshTickets = async () => {
     try {
@@ -51,25 +55,33 @@ export function createOrderService({ gateway, sync, isOnline }: Deps): OrderServ
   };
 
   return {
-    listProfessionals: (category) => online(() => gateway.listProfessionals(category)),
+    async listProfessionals(category) {
+      if (!isOnline()) return OFFLINE;
+      return gateway.listProfessionals(category);
+    },
 
-    // Chamado criado offline ainda não existe no servidor: sobe ele antes de pedir.
-    requestService: (input) =>
-      online(async () => {
-        const flushed = await sync.flushTicket(input.ticketId);
-        if (!flushed.ok) return failure(FLUSH_ERROR[flushed.error]);
-        const created = await gateway.requestService(input);
-        if (created.ok) await refreshTickets();
-        return created;
-      }),
+    async requestService(input) {
+      if (!isOnline()) return OFFLINE;
+      // Chamado criado offline ainda não existe no servidor: sobe ele antes de pedir.
+      const flushed = await sync.flushTicket(input.ticketId);
+      if (!flushed.ok) return failure(ORDER_ERROR_BY_FLUSH_ERROR[flushed.error]);
 
-    activeOrder: (ticketId) => online(() => gateway.activeOrder(ticketId)),
+      const created = await gateway.requestService(input);
+      if (created.ok) await refreshTickets();
+      return created;
+    },
 
-    cancel: (orderId) =>
-      online(async () => {
-        const result = await gateway.cancel(orderId);
-        if (result.ok) await refreshTickets();
-        return result.ok ? success(undefined) : result;
-      }),
+    async activeOrder(ticketId) {
+      if (!isOnline()) return OFFLINE;
+      return gateway.activeOrder(ticketId);
+    },
+
+    async cancel(orderId) {
+      if (!isOnline()) return OFFLINE;
+      const cancelled = await gateway.cancel(orderId);
+      if (!cancelled.ok) return cancelled;
+      await refreshTickets();
+      return success(undefined);
+    },
   };
 }

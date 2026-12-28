@@ -6,7 +6,7 @@ import { createTicketsHarness, TICKET_FORM } from '../../support/tickets';
 const MISSING = 'ffffffff-ffff-4fff-8fff-ffffffffffff' as TicketId;
 
 async function kinds(harness: Awaited<ReturnType<typeof createTicketsHarness>>) {
-  return (await harness.outbox.list(harness.db)).map((op) => op.kind);
+  return (await harness.outbox.list(harness.db)).map((operation) => operation.kind);
 }
 
 // Simula o ack do servidor para o chamado (a Etapa 5 faz isso pela fila).
@@ -52,17 +52,17 @@ describe('TicketService com SQLite real', () => {
     expect(await reopened.get(ticket.id)).toEqual({ ticket, sync: 'pending', syncError: null });
   });
 
-  it('edições antes do envio entram no create; resolver vira uma op separada', async () => {
+  it('edições antes do envio entram no create; resolver vira uma operação separada', async () => {
     const harness = await createTicketsHarness();
     const { id } = await harness.service.create(TICKET_FORM);
 
     await harness.service.update(id, { ...TICKET_FORM, title: 'Portão parado' });
     await harness.service.resolve(id, { costCents: 12_000, note: null });
 
-    const ops = await harness.outbox.list(harness.db);
-    expect(ops.map((op) => op.kind)).toEqual(['create', 'update']);
-    expect(ops[0]?.payload).toMatchObject({ title: 'Portão parado' });
-    expect(ops[1]?.payload).toEqual({
+    const operations = await harness.outbox.list(harness.db);
+    expect(operations.map((operation) => operation.kind)).toEqual(['create', 'update']);
+    expect(operations[0]?.payload).toMatchObject({ title: 'Portão parado' });
+    expect(operations[1]?.payload).toEqual({
       status: 'resolved',
       resolutionCostCents: 12_000,
       resolutionNote: null,
@@ -156,8 +156,8 @@ describe('TicketService com SQLite real', () => {
 
       const restored = await harness.service.restore(id);
       expect(restored.ok && restored.value.deletedAt).toBeNull();
-      const ops = await harness.outbox.list(harness.db);
-      expect(ops).toEqual([
+      const operations = await harness.outbox.list(harness.db);
+      expect(operations).toEqual([
         expect.objectContaining({
           kind: 'create',
           payload: expect.objectContaining({ title: 'Título novo' }) as unknown,
@@ -172,9 +172,9 @@ describe('TicketService com SQLite real', () => {
       await harness.service.update(id, { ...TICKET_FORM, urgency: 'medium' });
 
       await harness.service.remove(id);
-      const ops = await harness.outbox.list(harness.db);
-      expect(ops.map((op) => op.kind)).toEqual(['update', 'delete']);
-      expect(ops[1]).toMatchObject({
+      const operations = await harness.outbox.list(harness.db);
+      expect(operations.map((operation) => operation.kind)).toEqual(['update', 'delete']);
+      expect(operations[1]).toMatchObject({
         baseVersion: 2,
         nextAttemptAt: harness.clock.now.getTime() + UNDO_WINDOW_MS,
       });

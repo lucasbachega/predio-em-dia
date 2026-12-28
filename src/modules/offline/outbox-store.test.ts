@@ -25,7 +25,7 @@ async function setup() {
 }
 
 describe('OutboxStore', () => {
-  it('grava a op com payload compacto e a ordem de chegada', async () => {
+  it('grava a operação com payload compacto e a ordem de chegada', async () => {
     const { db, outbox } = await setup();
 
     await outbox.enqueue(db, {
@@ -58,16 +58,19 @@ describe('OutboxStore', () => {
     ]);
   });
 
-  it('funde com a última op pendente da mesma entidade', async () => {
+  it('funde com a última operação pendente da mesma entidade', async () => {
     const { db, outbox } = await setup();
     const base = { entity: ENTITY, entityId: A, baseVersion: 2 } as const;
 
     await outbox.enqueue(db, { ...base, kind: 'update', payload: { title: 'a' } });
     await outbox.enqueue(db, { ...base, kind: 'update', payload: { status: 'resolved' } });
 
-    const ops = await outbox.list(db);
-    expect(ops).toHaveLength(1);
-    expect(ops[0]).toMatchObject({ opId: 'op-1', payload: { title: 'a', status: 'resolved' } });
+    const operations = await outbox.list(db);
+    expect(operations).toHaveLength(1);
+    expect(operations[0]).toMatchObject({
+      opId: 'op-1',
+      payload: { title: 'a', status: 'resolved' },
+    });
   });
 
   it('create seguido de delete some da fila', async () => {
@@ -91,7 +94,7 @@ describe('OutboxStore', () => {
     expect(await outbox.count(db)).toBe(0);
   });
 
-  it('não funde com op que já foi tentada', async () => {
+  it('não funde com operação que já foi tentada', async () => {
     const { db, outbox } = await setup();
     const base = { entity: ENTITY, entityId: A, baseVersion: 2 } as const;
     await outbox.enqueue(db, { ...base, kind: 'update', payload: { title: 'a' } });
@@ -99,7 +102,7 @@ describe('OutboxStore', () => {
 
     await outbox.enqueue(db, { ...base, kind: 'update', payload: { title: 'b' } });
 
-    expect((await outbox.list(db)).map((op) => op.payload)).toEqual([
+    expect((await outbox.list(db)).map((operation) => operation.payload)).toEqual([
       { title: 'a' },
       { title: 'b' },
     ]);
@@ -114,14 +117,14 @@ describe('OutboxStore', () => {
 
     await outbox.enqueue(db, { ...base, kind: 'delete', payload: {} });
     expect(await outbox.cancelPendingDelete(db, ENTITY, A)).toBe(true);
-    expect((await outbox.list(db)).map((op) => op.kind)).toEqual(['update']);
+    expect((await outbox.list(db)).map((operation) => operation.kind)).toEqual(['update']);
 
     await outbox.enqueue(db, { ...base, kind: 'delete', payload: {} });
     await db.run("UPDATE outbox SET status = 'in_flight' WHERE kind = 'delete'");
     expect(await outbox.cancelPendingDelete(db, ENTITY, A)).toBe(false);
   });
 
-  it('deriva o estado de sync pela pior op da entidade', async () => {
+  it('deriva o estado de sync pela pior operação da entidade', async () => {
     const { db, outbox } = await setup();
     await outbox.enqueue(db, {
       entity: ENTITY,

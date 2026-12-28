@@ -27,7 +27,7 @@ describe('EditTicketScreen', () => {
     await waitFor(() => {
       expect(onDone).toHaveBeenCalledTimes(1);
     });
-    expect((await harness.outbox.list(harness.db)).map((op) => op.payload)).toEqual([
+    expect((await harness.outbox.list(harness.db)).map((operation) => operation.payload)).toEqual([
       { title: 'Portão travando de novo' },
     ]);
   });

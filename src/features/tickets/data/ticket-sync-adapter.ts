@@ -6,12 +6,15 @@ import { TICKET_ENTITY } from '../services';
 import type { TicketRepository } from '../services';
 import { applyPatch, fromRecord, resolveTicketConflict, type TicketId } from '../model';
 
-interface Deps {
+interface TicketSyncAdapterDependencies {
   readonly repository: TicketRepository;
   readonly now: () => Date;
 }
 
-export function createTicketSyncAdapter({ repository, now }: Deps): SyncEntityAdapter {
+export function createTicketSyncAdapter({
+  repository,
+  now,
+}: TicketSyncAdapterDependencies): SyncEntityAdapter {
   return {
     entity: TICKET_ENTITY,
 
@@ -20,24 +23,27 @@ export function createTicketSyncAdapter({ repository, now }: Deps): SyncEntityAd
       return { id, version };
     },
 
-    applyServerState: async (tx, record, pending) => {
+    applyServerState: async (transaction, record, pending) => {
       const server = TicketRecord.parse(record);
       const timestamp = now().toISOString();
       let ticket = fromRecord(server);
-      for (const op of pending) {
-        if (op.kind === 'update')
-          ticket = applyPatch(ticket, TicketPatch.parse(op.payload), timestamp);
-        if (op.kind === 'delete') ticket = { ...ticket, deletedAt: timestamp };
+      for (const operation of pending) {
+        if (operation.kind === 'update')
+          ticket = applyPatch(ticket, TicketPatch.parse(operation.payload), timestamp);
+        if (operation.kind === 'delete') ticket = { ...ticket, deletedAt: timestamp };
       }
-      await repository.saveServerState(tx, ticket, server.version);
+      await repository.saveServerState(transaction, ticket, server.version);
     },
 
-    removeLocal: (tx, id) => repository.remove(tx, id as TicketId),
+    removeLocal: (transaction, id) => repository.remove(transaction, id as TicketId),
 
-    resolveConflict: (op, current) => {
+    resolveConflict: (operation, current) => {
       const server = current === null ? null : TicketRecord.parse(current);
       const resolution = resolveTicketConflict(
-        { kind: op.kind, patch: op.kind === 'update' ? TicketPatch.parse(op.payload) : null },
+        {
+          kind: operation.kind,
+          patch: operation.kind === 'update' ? TicketPatch.parse(operation.payload) : null,
+        },
         server,
       );
       if (server === null || server.deletedAt !== null) {

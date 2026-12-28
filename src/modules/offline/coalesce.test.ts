@@ -1,14 +1,14 @@
 import { coalesce } from './coalesce';
-import type { OutboxOp } from './types';
+import type { OutboxOperation } from './types';
 
 const rules = { createKeys: new Set(['title', 'location']) };
 
-function last(overrides: Partial<OutboxOp> & Pick<OutboxOp, 'kind'>) {
+function last(overrides: Partial<OutboxOperation> & Pick<OutboxOperation, 'kind'>) {
   return { payload: {}, baseVersion: null, status: 'pending' as const, attempts: 0, ...overrides };
 }
 
 describe('coalesce', () => {
-  it('sem op anterior, entra no fim da fila', () => {
+  it('sem operação anterior, entra no fim da fila', () => {
     expect(coalesce(null, { kind: 'create', payload: { title: 'a' } }, rules)).toEqual({
       type: 'append',
     });
@@ -68,7 +68,7 @@ describe('coalesce', () => {
     ['in_flight', 0],
     ['failed', 1],
     ['pending', 1],
-  ] as const)('não funde com op %s que já teve %i tentativa(s)', (status, attempts) => {
+  ] as const)('não funde com operação %s que já teve %i tentativa(s)', (status, attempts) => {
     expect(
       coalesce(
         last({ kind: 'update', status, attempts }),

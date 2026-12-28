@@ -23,7 +23,7 @@ export function openNodeSqlite(): SqlExecutor & { readonly close: () => void } {
 
   return {
     ...runner,
-    transaction: <T>(work: (tx: SqlRunner) => Promise<T>) => {
+    transaction: <T>(work: (transaction: SqlRunner) => Promise<T>) => {
       const next = queue.then(async () => {
         db.exec('BEGIN IMMEDIATE');
         try {

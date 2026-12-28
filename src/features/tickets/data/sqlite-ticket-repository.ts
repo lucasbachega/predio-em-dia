@@ -83,21 +83,21 @@ export function createSqliteTicketRepository(): TicketRepository {
         : { ticket: toTicket(row), serverVersion: readNullableInt(row, 'server_version') };
     },
 
-    insert: async (tx, ticket) => {
-      await tx.run(INSERT_SQL, [ticket.id, ...values(ticket)]);
+    insert: async (transaction, ticket) => {
+      await transaction.run(INSERT_SQL, [ticket.id, ...values(ticket)]);
     },
 
-    save: async (tx, ticket) => {
-      const { changes } = await tx.run(UPDATE_SQL, [...values(ticket), ticket.id]);
+    save: async (transaction, ticket) => {
+      const { changes } = await transaction.run(UPDATE_SQL, [...values(ticket), ticket.id]);
       if (changes !== 1) throw new Error('Chamado não existe mais no banco local');
     },
 
-    saveServerState: async (tx, ticket, serverVersion) => {
-      await tx.run(UPSERT_SQL, [ticket.id, ...values(ticket), serverVersion]);
+    saveServerState: async (transaction, ticket, serverVersion) => {
+      await transaction.run(UPSERT_SQL, [ticket.id, ...values(ticket), serverVersion]);
     },
 
-    remove: async (tx, id) => {
-      await tx.run('DELETE FROM tickets WHERE id = ?', [id]);
+    remove: async (transaction, id) => {
+      await transaction.run('DELETE FROM tickets WHERE id = ?', [id]);
     },
   };
 }

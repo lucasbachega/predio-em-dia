@@ -226,7 +226,10 @@ src/
       components/         TicketCard/, TicketForm/, ResolveTicketDialog/, SyncIndicator/, TicketLoader/
       hooks/              TicketsProvider/ (injeta o serviço), queries.ts (leituras), mutations.ts (escritas), keys.ts
       model/              tipos, regras e validação. Puro: sem React, banco ou rede
-      services/           ticket-service.ts (casos de uso), ports.ts (o que ele precisa de fora), index.ts
+      services/           ticket-service.ts   casos de uso (criar, editar, resolver, excluir, desfazer)
+                          ticket-store.ts     grava no banco e enfileira na mesma transação
+                          queue-operations.ts como cada mudança vira operação na fila
+                          ticket-sync.ts      controles da fila para as telas; ports.ts, index.ts
       data/               implementação das portas: SQLite e adapter da fila
       labels.ts           rótulos da interface
       messages.ts         mensagens de erro
@@ -239,7 +242,7 @@ src/
     api/                  cliente Supabase, tipos do banco e transporte da fila
     connectivity/         NetInfo ligado ao onlineManager do TanStack e useIsOnline
     core/                 configuração, erros do app, logger e o aviso de mudança no banco local
-  utils/                  funções puras: datas, dinheiro, Result e unwrap, JSON
+  utils/                  funções puras: datas, dinheiro, Result, JSON, iniciais, timeout
   setup/                  AppProviders/, RootNavigator/, SignedInGate/, AppErrorBoundary/ e criação dos serviços
 tests/                    fakes, fábricas e utilitários de teste (importados por @tests/*)
 supabase/

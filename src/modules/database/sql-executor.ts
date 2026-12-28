@@ -11,5 +11,5 @@ export interface SqlRunner {
 
 // Toda escrita que precisa ser atômica (ex.: chamado + operação na fila) passa por transaction.
 export interface SqlExecutor extends SqlRunner {
-  readonly transaction: <T>(work: (tx: SqlRunner) => Promise<T>) => Promise<T>;
+  readonly transaction: <T>(work: (transaction: SqlRunner) => Promise<T>) => Promise<T>;
 }

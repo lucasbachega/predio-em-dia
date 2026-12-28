@@ -1,13 +1,13 @@
 import type { Result } from '@/utils/result';
 
-import type { OutboxOp } from './types';
+import type { OutboxOperation } from './types';
 
 export type TransportFailure =
   | { readonly kind: 'unauthorized' }
   | { readonly kind: 'temporary'; readonly detail: string }
   | { readonly kind: 'definitive'; readonly detail: string };
 
-export type OpOutcome =
+export type OperationOutcome =
   | { readonly opId: string; readonly status: 'applied' | 'duplicate'; readonly record: unknown }
   | { readonly opId: string; readonly status: 'conflict'; readonly current: unknown }
   | {
@@ -25,8 +25,8 @@ export interface PullPage {
 
 export interface SyncTransport {
   readonly push: (
-    ops: readonly OutboxOp[],
-  ) => Promise<Result<readonly OpOutcome[], TransportFailure>>;
+    operations: readonly OutboxOperation[],
+  ) => Promise<Result<readonly OperationOutcome[], TransportFailure>>;
   readonly pull: (
     entity: string,
     cursor: string | null,

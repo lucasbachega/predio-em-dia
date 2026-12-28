@@ -30,7 +30,7 @@ function toAuthSession(user: SessionUser, stale = false): AuthSession {
   return { userId: user.id as UserId, email: user.email ?? '', stale };
 }
 
-export interface SupabaseAuthGatewayDeps {
+export interface SupabaseAuthGatewayDependencies {
   readonly client: Pick<SupabaseClient, 'auth'>;
   readonly storage: KeyValueStore;
   readonly storageKey: string;
@@ -44,7 +44,7 @@ export function createSupabaseAuthGateway({
   storageKey,
   now = Date.now,
   refreshTimeoutMs = DEFAULT_REFRESH_TIMEOUT_MS,
-}: SupabaseAuthGatewayDeps): AuthGateway {
+}: SupabaseAuthGatewayDependencies): AuthGateway {
   async function readStoredSession(): Promise<z.infer<typeof StoredSession> | null> {
     const raw = await storage.getItem(storageKey);
     if (raw === null) return null;

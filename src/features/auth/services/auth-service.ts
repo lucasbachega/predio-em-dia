@@ -11,7 +11,7 @@ export interface PendingChangesCounter {
   readonly count: () => Promise<number>;
 }
 
-export interface AuthServiceDeps {
+export interface AuthServiceDependencies {
   readonly gateway: AuthGateway;
   readonly pendingChanges: PendingChangesCounter;
   readonly cleanups: readonly SignOutCleanup[];
@@ -31,7 +31,7 @@ export function createAuthService({
   pendingChanges,
   cleanups,
   logError,
-}: AuthServiceDeps): AuthService {
+}: AuthServiceDependencies): AuthService {
   return {
     getSession: () => gateway.getSession(),
     signIn: ({ email, password }) => gateway.signIn(email, password),
