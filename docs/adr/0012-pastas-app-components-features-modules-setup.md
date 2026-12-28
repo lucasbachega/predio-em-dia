@@ -1,6 +1,6 @@
 # ADR-0012: Pastas em app, components, features, modules e setup
 
-- **Status:** aceita (2026-12-28). Substitui a organização de pastas da ADR-0002; as regras de dependência continuam as mesmas.
+- **Status:** substituída em parte pela [ADR-0013](0013-estrutura-enxuta-sessao-do-usuario-e-testes-em-tests.md) (2026-12-28): `modules/` virou `lib/`, as features têm menos pastas e não há mais uma pasta por componente.
 
 ## Contexto
 
