@@ -1,8 +1,8 @@
 import { TicketCreateData, TicketPatch, type TicketRecord } from '@contracts/ticket.ts';
 
-import { err, ok } from '@/core/result';
-import { applyPatch, canTransition, fromRecord } from '@/features/tickets/domain';
-import type { OpOutcome, OutboxOp, SyncTransport, TransportFailure } from '@/sync';
+import { err, ok } from '@/shared/lib/result';
+import { applyPatch, canTransition, fromRecord } from '@/features/tickets/model';
+import type { OpOutcome, OutboxOp, SyncTransport, TransportFailure } from '@/shared/offline';
 
 type Injected = TransportFailure | 'lose_response';
 

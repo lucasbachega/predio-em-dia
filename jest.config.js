@@ -6,6 +6,7 @@ module.exports = {
   resolver: 'react-native-reanimated/jest/resolver',
   moduleNameMapper: {
     '^@contracts/(.*)$': '<rootDir>/supabase/functions/_shared/contracts/$1',
+    '^@tests/(.*)$': '<rootDir>/tests/$1',
     '^@/(.*)$': '<rootDir>/src/$1',
   },
   transformIgnorePatterns: [
@@ -13,7 +14,7 @@ module.exports = {
   ],
   collectCoverageFrom: ['src/**/*.{ts,tsx}', '!src/app/**', '!**/*.types.ts', '!**/index.ts'],
   coverageThreshold: {
-    './src/features/*/domain/**/*.ts': { lines: 90, branches: 90 },
-    './src/sync/': { lines: 90, branches: 90 },
+    './src/features/*/model/**/*.ts': { lines: 90, branches: 90 },
+    './src/shared/offline/': { lines: 90, branches: 90 },
   },
 };

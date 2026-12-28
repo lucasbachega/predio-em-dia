@@ -1,4 +1,7 @@
-export { createOrderService, type OrderService } from './application';
-export type { ProfessionalId, TicketForOrder } from './domain';
-export { createSupabaseOrdersGateway } from './infrastructure/supabase-orders-gateway';
-export * from './presentation';
+export { createOrderService, type OrderService } from './services';
+export type { ProfessionalId, TicketForOrder } from './model';
+export { createSupabaseOrdersGateway } from './data/supabase-orders-gateway';
+export { OrderSummaryScreen } from './screens/OrderSummaryScreen';
+export { OrdersProvider } from './hooks/OrdersProvider';
+export { ProfessionalsScreen } from './screens/ProfessionalsScreen';
+export { RequestServiceScreen } from './screens/RequestServiceScreen';

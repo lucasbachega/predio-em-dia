@@ -1,7 +1,7 @@
 import * as SplashScreen from 'expo-splash-screen';
 
-import { AppProviders } from '@/bootstrap/AppProviders';
-import { RootNavigator } from '@/bootstrap/RootNavigator';
+import { AppProviders } from '@/setup/AppProviders';
+import { RootNavigator } from '@/setup/RootNavigator';
 
 void SplashScreen.preventAutoHideAsync();
 

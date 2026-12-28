@@ -1,0 +1,18 @@
+import type { SqlRunner } from '@/shared/db';
+
+import type { Ticket, TicketId } from '../model';
+
+export interface StoredTicket {
+  readonly ticket: Ticket;
+  // Versão do servidor que a linha local reflete; nula enquanto o chamado nunca sincronizou.
+  readonly serverVersion: number | null;
+}
+
+export interface TicketRepository {
+  readonly listActive: (db: SqlRunner) => Promise<readonly Ticket[]>;
+  readonly find: (db: SqlRunner, id: TicketId) => Promise<StoredTicket | null>;
+  readonly insert: (tx: SqlRunner, ticket: Ticket) => Promise<void>;
+  readonly save: (tx: SqlRunner, ticket: Ticket) => Promise<void>;
+  readonly saveServerState: (tx: SqlRunner, ticket: Ticket, serverVersion: number) => Promise<void>;
+  readonly remove: (tx: SqlRunner, id: TicketId) => Promise<void>;
+}

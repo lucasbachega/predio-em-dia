@@ -3,7 +3,7 @@ const expoConfig = require('eslint-config-expo/flat');
 const globals = require('globals');
 const tseslint = require('typescript-eslint');
 
-const LAYERED_FOLDERS = ['domain'];
+const PURE_FOLDERS = ['model'];
 
 module.exports = defineConfig([
   expoConfig,
@@ -14,7 +14,7 @@ module.exports = defineConfig([
       'node_modules/*',
       'supabase/functions/**',
       'coverage/*',
-      'src/infra/supabase/database.types.ts',
+      'src/shared/api/database.types.ts',
     ],
   },
   {
@@ -51,7 +51,7 @@ module.exports = defineConfig([
             {
               group: ['react-native-paper', 'react-native-paper/*'],
               message:
-                'Telas e features usam os componentes de @/ui. O Paper só aparece dentro de src/ui.',
+                'Telas e features usam os componentes de @/shared/ui. O Paper só aparece dentro de src/shared/ui.',
             },
           ],
         },
@@ -61,19 +61,40 @@ module.exports = defineConfig([
         {
           zones: [
             {
-              target: './src/sync',
+              target: './src/shared/offline',
               from: './src/features',
-              message: 'O módulo de sync é genérico e não conhece features.',
+              message: 'A fila é genérica e não conhece features.',
             },
             {
-              target: './src/ui',
-              from: ['./src/features', './src/sync', './src/infra'],
+              target: './src/shared/ui',
+              from: [
+                './src/features',
+                './src/shared/offline',
+                './src/shared/db',
+                './src/shared/api',
+              ],
               message: 'O design system não depende de regras de negócio nem de infraestrutura.',
             },
             {
-              target: './src/core',
-              from: ['./src/features', './src/sync', './src/infra', './src/ui'],
-              message: 'core é a base: não importa camadas acima dele.',
+              target: './src/shared/lib',
+              from: [
+                './src/features',
+                './src/shared/offline',
+                './src/shared/db',
+                './src/shared/api',
+                './src/shared/ui',
+              ],
+              message: 'lib é a base: não importa nada acima dela.',
+            },
+            {
+              target: './src/shared',
+              from: ['./src/features', './src/setup', './src/app'],
+              message: 'shared serve as features, nunca o contrário.',
+            },
+            {
+              target: './src/features',
+              from: ['./src/setup', './src/app'],
+              message: 'Features não conhecem a montagem do app nem as rotas.',
             },
             {
               target: './src/features/orders',
@@ -86,9 +107,15 @@ module.exports = defineConfig([
               message: 'Features não se importam; a rota (src/app) compõe as duas.',
             },
             {
-              target: './src/features/*/domain/**/*',
-              from: ['./src/infra', './src/sync', './src/ui', './src/app'],
-              message: 'O domínio é puro: só tipos, regras e schemas.',
+              target: './src/features/*/model/**/*',
+              from: [
+                './src/shared/db',
+                './src/shared/offline',
+                './src/shared/ui',
+                './src/shared/api',
+                './src/app',
+              ],
+              message: 'O model é puro: só tipos, regras e schemas.',
             },
           ],
         },
@@ -96,7 +123,7 @@ module.exports = defineConfig([
     },
   },
   {
-    files: LAYERED_FOLDERS.map((folder) => `src/features/*/${folder}/**/*.{ts,tsx}`),
+    files: PURE_FOLDERS.map((folder) => `src/features/*/${folder}/**/*.{ts,tsx}`),
     rules: {
       'no-restricted-imports': [
         'error',
@@ -104,7 +131,7 @@ module.exports = defineConfig([
           patterns: [
             {
               group: ['react', 'react-native', 'react-native-*', 'expo', 'expo-*', '@supabase/*'],
-              message: 'O domínio não importa React, Expo nem Supabase.',
+              message: 'O model não importa React, Expo nem Supabase.',
             },
           ],
         },
@@ -112,7 +139,7 @@ module.exports = defineConfig([
     },
   },
   {
-    files: ['src/ui/**/*.{ts,tsx}'],
+    files: ['src/shared/ui/**/*.{ts,tsx}'],
     rules: { 'no-restricted-imports': 'off' },
   },
   {

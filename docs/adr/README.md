@@ -13,3 +13,4 @@
 | [0009](0009-tanstack-query-como-camada-de-leitura.md)                   | TanStack Query como camada de leitura                         | Aceita |
 | [0010](0010-sessao-cifrada-com-chave-no-keychainkeystore.md)            | Sessão cifrada com chave no Keychain/Keystore                 | Aceita |
 | [0011](0011-trunk-based-conventional-commits-semver-e-tres-ambiente.md) | Trunk-based, Conventional Commits, SemVer e três ambientes    | Aceita |
+| [0012](0012-pastas-features-shared-setup.md)                            | Pastas em features, shared e setup                            | Aceita |

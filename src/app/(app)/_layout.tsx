@@ -1,7 +1,7 @@
 import { Stack } from 'expo-router';
 
-import { SignedInGate } from '@/bootstrap/SignedInGate';
-import { useAppTheme } from '@/ui';
+import { SignedInGate } from '@/setup/SignedInGate';
+import { useAppTheme } from '@/shared/ui';
 
 export default function SignedInLayout(): React.JSX.Element {
   const theme = useAppTheme();

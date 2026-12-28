@@ -1,4 +1,4 @@
-import type { Ticket, TicketId } from '@/features/tickets/domain';
+import type { Ticket, TicketId } from '@/features/tickets/model';
 
 const BASE: Ticket = {
   id: '6f1c2b0e-6d3a-4a4e-9a8e-2f1d6c7b8a90' as TicketId,

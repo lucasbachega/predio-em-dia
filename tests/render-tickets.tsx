@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { ReactElement } from 'react';
 
-import { ConnectivityProvider } from '@/core/ConnectivityProvider';
+import { ConnectivityProvider } from '@/shared/connectivity/ConnectivityProvider';
 import { OrdersProvider } from '@/features/orders';
 import { TicketsProvider } from '@/features/tickets';
 

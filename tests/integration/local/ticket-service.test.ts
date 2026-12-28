@@ -1,5 +1,5 @@
-import type { TicketId } from '@/features/tickets/domain';
-import { UNDO_WINDOW_MS } from '@/features/tickets/application';
+import type { TicketId } from '@/features/tickets/model';
+import { UNDO_WINDOW_MS } from '@/features/tickets/services';
 
 import { createTicketsHarness, TICKET_FORM } from '../../support/tickets';
 

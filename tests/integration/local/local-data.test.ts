@@ -1,4 +1,4 @@
-import { createLocalDatabase } from '@/infra/sqlite';
+import { createLocalDatabase } from '@/shared/db';
 
 import { openNodeSqlite } from '../../support/node-sqlite';
 import { LOCAL_MODULES } from '../../support/tickets';

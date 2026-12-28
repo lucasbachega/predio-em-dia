@@ -1,4 +1,4 @@
-import type { KeyValueStore } from '@/core/key-value-store';
+import type { KeyValueStore } from '@/shared/lib/key-value-store';
 
 export interface MemoryStore extends KeyValueStore {
   readonly entries: Map<string, string>;

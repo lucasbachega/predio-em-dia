@@ -122,18 +122,18 @@ O perfil `preview` gera um APK de distribuição interna com o nome "Prédio em 
 
 ### Decisões
 
-| Decisão                                                                    | Por quê                                                                                                                                                                                                                                                                                                                                                                                                        |
-| -------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Offline primeiro, com SQLite local como fonte da tela**                  | O síndico usa o app onde não há sinal. Toda escrita vai para o SQLite na hora e a tela lê do SQLite, então nada espera a rede.                                                                                                                                                                                                                                                                                 |
-| **Fila de operações própria (outbox) em vez de uma lib de sync**           | Cada escrita vira uma operação com `op_id` único, gravada na mesma transação que o chamado. A fila junta edições seguidas do mesmo chamado, reenvia com espera crescente (até 8 tentativas), trata sessão expirada sem perder nada e resolve conflitos com regras explícitas. Libs prontas (WatermelonDB, PowerSync) trariam um modelo de dados e um serviço a mais para um app com uma entidade sincronizada. |
-| **Idempotência e versão no servidor**                                      | O servidor guarda o `op_id` de cada operação aplicada, então reenviar o mesmo lote não duplica nada. Cada chamado tem `version`: uma edição feita sobre uma versão antiga vira conflito em vez de sobrescrever em silêncio.                                                                                                                                                                                    |
-| **Regras de negócio no Postgres**                                          | Transições de status, limites de campos e o "um pedido ativo por chamado" ficam em funções SQL e constraints. O app valida para dar uma boa experiência, mas quem decide é o banco.                                                                                                                                                                                                                            |
-| **Supabase**                                                               | Auth, Postgres com RLS e Edge Functions num serviço só, com plano grátis e CLI para migrações. Evita escrever e hospedar uma API do zero para um MVP.                                                                                                                                                                                                                                                          |
-| **Uma Edge Function (`sync-push`) para as escritas da fila**               | Recebe o lote, valida com os mesmos contratos zod que o app usa e chama a função SQL. O pedido ao Gisul usa RPC direto, porque é uma chamada só e online.                                                                                                                                                                                                                                                      |
-| **Features em camadas: domain, application, infrastructure, presentation** | Regras puras ficam testáveis sem React nem banco. Portas só nas fronteiras de I/O (banco local, rede, backend). As fronteiras são verificadas pelo ESLint: uma feature não importa outra, e só `src/ui` importa o React Native Paper.                                                                                                                                                                          |
-| **React Native Paper atrás de uma camada própria (`src/ui`)**              | As telas usam `Button`, `TextField`, `Card` etc. do app. Trocar o Paper pelo design system do Gisul mexe em uma pasta, não nas telas.                                                                                                                                                                                                                                                                          |
-| **TanStack Query para leitura, com atualização otimista no cache**         | As telas leem por queries. Depois de cada escrita, o resultado entra no cache na hora e uma releitura do SQLite confirma em seguida.                                                                                                                                                                                                                                                                           |
-| **TypeScript estrito e zod nas fronteiras**                                | `strict-type-checked` no lint, tipos com marca para IDs e validação em runtime de tudo que vem da rede ou do banco.                                                                                                                                                                                                                                                                                            |
+| Decisão                                                                              | Por quê                                                                                                                                                                                                                                                                                                                                                                                                        |
+| ------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Offline primeiro, com SQLite local como fonte da tela**                            | O síndico usa o app onde não há sinal. Toda escrita vai para o SQLite na hora e a tela lê do SQLite, então nada espera a rede.                                                                                                                                                                                                                                                                                 |
+| **Fila de operações própria (outbox) em vez de uma lib de sync**                     | Cada escrita vira uma operação com `op_id` único, gravada na mesma transação que o chamado. A fila junta edições seguidas do mesmo chamado, reenvia com espera crescente (até 8 tentativas), trata sessão expirada sem perder nada e resolve conflitos com regras explícitas. Libs prontas (WatermelonDB, PowerSync) trariam um modelo de dados e um serviço a mais para um app com uma entidade sincronizada. |
+| **Idempotência e versão no servidor**                                                | O servidor guarda o `op_id` de cada operação aplicada, então reenviar o mesmo lote não duplica nada. Cada chamado tem `version`: uma edição feita sobre uma versão antiga vira conflito em vez de sobrescrever em silêncio.                                                                                                                                                                                    |
+| **Regras de negócio no Postgres**                                                    | Transições de status, limites de campos e o "um pedido ativo por chamado" ficam em funções SQL e constraints. O app valida para dar uma boa experiência, mas quem decide é o banco.                                                                                                                                                                                                                            |
+| **Supabase**                                                                         | Auth, Postgres com RLS e Edge Functions num serviço só, com plano grátis e CLI para migrações. Evita escrever e hospedar uma API do zero para um MVP.                                                                                                                                                                                                                                                          |
+| **Uma Edge Function (`sync-push`) para as escritas da fila**                         | Recebe o lote, valida com os mesmos contratos zod que o app usa e chama a função SQL. O pedido ao Gisul usa RPC direto, porque é uma chamada só e online.                                                                                                                                                                                                                                                      |
+| **Features com pastas por papel: screens, components, hooks, model, services, data** | Regras puras ficam testáveis sem React nem banco. Portas só nas fronteiras de I/O (banco local, rede, backend). As fronteiras são verificadas pelo ESLint: uma feature não importa outra, e só `src/shared/ui` importa o React Native Paper.                                                                                                                                                                   |
+| **React Native Paper atrás de uma camada própria (`src/shared/ui`)**                 | As telas usam `Button`, `TextField`, `Card` etc. do app. Trocar o Paper pelo design system do Gisul mexe em uma pasta, não nas telas.                                                                                                                                                                                                                                                                          |
+| **TanStack Query para leitura, com atualização otimista no cache**                   | As telas leem por queries. Depois de cada escrita, o resultado entra no cache na hora e uma releitura do SQLite confirma em seguida.                                                                                                                                                                                                                                                                           |
+| **TypeScript estrito e zod nas fronteiras**                                          | `strict-type-checked` no lint, tipos com marca para IDs e validação em runtime de tudo que vem da rede ou do banco.                                                                                                                                                                                                                                                                                            |
 
 O detalhe de cada decisão está nos ADRs em [`docs/adr`](docs/adr/README.md).
 
@@ -247,7 +247,7 @@ Para medir, eu registraria eventos de produto (chamado criado, resolvido, pedido
 | ----------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
 | Login com sessão guardada de forma segura       | Supabase Auth + sessão cifrada com chave no Keychain/Keystore (`src/features/auth`)                  |
 | Cadastro no backend com criar, editar e excluir | Chamados (`src/features/tickets`), sincronizados com o Postgres. A exclusão tem "Desfazer"           |
-| Pelo menos um fluxo offline                     | Criar, editar, resolver, reabrir e excluir funcionam sem internet (`src/sync`)                       |
+| Pelo menos um fluxo offline                     | Criar, editar, resolver, reabrir e excluir funcionam sem internet (`src/shared/offline`)             |
 | Estados de carregando, vazio e erro             | `ScreenState` em todas as telas, com skeleton, vazio com ação e erro com "Tentar de novo"            |
 | Testes nas partes críticas                      | Fila, regras do domínio, conflitos, sessão cifrada, telas principais e banco (ver [Testes](#testes)) |
 | iOS e Android                                   | Expo SDK 58 com development build nas duas plataformas. APK pelo EAS (perfil `preview`)              |
@@ -256,24 +256,55 @@ Para medir, eu registraria eventos de produto (chamado criado, resolvido, pedido
 
 ```text
 src/
-  app/          rotas (Expo Router). Só montam telas e navegação
-  bootstrap/    composition root: cria serviços e injeta nas telas
-  core/         Result, erros, datas, dinheiro, conectividade
+  app/                  rotas (Expo Router): só montam a tela e a navegação
   features/
-    auth/       login, sessão cifrada, logout
-    tickets/    chamados: domain → application → infrastructure → presentation
-    orders/     catálogo e pedido ao Gisul, com a mesma divisão
-  infra/        adapters de SQLite e Supabase
-  sync/         fila offline: outbox, envio, retry, conflitos, pull
-  ui/           design system: tokens, tema e componentes (única pasta que conhece o Paper)
+    tickets/            chamados
+      screens/          uma pasta por tela: TicketListScreen/ com .tsx, .test.tsx e index.ts
+      components/       uma pasta por componente da feature (TicketCard/, TicketForm/...)
+      hooks/            provider e hooks de leitura, cache otimista
+      model/            tipos, regras e validação. Puro: sem React, banco ou rede
+      services/         casos de uso (TicketService) e as portas que eles usam
+      data/             implementação das portas: SQLite e adapter da fila
+      labels.ts         rótulos da interface
+      messages.ts       mensagens de erro
+      index.ts          o que a feature expõe para as rotas e o setup
+    auth/               login, sessão cifrada, logout (mesmo formato)
+    orders/             catálogo e pedido ao Gisul (mesmo formato)
+  shared/
+    ui/                 design system: tokens, tema e componentes (única pasta que usa o Paper)
+    offline/            fila de sincronização: outbox, envio, retry, conflitos, pull
+    db/                 SQLite: conexão, migrações por módulo, leitura de linhas
+    api/                cliente Supabase, tipos do banco e transporte da fila
+    connectivity/       estado da conexão (NetInfo)
+    lib/                Result, erros, datas, dinheiro, JSON, logger
+  setup/                providers, navegação raiz e criação dos serviços
+tests/                  fakes, fábricas e utilitários de teste (importados por @tests/*)
 supabase/
-  migrations/   tabelas, RLS, funções SQL e permissões
-  functions/    Edge Function sync-push e contratos zod compartilhados com o app
-  tests/        testes pgTAP do banco
-docs/adr/       registro das decisões de arquitetura
+  migrations/           tabelas, RLS, funções SQL e permissões
+  functions/            Edge Function sync-push e contratos zod compartilhados com o app
+  tests/                testes pgTAP do banco
+docs/adr/               registro das decisões de arquitetura
 ```
 
-**Regra de dependência:** `presentation → application → domain`. A `infrastructure` implementa as portas definidas na `application`. O `domain` não importa React, banco nem rede. `orders` e `tickets` não se importam; o pedido recebe do chamado só o que precisa por um tipo próprio.
+**Onde colocar código novo**
+
+| Vou criar...                           | Fica em                                                                        |
+| -------------------------------------- | ------------------------------------------------------------------------------ |
+| Uma tela                               | `features/<feature>/screens/<Nome>Screen/` e uma rota em `src/app` que a monta |
+| Um componente usado só por uma feature | `features/<feature>/components/<Nome>/`                                        |
+| Um componente visual genérico          | `shared/ui/primitives/<Nome>/` ou `shared/ui/patterns/`                        |
+| Uma regra de negócio ou validação      | `features/<feature>/model/`                                                    |
+| Um caso de uso                         | `features/<feature>/services/`                                                 |
+| Acesso a banco, API ou SDK             | `features/<feature>/data/`                                                     |
+| Um texto da interface                  | `features/<feature>/labels.ts` ou `messages.ts`                                |
+| Uma feature nova                       | Copie o formato de `features/orders` e exporte só o necessário no `index.ts`   |
+
+**Regras de dependência**, verificadas pelo ESLint:
+
+- `screens` e `components` usam `hooks` e `services`; `services` usa `model`; `data` implementa as portas de `services`.
+- `model` não importa React, Expo, Supabase nem SQLite.
+- Uma feature não importa outra. Quando uma tela precisa de duas features, a rota em `src/app` compõe as duas.
+- `shared` não importa features. Só `shared/ui` importa o React Native Paper.
 
 **Ambientes:** `development`, `preview` (homologação) e `production`, cada um com nome, bundle id e variáveis próprios (`app.config.ts` e `eas.json`).
 

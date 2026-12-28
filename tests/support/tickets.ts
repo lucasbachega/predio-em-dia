@@ -1,14 +1,14 @@
-import { createChangeBus } from '@/core/change-bus';
+import { createChangeBus } from '@/shared/lib/change-bus';
 import {
   createTicketService,
   TICKET_CREATE_KEYS,
   TICKET_ENTITY,
   type TicketService,
-} from '@/features/tickets/application';
-import { createSqliteTicketRepository } from '@/features/tickets/infrastructure/sqlite-ticket-repository';
-import { ticketsLocalModule } from '@/features/tickets/infrastructure/local-module';
-import { createLocalDatabase, type SqlExecutor } from '@/infra/sqlite';
-import { createOutboxStore, syncLocalModule, type OutboxStore } from '@/sync';
+} from '@/features/tickets/services';
+import { createSqliteTicketRepository } from '@/features/tickets/data/sqlite-ticket-repository';
+import { ticketsLocalModule } from '@/features/tickets/data/local-module';
+import { createLocalDatabase, type SqlExecutor } from '@/shared/db';
+import { createOutboxStore, syncLocalModule, type OutboxStore } from '@/shared/offline';
 
 import { openNodeSqlite } from './node-sqlite';
 

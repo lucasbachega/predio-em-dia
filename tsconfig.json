@@ -12,6 +12,7 @@
     "paths": {
       "@/*": ["./src/*"],
       "@/assets/*": ["./assets/*"],
+      "@tests/*": ["./tests/*"],
       "@contracts/*": ["./supabase/functions/_shared/contracts/*"]
     }
   },

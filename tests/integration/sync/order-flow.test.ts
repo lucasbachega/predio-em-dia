@@ -1,4 +1,4 @@
-import { createOrderService, type OrdersGateway } from '@/features/orders/application';
+import { createOrderService, type OrdersGateway } from '@/features/orders/services';
 import { createTicketSyncControls } from '@/features/tickets';
 
 import { createFakeOrdersGateway, PROFESSIONALS } from '../../fakes/orders-gateway';

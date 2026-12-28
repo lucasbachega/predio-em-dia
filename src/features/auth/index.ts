@@ -1,13 +1,9 @@
-export { createAuthService } from './application/auth-service';
-export type {
-  AuthService,
-  PendingChangesCounter,
-  SignOutCleanup,
-} from './application/auth-service';
-export type { AuthGateway, SignInError } from './application/auth-gateway';
-export type { AuthSession, UserId } from './domain';
-export { createDeviceSessionStorage } from './infrastructure/expo-stores';
-export { createSupabaseAuthGateway } from './infrastructure/supabase-auth-gateway';
-export { AuthProvider, useAuth, useSession, type AuthState } from './presentation/AuthProvider';
-export { LoginScreen } from './presentation/LoginScreen';
-export { SignOutButton } from './presentation/SignOutButton';
+export { createAuthService } from './services/auth-service';
+export type { AuthService, PendingChangesCounter, SignOutCleanup } from './services/auth-service';
+export type { AuthGateway, SignInError } from './services/auth-gateway';
+export type { AuthSession, UserId } from './model';
+export { createDeviceSessionStorage } from './data/expo-stores';
+export { createSupabaseAuthGateway } from './data/supabase-auth-gateway';
+export { AuthProvider, useAuth, useSession, type AuthState } from './hooks/AuthProvider';
+export { LoginScreen } from './screens/LoginScreen';
+export { SignOutButton } from './components/SignOutButton';

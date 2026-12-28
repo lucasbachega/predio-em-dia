@@ -3,6 +3,8 @@
 > Documento vivo. Toda decisão nova entra aqui antes de virar código.
 > Status: **Etapas 1 a 7 concluídas.** Próximas: Etapa 8 (E2E e endurecimento) e Etapa 9 (entrega).
 
+> Depois da Etapa 7 as pastas foram renomeadas ([ADR-0012](docs/adr/0012-pastas-features-shared-setup.md)): `domain` → `model`, `application` → `services`, `infrastructure` → `data`, `presentation` → `screens`/`components`/`hooks`, `src/ui` → `src/shared/ui`, `src/sync` → `src/shared/offline`, `src/infra` → `src/shared/db` e `src/shared/api`, `src/core` → `src/shared/lib`, `src/bootstrap` → `src/setup`. Os caminhos abaixo são os da época em que o plano foi escrito.
+
 ## 0. Contexto e ponto de partida
 
 - **Produto:** app para síndico de prédio pequeno registrar chamados de manutenção, mesmo offline, e chamar um profissional por um catálogo simulado do Gisul (pedido com protocolo, sem pagamento).

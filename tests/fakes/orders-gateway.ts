@@ -1,6 +1,6 @@
-import { err, ok } from '@/core/result';
-import type { OrdersGateway } from '@/features/orders/application';
-import type { OrderId, OrderSummary, Professional, ProfessionalId } from '@/features/orders/domain';
+import { err, ok } from '@/shared/lib/result';
+import type { OrdersGateway } from '@/features/orders/services';
+import type { OrderId, OrderSummary, Professional, ProfessionalId } from '@/features/orders/model';
 
 import type { FakeSyncServer } from './sync-server';
 
