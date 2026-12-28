@@ -26,12 +26,12 @@ Existe um backend de demonstração pronto no Supabase Cloud. Não é preciso cr
 
 **Pelo código (iOS ou Android)**
 
-Precisa de Node 22.13+ e Xcode (simulador iOS) ou Android Studio (emulador). O app usa módulos nativos (SQLite, Secure Store), então roda num development build, não no Expo Go.
+Precisa de Node 22.13+ e Xcode (simulador iOS) ou Android Studio (emulador). O app usa módulos nativos (SQLite, Secure Store, rede) e roda num development build, compilado na primeira vez:
 
 ```bash
 npm install
 # coloque na raiz do projeto o .env recebido por e-mail
-npm run ios             # ou npm run android
+npx expo run:ios        # ou npx expo run:android
 ```
 
 **Roteiro sugerido**
@@ -71,7 +71,9 @@ O perfil `preview` gera um APK de distribuição interna ("Prédio em Dia (hml)"
 | ------------------------- | ------------------------------------------------------------- |
 | `npm run check`           | Typecheck, lint, código sem uso e testes do app               |
 | `npm run lint:unused`     | Arquivos, exports e pacotes sem uso (knip)                    |
+| `npm run format:check`    | Formatação (Prettier)                                         |
 | `npm test`                | Testes do app (Jest)                                          |
+| `npm run test:ci`         | Testes do app com a cobertura mínima exigida no CI            |
 | `npm run db:test`         | Testes do banco com pgTAP (precisa do Supabase local)         |
 | `npm run functions:check` | Typecheck, lint e testes da Edge Function (precisa do Deno 2) |
 | `npm run db:types`        | Regenera os tipos do banco a partir do Supabase local         |
@@ -115,7 +117,7 @@ O detalhe de cada decisão está nos ADRs em [`docs/adr`](docs/adr/README.md).
 
 - **Pagamento e logística reais do Gisul.** O pedido é simulado: gera protocolo, guarda o preço de referência e muda o status do chamado.
 - **Chamar profissional sem internet.** O catálogo e a disponibilidade dependem do servidor. O botão fica desabilitado offline.
-- **Sincronização com o app fechado.** A fila roda com o app aberto: ao abrir, ao voltar a conexão, ao puxar a lista e após cada escrita.
+- **Sincronização com o app fechado.** A fila roda com o app aberto: ao abrir, ao voltar para o app, ao voltar a conexão, ao puxar a lista e após cada escrita.
 - **Fotos no chamado.** Seria o próximo passo mais útil para o profissional, mas exige upload em segundo plano e armazenamento.
 - **Vários prédios e vários síndicos por prédio.** Hoje cada conta vê só os próprios chamados.
 - **Cadastro e recuperação de senha no app.** As contas são criadas no painel do Supabase.
@@ -157,7 +159,7 @@ Transições de status permitidas: `open → resolved`, `in_progress → resolve
 
 ### No celular (SQLite)
 
-- **`tickets`**: espelho do servidor com os mesmos campos, mais `server_version` (a versão que a linha reflete).
+- **`tickets`**: espelho do servidor, sem `user_id` (o banco local é de um usuário só) e com `server_version` no lugar de `version`: a versão do servidor que a linha reflete, nula enquanto o chamado nunca sincronizou.
 - **`outbox`**: a fila. Cada linha tem `op_id`, chamado, tipo (`create`, `update`, `delete`), payload com só os campos alterados, `base_version`, status (`pending`, `in_flight`, `failed`), tentativas e horário da próxima tentativa.
 - **`sync_state`**: o cursor do último pull (`updated_at` + `id`).
 
@@ -201,14 +203,14 @@ Transições de status permitidas: `open → resolved`, `in_progress → resolve
 
 ## Requisitos do desafio
 
-| Requisito                                       | Onde está                                                                                          |
-| ----------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| Login com sessão guardada de forma segura       | Supabase Auth + sessão cifrada com chave no Keychain/Keystore (`src/features/auth`)                |
-| Cadastro no backend com criar, editar e excluir | Chamados (`src/features/tickets`), sincronizados com o Postgres. A exclusão tem "Desfazer"         |
-| Pelo menos um fluxo offline                     | Criar, editar, resolver, reabrir e excluir funcionam sem internet (`src/lib/offline`)              |
-| Estados de carregando, vazio e erro             | `ScreenState` em todas as telas, com skeleton, vazio com ação e erro com "Tentar de novo"          |
-| Testes nas partes críticas                      | Fila, regras de negócio, conflitos, sessão cifrada, fluxos de tela e banco (ver [Testes](#testes)) |
-| iOS e Android                                   | Expo SDK 58 com development build nas duas plataformas. APK pelo EAS (perfil `preview`)            |
+| Requisito                                       | Onde está                                                                                                    |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Login com sessão guardada de forma segura       | Supabase Auth + sessão cifrada com chave no Keychain/Keystore (`src/features/auth`)                          |
+| Cadastro no backend com criar, editar e excluir | Chamados (`src/features/tickets`), sincronizados com o Postgres. A exclusão tem "Desfazer"                   |
+| Pelo menos um fluxo offline                     | Criar, editar, resolver, reabrir e excluir funcionam sem internet (`src/lib/offline`)                        |
+| Estados de carregando, vazio e erro             | `ScreenState` em todas as telas que carregam dados, com skeleton, vazio com ação e erro com "Tentar de novo" |
+| Testes nas partes críticas                      | Fila, regras de negócio, conflitos, sessão cifrada, fluxos de tela e banco (ver [Testes](#testes))           |
+| iOS e Android                                   | Expo SDK 58 com development build nas duas plataformas. APK pelo EAS (perfil `preview`)                      |
 
 ## Arquitetura
 
@@ -235,7 +237,7 @@ src/
       messages.ts         mensagens de erro e de aviso
       index.ts            o que a feature expõe
     orders/               catálogo e pedido ao Gisul (mesmo formato: data/ tem api.ts e service.ts)
-    auth/                 login, sessão cifrada e logout (data/, hooks/AuthProvider.tsx e telas)
+    auth/                 login, sessão cifrada e logout (data/, hooks/AuthProvider.tsx, botão de sair e tela de login)
   lib/                    infraestrutura sem tela
     offline/              fila de sincronização: outbox, envio, retry, conflitos e pull
     database.ts           SQLite: contrato, migrações por módulo, dono do banco e leitura de linhas
@@ -244,7 +246,7 @@ src/
     network.ts            internet (expo-network) ligada ao TanStack Query, e useIsOnline
     change-bus.ts         aviso de que o banco local mudou
     logger.ts
-  utils/                  funções puras: datas, dinheiro, Result, JSON, iniciais e timeout
+  utils/                  funções puras: datas, dinheiro, Result, JSON, IDs com marca, iniciais e timeout
   setup/                  montagem do app
     app-services.ts       o que vive o app inteiro: Supabase, banco local, fila e login
     user-session.ts       o que vive enquanto um usuário está logado: chamados, pedidos e fila
@@ -252,7 +254,7 @@ src/
     SignedInGate.tsx      abre a sessão do usuário, liga a fila e mostra os avisos de conflito
     AppProviders.tsx      providers do app e a tela de erro inesperado
     query-client.ts       padrões do TanStack Query
-tests/                    testes por área (auth, tickets, orders, offline, lib, contracts), fakes e utilitários
+tests/                    testes por área (auth, tickets, orders, offline, lib, contracts, utils), fakes e utilitários
 supabase/
   migrations/             tabelas, RLS, funções SQL e permissões
   functions/              Edge Function sync-push e contratos zod compartilhados com o app
@@ -265,11 +267,11 @@ docs/adr/                 registro das decisões de arquitetura
 - Um arquivo por componente, com props e tipos no mesmo arquivo.
 - `index.ts` só na fronteira: `components`, cada feature e `lib/offline`. Dentro de uma feature, um arquivo importa o outro direto.
 - As telas leem e escrevem pelos hooks da feature (TanStack Query). Os hooks pegam os serviços do usuário com `useUserSession()`. Não há provider por feature.
-- As telas recebem ids e callbacks de navegação; só as rotas conhecem o Expo Router.
+- As telas recebem ids e callbacks de navegação e não conhecem o Expo Router: quem navega são as rotas.
 
 **Quem importa quem** (o ESLint barra o resto)
 
-- `app` usa features e `setup`. As features usam `components`, `lib`, `utils` e, do `setup`, só o `useUserSession`.
+- `app` usa features, `components` e `setup`. As features usam `components`, `lib`, `utils` e, do `setup`, só o `useUserSession`.
 - `orders` usa `tickets` só pelo index. `tickets` nunca importa `orders`.
 - `lib` e `components` não importam features; `components` não importa `lib`; `utils` não importa nada do app.
 - `model/` é puro: sem React, Expo, Supabase, banco nem componentes. Só `src/components` importa o Paper.
@@ -291,7 +293,7 @@ docs/adr/                 registro das decisões de arquitetura
 
 **Ambientes:** `development`, `preview` (homologação) e `production`, cada um com nome, bundle id e variáveis próprios (`app.config.ts` e `eas.json`).
 
-**CI:** a cada push e pull request, o GitHub Actions roda typecheck, lint, formatação e testes do app; checa e testa a Edge Function; sobe o Supabase, aplica as migrações, roda o pgTAP e confere se os tipos gerados batem com os do repositório.
+**CI:** a cada pull request e push na `main`, o GitHub Actions roda typecheck, lint, código sem uso (knip), formatação e testes do app com cobertura mínima; checa e testa a Edge Function; sobe o Supabase, aplica as migrações, roda o pgTAP e confere se os tipos gerados batem com os do repositório.
 
 **Versionamento:** SemVer na versão do app, Conventional Commits e branch principal protegida pelo CI.
 
