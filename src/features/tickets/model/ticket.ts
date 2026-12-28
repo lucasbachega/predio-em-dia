@@ -7,6 +7,10 @@ export { TICKET_CATEGORIES, TICKET_STATUSES, TICKET_URGENCIES } from '@contracts
 
 export type TicketId = Brand<string, 'TicketId'>;
 
+// Por que uma ação no chamado não foi feita. Cada código tem a sua mensagem em messages.ts.
+export type TicketError =
+  'not_found' | 'invalid_transition' | 'ticket_in_progress' | 'ticket_deleted' | 'undo_unavailable';
+
 export interface Ticket {
   readonly id: TicketId;
   readonly title: string;

@@ -1,11 +1,10 @@
 import type { TicketPatch } from '@contracts/ticket.ts';
 
-import type { RuleCode } from '@/modules/core/errors';
 import { failure, success, type Result } from '@/utils/result';
 
 import { canDelete, canTransition } from './rules';
 import type { ResolutionValues, TicketFormValues } from './schema';
-import type { Ticket, TicketId } from './ticket';
+import type { Ticket, TicketError, TicketId } from './ticket';
 
 export interface TicketChange {
   readonly ticket: Ticket;
@@ -34,7 +33,7 @@ export function editTicket(
   ticket: Ticket,
   values: TicketFormValues,
   now: string,
-): Result<TicketChange | null, RuleCode> {
+): Result<TicketChange | null, TicketError> {
   if (ticket.deletedAt !== null) return failure('ticket_deleted');
 
   const changed = EDITABLE_FIELDS.filter((field) => ticket[field] !== values[field]);
@@ -48,7 +47,7 @@ export function resolveTicket(
   ticket: Ticket,
   resolution: ResolutionValues,
   now: string,
-): Result<TicketChange, RuleCode> {
+): Result<TicketChange, TicketError> {
   if (ticket.deletedAt !== null) return failure('ticket_deleted');
   if (!canTransition(ticket.status, 'resolved')) return failure('invalid_transition');
 
@@ -70,7 +69,7 @@ export function resolveTicket(
 }
 
 // Reabrir limpa a resolução; o servidor faz o mesmo ao receber status "open".
-export function reopenTicket(ticket: Ticket, now: string): Result<TicketChange, RuleCode> {
+export function reopenTicket(ticket: Ticket, now: string): Result<TicketChange, TicketError> {
   if (ticket.deletedAt !== null) return failure('ticket_deleted');
   if (!canTransition(ticket.status, 'open')) return failure('invalid_transition');
 
@@ -87,7 +86,7 @@ export function reopenTicket(ticket: Ticket, now: string): Result<TicketChange, 
   });
 }
 
-export function deleteTicket(ticket: Ticket, now: string): Result<Ticket, RuleCode> {
+export function deleteTicket(ticket: Ticket, now: string): Result<Ticket, TicketError> {
   if (ticket.deletedAt !== null) return failure('ticket_deleted');
   if (!canDelete(ticket)) return failure('ticket_in_progress');
   return success({ ...ticket, deletedAt: now, updatedAt: now });

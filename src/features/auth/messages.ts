@@ -1,7 +1,7 @@
-import type { SignInError } from './services/ports';
+import type { SignInError } from './services/auth-service';
 
 export function signInErrorMessage(error: SignInError): string {
-  switch (error.kind) {
+  switch (error) {
     case 'invalid_credentials':
       return 'E-mail ou senha incorretos.';
     case 'network':

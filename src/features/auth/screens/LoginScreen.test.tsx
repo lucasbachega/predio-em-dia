@@ -38,7 +38,7 @@ describe('LoginScreen', () => {
   it('mostra credencial inválida como alerta', async () => {
     const service = createFakeAuthService({
       signIn: jest.fn(() =>
-        Promise.resolve({ ok: false as const, error: { kind: 'invalid_credentials' as const } }),
+        Promise.resolve({ ok: false as const, error: 'invalid_credentials' as const }),
       ),
     });
     await renderWithAuth(<LoginScreen />, { service, connectivity: createFakeConnectivity() });

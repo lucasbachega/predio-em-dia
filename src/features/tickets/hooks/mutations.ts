@@ -1,11 +1,10 @@
 import { useIsMutating, useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { useFeedback } from '@/components';
-import type { AppError } from '@/modules/core/errors';
 import { devLogger } from '@/modules/core/logger';
 import { ServiceError, valueOrThrow } from '@/utils/result';
 
-import { ticketErrorMessage, UNEXPECTED_SAVE_ERROR } from '../messages';
+import { ticketErrorMessage } from '../messages';
 import type { ResolutionValues, TicketFormValues } from '../model/schema';
 import type { Ticket, TicketId } from '../model/ticket';
 
@@ -16,18 +15,12 @@ import { useTicketService, useTicketSync } from './TicketsProvider';
 // Escritas de chamado gravam no celular e funcionam sem internet: quem envia é a fila offline.
 // Cada uma põe o chamado salvo no cache para a tela mudar na hora, e avisa só quando dá errado.
 
-function saveErrorMessage(error: Error): string {
-  return error instanceof ServiceError
-    ? ticketErrorMessage(error.reason as AppError)
-    : UNEXPECTED_SAVE_ERROR;
-}
-
 function useShowSaveError() {
   const feedback = useFeedback();
   return (error: Error) => {
     // Regra violada (ex.: reabrir um chamado aberto) é esperada; o resto é bug e vai para o log.
     if (!(error instanceof ServiceError)) devLogger.error('Falha ao salvar chamado', error);
-    feedback.show({ message: saveErrorMessage(error), tone: 'error' });
+    feedback.show({ message: ticketErrorMessage(error), tone: 'error' });
   };
 }
 

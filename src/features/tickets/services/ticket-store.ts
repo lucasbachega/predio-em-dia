@@ -1,10 +1,9 @@
 import type { ChangeBus } from '@/modules/core/change-bus';
-import type { AppError, RuleCode } from '@/modules/core/errors';
 import type { SqlExecutor, SqlRunner } from '@/modules/database';
 import type { EntitySyncState, OutboxStore } from '@/modules/offline';
 import { failure, success, type Result } from '@/utils/result';
 
-import type { Ticket, TicketId } from '../model/ticket';
+import type { Ticket, TicketError, TicketId } from '../model/ticket';
 
 import type { StoredTicket, TicketRepository } from './ports';
 import type { QueueOperation } from './queue-operations';
@@ -23,13 +22,13 @@ export interface TicketDetailView extends TicketView {
   readonly syncError: string | null;
 }
 
-export type TicketResult = Result<Ticket, AppError>;
+export type TicketResult = Result<Ticket, TicketError>;
 
 // O que o caso de uso decide ao alterar um chamado: o chamado novo e a operação para a fila
 // (ou nenhuma), ou a regra que impediu a mudança.
 export type ChangeDecision = Result<
   { readonly ticket: Ticket; readonly operation: QueueOperation | null },
-  RuleCode
+  TicketError
 >;
 
 // Consultas à fila sobre o chamado que está sendo alterado (usadas pelo "Desfazer").
@@ -113,12 +112,10 @@ export function createTicketStore({
       const { result, saved } = await db.transaction(
         async (transaction): Promise<{ result: TicketResult; saved: boolean }> => {
           const stored = await repository.find(transaction, ticketId);
-          if (stored === null) return { result: failure({ kind: 'not_found' }), saved: false };
+          if (stored === null) return { result: failure('not_found'), saved: false };
 
           const decision = await decide(stored, pendingQueue(transaction, ticketId));
-          if (!decision.ok) {
-            return { result: failure({ kind: 'rule', code: decision.error }), saved: false };
-          }
+          if (!decision.ok) return { result: failure(decision.error), saved: false };
 
           const { ticket, operation } = decision.value;
           if (ticket === stored.ticket) return { result: success(ticket), saved: false };

@@ -118,16 +118,16 @@ describe('TicketService com SQLite real', () => {
 
     expect(await harness.service.reopen(id)).toEqual({
       ok: false,
-      error: { kind: 'rule', code: 'invalid_transition' },
+      error: 'invalid_transition',
     });
     expect(await harness.service.update(MISSING, TICKET_FORM)).toEqual({
       ok: false,
-      error: { kind: 'not_found' },
+      error: 'not_found',
     });
     await harness.db.run("UPDATE tickets SET status = 'in_progress'");
     expect(await harness.service.remove(id)).toEqual({
       ok: false,
-      error: { kind: 'rule', code: 'ticket_in_progress' },
+      error: 'ticket_in_progress',
     });
     expect(await kinds(harness)).toEqual(['create']);
   });
@@ -193,7 +193,7 @@ describe('TicketService com SQLite real', () => {
 
       expect(await harness.service.restore(id)).toEqual({
         ok: false,
-        error: { kind: 'rule', code: 'undo_unavailable' },
+        error: 'undo_unavailable',
       });
       expect(await harness.service.get(id)).toBeNull();
     });

@@ -3,7 +3,6 @@ import type { AuthService, AuthSession, UserId } from '@/features/auth';
 export const SESSION: AuthSession = {
   userId: '11111111-1111-4111-8111-111111111111' as UserId,
   email: 'sindica@predio.dev',
-  stale: false,
 };
 
 export function createFakeAuthService(overrides: Partial<AuthService> = {}): AuthService & {

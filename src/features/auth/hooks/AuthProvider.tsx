@@ -2,8 +2,7 @@ import { createContext, useContext, useEffect, useMemo, useState, type ReactNode
 
 import type { Result } from '@/utils/result';
 
-import type { AuthService } from '../services/auth-service';
-import type { SignInError } from '../services/ports';
+import type { AuthService, SignInError } from '../services/auth-service';
 import type { AuthSession } from '../model/session';
 import type { Credentials } from '../model/credentials';
 

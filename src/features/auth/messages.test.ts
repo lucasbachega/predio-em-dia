@@ -2,13 +2,10 @@ import { signInErrorMessage, signOutWarning } from './messages';
 
 describe('mensagens de autenticação', () => {
   it.each([
-    [{ kind: 'invalid_credentials' } as const, 'E-mail ou senha incorretos.'],
-    [{ kind: 'network' } as const, 'Sem internet. Conecte-se para entrar.'],
-    [
-      { kind: 'unexpected', message: 'x' } as const,
-      'Não foi possível entrar agora. Tente de novo.',
-    ],
-  ])('%o', (error, message) => {
+    ['invalid_credentials', 'E-mail ou senha incorretos.'],
+    ['network', 'Sem internet. Conecte-se para entrar.'],
+    ['unexpected', 'Não foi possível entrar agora. Tente de novo.'],
+  ] as const)('%s', (error, message) => {
     expect(signInErrorMessage(error)).toBe(message);
   });
 

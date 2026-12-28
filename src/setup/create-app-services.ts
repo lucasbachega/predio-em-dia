@@ -13,12 +13,7 @@ import {
   createSupabaseOrdersGateway,
   type OrderService,
 } from '@/features/orders';
-import {
-  createAuthService,
-  createDeviceSessionStorage,
-  createSupabaseAuthGateway,
-  type AuthService,
-} from '@/features/auth';
+import { createAuthService, createDeviceSessionStorage, type AuthService } from '@/features/auth';
 import {
   createSqliteTicketRepository,
   createTicketService,
@@ -138,19 +133,14 @@ export function createAppServices(): AppServices {
   };
 
   const auth = createAuthService({
-    gateway: createSupabaseAuthGateway({
-      client: supabase,
-      storage: sessionStorage,
-      storageKey: AUTH_STORAGE_KEY,
-    }),
-    pendingChanges: { count: async () => outbox.count(await localData.open()) },
-    cleanups: [
-      () => {
-        queryClient.clear();
-        return Promise.resolve();
-      },
-      stopSyncAndWipe,
-    ],
+    client: supabase,
+    storage: sessionStorage,
+    storageKey: AUTH_STORAGE_KEY,
+    countPendingChanges: async () => outbox.count(await localData.open()),
+    clearLocalData: async () => {
+      queryClient.clear();
+      await stopSyncAndWipe();
+    },
     logError: devLogger.error,
   });
 

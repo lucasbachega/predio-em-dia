@@ -1,21 +1,28 @@
-import type { AppError, RuleCode } from '@/modules/core/errors';
+import { ServiceError } from '@/utils/result';
 
-const RULE_MESSAGE: Partial<Record<RuleCode, string>> = {
+import type { TicketError } from './model/ticket';
+
+const TICKET_ERROR_MESSAGE: Readonly<Record<TicketError, string>> = {
+  not_found: 'Chamado não encontrado. Ele pode ter sido excluído.',
   invalid_transition: 'Essa mudança de status não é permitida para este chamado.',
   ticket_in_progress: 'Para excluir, primeiro resolva o chamado.',
   ticket_deleted: 'Este chamado foi excluído.',
   undo_unavailable: 'Não dá mais para desfazer. A exclusão já foi enviada.',
 };
 
-export function ticketErrorMessage(error: AppError): string {
-  if (error.kind === 'not_found') return 'Chamado não encontrado. Ele pode ter sido excluído.';
-  if (error.kind === 'rule') {
-    return RULE_MESSAGE[error.code] ?? 'Essa ação não é permitida para este chamado.';
-  }
-  return 'Não foi possível concluir. Tente de novo.';
+function isTicketError(reason: unknown): reason is TicketError {
+  return typeof reason === 'string' && Object.hasOwn(TICKET_ERROR_MESSAGE, reason);
 }
 
-export const UNEXPECTED_SAVE_ERROR = 'Não foi possível salvar. Tente de novo.';
+const UNEXPECTED_SAVE_ERROR = 'Não foi possível salvar. Tente de novo.';
+
+// Texto para mostrar quando uma escrita de chamado falha.
+export function ticketErrorMessage(error: unknown): string {
+  if (error instanceof ServiceError && isTicketError(error.reason)) {
+    return TICKET_ERROR_MESSAGE[error.reason];
+  }
+  return UNEXPECTED_SAVE_ERROR;
+}
 
 const SYNC_ERROR_MESSAGE: Readonly<Record<string, string>> = {
   invalid_transition: 'Essa mudança de status não é mais possível.',
