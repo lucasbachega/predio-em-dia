@@ -2,7 +2,7 @@ import { render } from '@testing-library/react-native';
 import type { ReactElement } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { FeedbackProvider } from '@/components/feedback/FeedbackProvider/FeedbackProvider.paper';
+import { FeedbackProvider } from '@/components/feedback/FeedbackProvider';
 import { ThemeProvider } from '@/components/theme/ThemeProvider';
 
 const METRICS = {

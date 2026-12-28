@@ -1,5 +1,5 @@
 export { ThemeProvider, useAppTheme } from './theme/ThemeProvider';
-export type { AppColors, AppTheme } from './theme';
+export type { AppColors, AppTheme } from './theme/theme';
 
 export { FeedbackProvider, useFeedback } from './feedback/FeedbackProvider';
 export type { FeedbackMessage, FeedbackTone } from './feedback/FeedbackProvider';
