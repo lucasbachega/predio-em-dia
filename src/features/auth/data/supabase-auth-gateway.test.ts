@@ -11,7 +11,7 @@ import { createSupabaseAuthGateway } from './supabase-auth-gateway';
 
 const CONFIG = {
   supabaseUrl: 'https://projeto-teste.supabase.co',
-  supabasePublishableKey: 'sb_publishable_chave_de_teste_123',
+  supabasePublishableKey: 'chave-publica-falsa-para-testes',
 };
 
 function setup(initialMode: FakeAuthMode = 'ok', refreshTimeoutMs = 4_000) {

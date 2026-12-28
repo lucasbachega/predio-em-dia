@@ -1,11 +1,8 @@
 export { ThemeProvider, useAppTheme } from './theme/ThemeProvider';
 export type { AppColors, AppTheme } from './theme';
 
-export { FeedbackProvider, useFeedback } from './feedback/FeedbackProvider/FeedbackProvider.paper';
-export type {
-  FeedbackMessage,
-  FeedbackTone,
-} from './feedback/FeedbackProvider/FeedbackProvider.paper';
+export { FeedbackProvider, useFeedback } from './feedback/FeedbackProvider';
+export type { FeedbackMessage, FeedbackTone } from './feedback/FeedbackProvider';
 
 export * from './primitives/Button';
 export * from './primitives/Card';

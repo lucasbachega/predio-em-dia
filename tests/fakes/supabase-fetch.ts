@@ -4,7 +4,7 @@ import { createMemoryStore } from './memory-store';
 
 const CONFIG = {
   supabaseUrl: 'https://projeto-teste.supabase.co',
-  supabasePublishableKey: 'sb_publishable_chave_de_teste_123',
+  supabasePublishableKey: 'chave-publica-falsa-para-testes',
 };
 
 export type FakeReply = { readonly status: number; readonly body?: unknown } | 'network_error';

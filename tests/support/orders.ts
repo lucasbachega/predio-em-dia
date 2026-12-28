@@ -3,7 +3,7 @@ import { PROFESSIONALS } from '../fakes/orders-gateway';
 import { createSyncHarness } from './sync';
 import { TICKET_FORM } from './tickets';
 
-export function professional(index: number) {
+function professional(index: number) {
   const found = PROFESSIONALS[index];
   if (found === undefined) throw new Error('catálogo de teste incompleto');
   return found;

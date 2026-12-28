@@ -23,8 +23,6 @@ interface TicketsContextValue {
 
 const TicketsContext = createContext<TicketsContextValue | null>(null);
 
-export { ticketKeys };
-
 // Dados locais: só mudam quando o serviço (ou a fila) avisa, e nunca dependem da rede.
 const LOCAL_QUERY = { staleTime: Infinity, networkMode: 'always', retry: false } as const;
 
