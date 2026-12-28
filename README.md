@@ -5,7 +5,7 @@ App para síndicos de prédios pequenos registrarem os problemas de manutenção
 Feito em React Native + TypeScript (Expo SDK 58) para o desafio técnico de Mobile Engineer do Gisul.
 
 - [Como testar](#como-testar)
-- [Como rodar o projeto](#como-rodar-o-projeto)
+- [Usar outro backend (opcional)](#usar-outro-backend-opcional)
 - [1. O problema e para quem é](#1-o-problema-e-para-quem-é)
 - [2. Principais decisões e o que ficou de fora](#2-principais-decisões-e-o-que-ficou-de-fora)
 - [3. Modelo de dados](#3-modelo-de-dados)
@@ -17,73 +17,45 @@ Feito em React Native + TypeScript (Expo SDK 58) para o desafio técnico de Mobi
 
 ## Como testar
 
-A forma mais rápida é instalar o APK de homologação, que já aponta para um backend no Supabase Cloud:
+Existe um backend de demonstração pronto no Supabase Cloud. Não é preciso criar conta nem configurar o Supabase: o arquivo `.env` e a conta de acesso vão no e-mail da entrega.
 
-1. Baixe o APK pelo link do build EAS enviado junto com a entrega.
-2. Entre com a conta de demonstração enviada no mesmo e-mail.
-3. Roteiro sugerido:
-   - Crie um chamado, edite e marque como resolvido.
-   - Ative o modo avião, crie outro chamado e edite. Tudo funciona e o cartão fica marcado como pendente.
-   - Desative o modo avião e puxe a lista para baixo: a marca some e os dados chegam ao servidor.
-   - Abra um chamado aberto, toque em **Chamar profissional**, escolha alguém, uma data e confirme. O chamado passa para "Em andamento" com o protocolo do pedido.
-   - Cancele o pedido e veja o chamado voltar para "Aberto".
+**Pelo APK (Android)**
+
+1. Instale o APK pelo link do build EAS enviado no e-mail.
+2. Entre com a conta de demonstração. O APK já vem apontado para o backend de demonstração.
+
+**Pelo código (iOS ou Android)**
+
+Precisa de Node 22.13+ e Xcode (simulador iOS) ou Android Studio (emulador). O app usa módulos nativos (SQLite, Secure Store), então roda num development build, não no Expo Go.
+
+```bash
+npm install
+# coloque na raiz do projeto o .env recebido por e-mail
+npm run ios             # ou npm run android
+```
+
+**Roteiro sugerido**
+
+- Crie um chamado, edite e marque como resolvido.
+- Ative o modo avião, crie outro chamado e edite. Tudo funciona e o cartão fica marcado como pendente.
+- Desative o modo avião e puxe a lista para baixo: a marca some e os dados chegam ao servidor.
+- Abra um chamado aberto, toque em **Chamar profissional**, escolha alguém, uma data e confirme. O chamado passa para "Em andamento" com o protocolo do pedido.
+- Cancele o pedido e veja o chamado voltar para "Aberto".
 
 O pedido ao Gisul é simulado: nenhum profissional é avisado e nada é cobrado.
 
-## Como rodar o projeto
+## Usar outro backend (opcional)
 
-### Pré-requisitos
-
-- Node 22.13 ou mais novo
-- Xcode (simulador iOS) ou Android Studio (emulador)
-- Uma conta grátis no [Supabase](https://supabase.com) **ou** Docker, para o Supabase local
-
-O app usa módulos nativos (SQLite, Secure Store), então roda num development build, não no Expo Go.
-
-### Opção A: Supabase Cloud (sem Docker)
+Só é preciso para rodar o próprio Supabase. Com Docker, tudo fica local:
 
 ```bash
-npm install
-cp .env.example .env
-```
-
-1. Crie um projeto no Supabase. Guarde o _project ref_ (o trecho `xxxx` de `https://xxxx.supabase.co`).
-2. Aplique o banco e publique a Edge Function:
-
-   ```bash
-   npx supabase login
-   npx supabase link --project-ref <project-ref>
-   npx supabase db push --remote --include-seed
-   npx supabase functions deploy sync-push --project-ref <project-ref>
-   ```
-
-3. No painel do Supabase, em **Project Settings → API Keys**, copie a URL e a _publishable key_ para o `.env`:
-
-   ```bash
-   EXPO_PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co
-   EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
-   ```
-
-4. Em **Authentication → Users → Add user**, crie um usuário com e-mail e senha e marque _Auto Confirm User_.
-5. Rode o app:
-
-   ```bash
-   npm run ios       # ou npm run android
-   ```
-
-### Opção B: Supabase local (com Docker)
-
-```bash
-npm install
-cp .env.example .env              # a URL local já vem preenchida
 npx supabase start                # Postgres, Auth e API em containers
 npx supabase db reset             # migrações e dados do catálogo
-npx supabase status               # copie a "Publishable key" para o .env
-npm run db:users                  # cria sindica@predio.dev e sindico2@predio.dev
-npm run ios                       # ou npm run android
+npx supabase status               # troque URL e publishable key no .env por estas
+npm run db:users                  # cria sindica@predio.dev e sindico2@predio.dev (senha predio-dev-123)
 ```
 
-A senha dos usuários locais é `predio-dev-123`. O script se recusa a rodar contra qualquer URL que não seja `localhost`.
+Num projeto próprio do Supabase Cloud: `npx supabase link --project-ref <ref>`, `npx supabase db push --remote --include-seed` e `npx supabase functions deploy sync-push --project-ref <ref>`. Depois troque URL e publishable key no `.env` e crie um usuário em **Authentication → Users**.
 
 ### Gerar o APK
 
@@ -91,7 +63,7 @@ A senha dos usuários locais é `predio-dev-123`. O script se recusa a rodar con
 npx eas-cli build --platform android --profile preview
 ```
 
-O perfil `preview` gera um APK de distribuição interna com o nome "Prédio em Dia (hml)". As variáveis `EXPO_PUBLIC_*` vêm do ambiente `preview` cadastrado no EAS.
+O perfil `preview` gera um APK de distribuição interna ("Prédio em Dia (hml)"). A URL e a publishable key vêm das variáveis do ambiente `preview` no EAS (`npx eas-cli env:create`).
 
 ### Comandos
 
@@ -212,9 +184,10 @@ Transições de status permitidas: `open → resolved`, `in_progress → resolve
 
 **Segredos**
 
-- O app só conhece a URL e a _publishable key_ do Supabase, que são públicas por definição e limitadas pelas regras de RLS.
+- O app só conhece a URL e a _publishable key_ do Supabase. Elas são públicas por definição (vão dentro de qualquer build) e só alcançam o que as regras de RLS permitem. Mesmo assim ficam fora do repositório: o `.env` vai à parte e os builds leem as variáveis dos ambientes do EAS.
+- No backend de demonstração o cadastro público está desligado: só entra quem tem uma conta criada no painel. A conta de demonstração vai por e-mail, fora do repositório.
 - A _secret key_ nunca vai para o app, para o `.env` nem para a Edge Function. Fica só no painel do Supabase e no script de usuários locais.
-- `.env` fica fora do git. Nos builds, as variáveis vêm dos ambientes do EAS.
+- `.env` fica fora do git. O `.env.example` só tem os nomes das variáveis.
 - O script que cria usuários de teste se recusa a rodar fora do Supabase local.
 
 ## 5. Como eu mediria o sucesso
