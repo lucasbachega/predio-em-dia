@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { FlatList, View } from 'react-native';
 
-import { useIsOnline } from '@/modules/connectivity/ConnectivityProvider';
+import { useIsOnline } from '@/modules/connectivity';
 import {
   AnimatedItem,
   OfflineBanner,
@@ -17,7 +17,7 @@ import { searchProfessionals, type ProfessionalId, type TicketForOrder } from '.
 
 import { queryErrorMessage } from '../../messages';
 import { ProfessionalCard } from '../../components/ProfessionalCard';
-import { useProfessionals } from '../../hooks/OrdersProvider';
+import { useProfessionals } from '../../hooks/queries';
 
 export interface ProfessionalsScreenProps {
   readonly ticket: TicketForOrder;

@@ -1,4 +1,4 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, screen } from '@testing-library/react-native';
 
 import { createFakeAuthService, SESSION } from '@tests/fakes/auth-service';
@@ -12,6 +12,7 @@ import { Text } from '@/components';
 
 import { AppServicesContext, type SignedInServices } from '../AppServicesContext';
 import { SignedInGate } from './SignedInGate';
+import { createTestQueryClient } from '@tests/support/query-client';
 
 // No app, a rota protegida garante a sessão; aqui o teste espera ela carregar.
 function WhenSignedIn({ children }: { readonly children: React.ReactNode }) {
@@ -30,7 +31,7 @@ async function renderGate(
   const auth = createFakeAuthService({ getSession: () => Promise.resolve(SESSION) });
   await renderWithUi(
     <AppServicesContext.Provider value={{ changes, openUserServices }}>
-      <QueryClientProvider client={new QueryClient()}>
+      <QueryClientProvider client={createTestQueryClient()}>
         <AuthProvider service={auth}>
           <WhenSignedIn>
             <SignedInGate>

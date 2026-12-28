@@ -3,9 +3,9 @@ import { randomUUID } from 'expo-crypto';
 import { AppState } from 'react-native';
 
 import { createChangeBus, type ChangeBus } from '@/modules/core/change-bus';
-import type { ConnectivityMonitor } from '@/modules/connectivity';
+import { bindFocusManager, bindOnlineManager } from '@/modules/connectivity';
 
-import { connectQueryToDevice, createQueryClient } from './query-client';
+import { createQueryClient } from './query-client';
 import { readRuntimeConfig } from '@/modules/core/env';
 import { devLogger } from '@/modules/core/logger';
 import {
@@ -53,7 +53,6 @@ export interface UserServices {
 export interface AppServices {
   readonly auth: AuthService;
   readonly changes: ChangeBus;
-  readonly connectivity: ConnectivityMonitor;
   readonly openUserServices: (userId: string) => Promise<UserServices>;
   readonly queryClient: QueryClient;
   readonly supabase: AppSupabaseClient;
@@ -74,7 +73,8 @@ export function createAppServices(): AppServices {
     now: Date.now,
   });
   const connectivity = createNetInfoConnectivity();
-  connectQueryToDevice(connectivity);
+  bindOnlineManager(connectivity);
+  bindFocusManager();
   const transport = createSupabaseSyncTransport(supabase);
   const ordersGateway = createSupabaseOrdersGateway(supabase);
   let activeSync: SyncEngine | null = null;
@@ -157,7 +157,6 @@ export function createAppServices(): AppServices {
   return {
     auth,
     changes,
-    connectivity,
     openUserServices,
     queryClient,
     supabase,

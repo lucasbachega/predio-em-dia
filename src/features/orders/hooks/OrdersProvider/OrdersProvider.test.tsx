@@ -1,15 +1,16 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { renderHook, waitFor } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
 
 import type { OrderService } from '../../services';
 
-import { OrdersProvider, useOrderService, useProfessionals } from './OrdersProvider';
+import { useProfessionals } from '../queries';
+
+import { OrdersProvider, useOrderService } from './OrdersProvider';
+import { createTestQueryClient } from '@tests/support/query-client';
 
 function wrapperWith(service: OrderService) {
-  const client = new QueryClient({
-    defaultOptions: { queries: { gcTime: Infinity }, mutations: { gcTime: Infinity } },
-  });
+  const client = createTestQueryClient();
   return function Wrapper({ children }: { readonly children: ReactNode }) {
     return (
       <QueryClientProvider client={client}>

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { useIsOnline } from '@/modules/connectivity/ConnectivityProvider';
+import { useIsOnline } from '@/modules/connectivity';
 import { formatDateTime } from '@/modules/core/date';
 import { formatCents } from '@/modules/core/money';
 import {
@@ -41,7 +41,7 @@ import {
 } from '../../labels';
 import { syncErrorMessage } from '../../messages';
 import { ResolveTicketDialog } from '../../components/ResolveTicketDialog';
-import { useTicket } from '../../hooks/TicketsProvider';
+import { useTicket } from '../../hooks/queries';
 import {
   useDiscardChange,
   useIsSavingTicket,
@@ -50,7 +50,7 @@ import {
   useResolveTicket,
   useRestoreTicket,
   useRetrySync,
-} from '../../hooks/useTicketActions';
+} from '../../hooks/mutations';
 
 const UNDO_SNACKBAR_MS = 6_000;
 

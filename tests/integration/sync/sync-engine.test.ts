@@ -47,7 +47,7 @@ describe('SyncEngine (SQLite real + servidor falso)', () => {
     expect(harness.engine.getStatus()).toEqual({ phase: 'idle', pending: 0, failed: 0 });
   });
 
-  it('manda uma op por chamado em cada lote e rebaseia a seguinte com a versão nova (I5)', async () => {
+  it('manda uma op por chamado em cada lote e rebaseia a seguinte com a versão nova', async () => {
     const harness = await startOffline();
     const a = await harness.service.create(TICKET_FORM);
     await harness.service.resolve(a.id, { costCents: 9_000, note: null });
@@ -89,7 +89,7 @@ describe('SyncEngine (SQLite real + servidor falso)', () => {
     expect((await harness.service.get(ticket.id))?.ticket.urgency).toBe('low');
   });
 
-  it('resposta perdida: o reenvio com o mesmo op_id recebe duplicate e a op sai (I3, I4)', async () => {
+  it('resposta perdida: o reenvio com o mesmo op_id recebe duplicate e a op sai', async () => {
     const harness = await createSyncHarness();
     const ticket = await harness.service.create(TICKET_FORM);
     harness.server.fail('lose_response');
@@ -139,7 +139,7 @@ describe('SyncEngine (SQLite real + servidor falso)', () => {
     expect(harness.engine.getStatus().phase).toBe('idle');
   });
 
-  it('rejeição definitiva trava só aquele chamado e nada é descartado sozinho (I7)', async () => {
+  it('rejeição definitiva trava só aquele chamado e nada é descartado sozinho', async () => {
     const harness = await createSyncHarness();
     const blocked = await createSynced(harness);
     harness.server.editElsewhere(blocked.id, { status: 'in_progress' });
@@ -303,7 +303,7 @@ describe('SyncEngine (SQLite real + servidor falso)', () => {
       ).toBe('Remoto 2 editado');
     });
 
-    it('não sobrescreve chamado com alteração na fila (I2)', async () => {
+    it('não sobrescreve chamado com alteração na fila', async () => {
       const harness = await createSyncHarness();
       const ticket = await createSynced(harness);
       harness.connectivity.set(false);
@@ -317,7 +317,7 @@ describe('SyncEngine (SQLite real + servidor falso)', () => {
       expect((await harness.service.get(ticket.id))?.ticket.title).toBe('Editado offline');
     });
 
-    it('página com registro inválido não grava nada nem avança o cursor (I6)', async () => {
+    it('página com registro inválido não grava nada nem avança o cursor', async () => {
       const harness = await createSyncHarness();
       harness.server.seed(remoteRecord('c0000000-0000-4000-8000-000000000001', 'Válido'));
       harness.server.seed({

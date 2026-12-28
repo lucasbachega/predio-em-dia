@@ -239,7 +239,7 @@ export function createSyncEngine(deps: SyncEngineDeps): SyncEngine {
         const { records, next } = result.value;
         if (records.length === 0 || next === null) break;
 
-        // A página e o cursor entram juntos (I6); entidade com op na fila não é tocada (I2).
+        // A página e o cursor entram juntos; entidade com op na fila não é tocada.
         await db.transaction(async (tx) => {
           for (const record of records) {
             const { id } = adapter.identify(record);

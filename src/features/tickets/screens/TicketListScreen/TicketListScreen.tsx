@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { FlatList, RefreshControl, StyleSheet, View } from 'react-native';
 
-import { useIsOnline } from '@/modules/connectivity/ConnectivityProvider';
+import { useIsOnline } from '@/modules/connectivity';
 import {
   ActivityBar,
   AnimatedItem,
@@ -20,8 +20,8 @@ import { compareForStatus, TICKET_STATUSES, type TicketId, type TicketStatus } f
 import { EMPTY_TAB, TAB_LABEL } from '../../labels';
 import { SyncAlertButton, useLingering } from '../../components/SyncIndicator';
 import { TicketCard } from '../../components/TicketCard';
-import { useSyncStatus, useTicketList } from '../../hooks/TicketsProvider';
-import { useRefreshTickets } from '../../hooks/useTicketActions';
+import { useSyncStatus, useTicketList } from '../../hooks/queries';
+import { useRefreshTickets } from '../../hooks/mutations';
 
 function forTab(views: readonly TicketView[], status: TicketStatus): TicketView[] {
   const compare = compareForStatus(status);

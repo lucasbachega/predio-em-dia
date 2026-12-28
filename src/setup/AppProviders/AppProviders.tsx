@@ -3,7 +3,6 @@ import * as SplashScreen from 'expo-splash-screen';
 import { useEffect, useState, type ReactNode } from 'react';
 import { initialWindowMetrics, SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { ConnectivityProvider } from '@/modules/connectivity/ConnectivityProvider';
 import { AuthProvider } from '@/features/auth';
 import { ErrorState, FeedbackProvider, Screen, ThemeProvider } from '@/components';
 
@@ -44,9 +43,7 @@ export function AppProviders({ children }: { readonly children: ReactNode }): Re
           {state.ok ? (
             <AppServicesContext.Provider value={state.services}>
               <QueryClientProvider client={state.services.queryClient}>
-                <ConnectivityProvider monitor={state.services.connectivity}>
-                  <AuthProvider service={state.services.auth}>{children}</AuthProvider>
-                </ConnectivityProvider>
+                <AuthProvider service={state.services.auth}>{children}</AuthProvider>
               </QueryClientProvider>
             </AppServicesContext.Provider>
           ) : (

@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useController, useForm, type Control } from 'react-hook-form';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
-import { useIsOnline } from '@/modules/connectivity/ConnectivityProvider';
+import { useIsOnline } from '@/modules/connectivity';
 import { formatCents } from '@/modules/core/money';
 import {
   Button,
@@ -31,7 +31,8 @@ import {
 
 import { formatRating, formatShortDate, PERIOD_OPTIONS } from '../../labels';
 import { queryErrorMessage } from '../../messages';
-import { useProfessionals, useRequestService } from '../../hooks/OrdersProvider';
+import { useRequestService } from '../../hooks/mutations';
+import { useProfessionals } from '../../hooks/queries';
 
 type FormControl = Control<OrderFormInput, unknown, OrderFormValues>;
 

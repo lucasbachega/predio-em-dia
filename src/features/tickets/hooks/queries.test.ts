@@ -1,14 +1,14 @@
-import { QueryClient } from '@tanstack/react-query';
-
 import { aTicket } from '@tests/factories/ticket';
 
 import type { TicketDetailView, TicketView } from '../services';
 
-import { putTicket, ticketKeys } from './ticket-cache';
+import { ticketKeys } from './keys';
+import { putTicket } from './queries';
+import { createTestQueryClient } from '@tests/support/query-client';
 
 function setup() {
   // gcTime infinito: sem o timer de coleta, o Jest termina sem esperar 5 minutos.
-  const queryClient = new QueryClient({ defaultOptions: { queries: { gcTime: Infinity } } });
+  const queryClient = createTestQueryClient();
   queryClient.setQueryData<readonly TicketView[]>(ticketKeys.list(), []);
   const list = () => queryClient.getQueryData<readonly TicketView[]>(ticketKeys.list()) ?? [];
   return { queryClient, list };
@@ -56,7 +56,7 @@ describe('putTicket', () => {
   });
 
   it('sem lista em cache não cria uma', () => {
-    const queryClient = new QueryClient({ defaultOptions: { queries: { gcTime: Infinity } } });
+    const queryClient = createTestQueryClient();
     putTicket(queryClient, aTicket());
     expect(queryClient.getQueryData(ticketKeys.list())).toBeUndefined();
   });

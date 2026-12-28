@@ -1,9 +1,9 @@
 import { OfflineBanner, Screen, ScreenState, type ScreenStatus } from '@/components';
-import { useIsOnline } from '@/modules/connectivity/ConnectivityProvider';
+import { useIsOnline } from '@/modules/connectivity';
 
 import { TicketForm } from '../../components/TicketForm';
-import { useTicket } from '../../hooks/TicketsProvider';
-import { useUpdateTicket } from '../../hooks/useTicketActions';
+import { useTicket } from '../../hooks/queries';
+import { useUpdateTicket } from '../../hooks/mutations';
 import type { TicketFormValues, TicketId } from '../../model';
 
 export interface EditTicketScreenProps {

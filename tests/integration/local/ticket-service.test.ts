@@ -132,7 +132,7 @@ describe('TicketService com SQLite real', () => {
     expect(await kinds(harness)).toEqual(['create']);
   });
 
-  it('falha no meio da escrita não deixa chamado sem operação (I1)', async () => {
+  it('falha no meio da escrita não deixa chamado sem operação', async () => {
     const harness = await createTicketsHarness();
     await harness.db.exec(
       "CREATE TRIGGER fail_outbox BEFORE INSERT ON outbox BEGIN SELECT RAISE(ABORT, 'disco cheio'); END;",

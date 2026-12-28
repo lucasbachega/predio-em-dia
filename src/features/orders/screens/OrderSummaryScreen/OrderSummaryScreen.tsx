@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { View } from 'react-native';
 
-import { useIsOnline } from '@/modules/connectivity/ConnectivityProvider';
+import { useIsOnline } from '@/modules/connectivity';
 import { formatDateTime } from '@/modules/core/date';
 import { formatCents } from '@/modules/core/money';
 import {
@@ -24,7 +24,8 @@ import type { OrderSummary, TicketForOrder } from '../../model';
 
 import { formatLongDate, formatRating, PERIOD_LABEL } from '../../labels';
 import { queryErrorMessage } from '../../messages';
-import { useActiveOrder, useCancelOrder } from '../../hooks/OrdersProvider';
+import { useCancelOrder } from '../../hooks/mutations';
+import { useActiveOrder } from '../../hooks/queries';
 
 function Summary({ order }: { readonly order: OrderSummary }) {
   const theme = useAppTheme();

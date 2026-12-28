@@ -4,7 +4,7 @@ import { ErrorState, Screen, ScreenState } from '@/components';
 
 import type { Ticket, TicketId } from '../../model';
 
-import { useTicket } from '../../hooks/TicketsProvider';
+import { useTicket } from '../../hooks/queries';
 
 // Para rotas de outras features que partem de um chamado: carrega e trata "não encontrado".
 export function TicketLoader({

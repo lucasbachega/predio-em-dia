@@ -1,8 +1,8 @@
 import { OfflineBanner, Screen } from '@/components';
-import { useIsOnline } from '@/modules/connectivity/ConnectivityProvider';
+import { useIsOnline } from '@/modules/connectivity';
 
 import { TicketForm } from '../../components/TicketForm';
-import { useCreateTicket } from '../../hooks/useTicketActions';
+import { useCreateTicket } from '../../hooks/mutations';
 import type { TicketFormValues } from '../../model';
 
 export function NewTicketScreen({ onDone }: { readonly onDone: () => void }): React.JSX.Element {

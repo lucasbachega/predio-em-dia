@@ -1,13 +1,11 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { createContext, useContext, useEffect, useSyncExternalStore, type ReactNode } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { createContext, useContext, useEffect, type ReactNode } from 'react';
 
 import type { ChangeBus } from '@/modules/core/change-bus';
-import type { SyncStatus } from '@/modules/offline';
 
 import { TICKET_ENTITY, type TicketService, type TicketSyncControls } from '../../services';
-import type { TicketId } from '../../model';
 
-import { ticketKeys } from '../ticket-cache';
+import { ticketKeys } from '../keys';
 
 interface TicketsContextValue {
   readonly service: TicketService;
@@ -16,9 +14,8 @@ interface TicketsContextValue {
 
 const TicketsContext = createContext<TicketsContextValue | null>(null);
 
-// Dados locais: só mudam quando o serviço (ou a fila) avisa, e nunca dependem da rede.
-const LOCAL_QUERY = { staleTime: Infinity, networkMode: 'always', retry: false } as const;
-
+// Injeta o serviço e a fila do usuário logado. Os dados ficam no TanStack Query; este contexto só
+// diz de onde eles vêm. Quando o banco local muda (escrita ou sync), invalida o cache dos chamados.
 export function TicketsProvider({
   service,
   sync,
@@ -55,23 +52,4 @@ export function useTicketService(): TicketService {
 
 export function useTicketSync(): TicketSyncControls {
   return useTicketsContext().sync;
-}
-
-export function useSyncStatus(): SyncStatus {
-  const sync = useTicketSync();
-  return useSyncExternalStore(sync.subscribe, sync.getStatus);
-}
-
-export function useTicketList() {
-  const service = useTicketService();
-  return useQuery({ queryKey: ticketKeys.list(), queryFn: service.list, ...LOCAL_QUERY });
-}
-
-export function useTicket(id: TicketId) {
-  const service = useTicketService();
-  return useQuery({
-    queryKey: ticketKeys.detail(id),
-    queryFn: () => service.get(id),
-    ...LOCAL_QUERY,
-  });
 }

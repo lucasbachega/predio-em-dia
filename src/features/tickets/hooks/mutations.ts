@@ -8,7 +8,8 @@ import { ticketErrorMessage, UNEXPECTED_SAVE_ERROR } from '../messages';
 import type { ResolutionValues, Ticket, TicketFormValues, TicketId } from '../model';
 import type { TicketResult, TicketService } from '../services';
 
-import { putTicket, ticketKeys } from './ticket-cache';
+import { ticketKeys } from './keys';
+import { putTicket } from './queries';
 import { useTicketService, useTicketSync } from './TicketsProvider';
 
 // Erro de regra devolvido pelo serviço, para o useMutation tratar como falha.

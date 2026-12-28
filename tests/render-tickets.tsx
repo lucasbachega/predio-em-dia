@@ -1,13 +1,15 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
 import type { ReactElement } from 'react';
 
-import { ConnectivityProvider } from '@/modules/connectivity/ConnectivityProvider';
 import { OrdersProvider } from '@/features/orders';
 import { TicketsProvider } from '@/features/tickets';
+
+import { bindOnlineManager } from '@/modules/connectivity';
 
 import { renderWithUi } from './render-ui';
 import { createSyncHarness, userServicesFor, type SyncHarness } from './support/sync';
 import type { TicketsHarness } from './support/tickets';
+import { createTestQueryClient } from './support/query-client';
 
 export interface RenderTicketsOptions {
   readonly harness?: TicketsHarness;
@@ -27,20 +29,13 @@ export async function renderWithTickets(
       ? (harness as SyncHarness)
       : await createSyncHarness({ online, ...(harness === undefined ? {} : { tickets: harness }) });
   const { services, fakeOrders } = user ?? userServicesFor(sync);
-  const queryClient = new QueryClient({
-    defaultOptions: { queries: { gcTime: Infinity }, mutations: { gcTime: Infinity } },
-  });
+  bindOnlineManager(sync.connectivity);
+  const queryClient = createTestQueryClient();
   const view = await renderWithUi(
     <QueryClientProvider client={queryClient}>
-      <ConnectivityProvider monitor={sync.connectivity}>
-        <TicketsProvider
-          service={services.tickets}
-          sync={services.ticketSync}
-          changes={sync.changes}
-        >
-          <OrdersProvider service={services.orders}>{element}</OrdersProvider>
-        </TicketsProvider>
-      </ConnectivityProvider>
+      <TicketsProvider service={services.tickets} sync={services.ticketSync} changes={sync.changes}>
+        <OrdersProvider service={services.orders}>{element}</OrdersProvider>
+      </TicketsProvider>
     </QueryClientProvider>,
   );
   return { ...view, harness: sync, connectivity: sync.connectivity, fakeOrders };

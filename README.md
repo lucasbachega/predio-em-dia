@@ -223,7 +223,7 @@ src/
     tickets/              chamados
       screens/            TicketListScreen/, TicketDetailScreen/, NewTicketScreen/, EditTicketScreen/
       components/         TicketCard/, TicketForm/, ResolveTicketDialog/, SyncIndicator/, TicketLoader/
-      hooks/              TicketsProvider/ e o cache otimista
+      hooks/              TicketsProvider/ (injeta o serviço), queries.ts (leituras), mutations.ts (escritas), keys.ts
       model/              tipos, regras e validação. Puro: sem React, banco ou rede
       services/           casos de uso (TicketService) e as portas que eles usam
       data/               implementação das portas: SQLite e adapter da fila
@@ -236,7 +236,7 @@ src/
     offline/              fila de sincronização: outbox, envio, retry, conflitos, pull
     database/             SQLite: conexão, migrações por módulo, leitura de linhas
     api/                  cliente Supabase, tipos do banco e transporte da fila
-    connectivity/         estado da conexão (NetInfo) e ConnectivityProvider/
+    connectivity/         NetInfo ligado ao onlineManager do TanStack e useIsOnline
     core/                 Result, erros, datas, dinheiro, JSON, logger
   setup/                  AppProviders/, RootNavigator/, SignedInGate/ e criação dos serviços
 tests/                    fakes, fábricas e utilitários de teste (importados por @tests/*)

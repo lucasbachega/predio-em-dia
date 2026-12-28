@@ -6,8 +6,8 @@ import { createTicketsHarness, TICKET_FORM } from '@tests/support/tickets';
 
 import type { TicketId } from '../model';
 
-import { useTicketList } from './TicketsProvider';
-import { useIsSavingTicket, useReopenTicket, useResolveTicket } from './useTicketActions';
+import { useTicketList } from './queries';
+import { useIsSavingTicket, useReopenTicket, useResolveTicket } from './mutations';
 
 function Actions({ id }: { readonly id: TicketId }) {
   const list = useTicketList();
@@ -35,7 +35,7 @@ function Actions({ id }: { readonly id: TicketId }) {
   );
 }
 
-describe('useTicketActions', () => {
+describe('mutações de chamado', () => {
   it('a escrita aparece na tela, mesmo sem internet', async () => {
     const harness = await createTicketsHarness();
     const ticket = await harness.service.create(TICKET_FORM);
