@@ -1,12 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useMemo,
-  useSyncExternalStore,
-  type ReactNode,
-} from 'react';
+import { createContext, useContext, useEffect, useSyncExternalStore, type ReactNode } from 'react';
 
 import type { ChangeBus } from '@/modules/core/change-bus';
 import type { SyncStatus } from '@/modules/offline';
@@ -14,7 +7,7 @@ import type { SyncStatus } from '@/modules/offline';
 import { TICKET_ENTITY, type TicketService, type TicketSyncControls } from '../../services';
 import type { TicketId } from '../../model';
 
-import { ticketKeys, withOptimisticCache } from '../optimistic-service';
+import { ticketKeys } from '../ticket-cache';
 
 interface TicketsContextValue {
   readonly service: TicketService;
@@ -38,10 +31,6 @@ export function TicketsProvider({
   readonly children: ReactNode;
 }): React.JSX.Element {
   const queryClient = useQueryClient();
-  const optimistic = useMemo(
-    () => withOptimisticCache(service, queryClient),
-    [service, queryClient],
-  );
 
   useEffect(
     () =>
@@ -51,11 +40,7 @@ export function TicketsProvider({
     [changes, queryClient],
   );
 
-  return (
-    <TicketsContext.Provider value={{ service: optimistic, sync }}>
-      {children}
-    </TicketsContext.Provider>
-  );
+  return <TicketsContext.Provider value={{ service, sync }}>{children}</TicketsContext.Provider>;
 }
 
 function useTicketsContext(): TicketsContextValue {

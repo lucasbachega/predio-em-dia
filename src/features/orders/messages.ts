@@ -14,7 +14,7 @@ const MESSAGES: Readonly<Record<OrderError, string>> = {
   unavailable: 'Não foi possível completar agora. Tente de novo.',
 };
 
-export function orderErrorMessage(error: OrderError): string {
+function orderErrorMessage(error: OrderError): string {
   return MESSAGES[error];
 }
 

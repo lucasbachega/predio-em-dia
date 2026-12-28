@@ -1,12 +1,10 @@
+import { OfflineBanner, Screen, ScreenState, type ScreenStatus } from '@/components';
 import { useIsOnline } from '@/modules/connectivity/ConnectivityProvider';
-import { devLogger } from '@/modules/core/logger';
-import { OfflineBanner, Screen, ScreenState, useFeedback, type ScreenStatus } from '@/components';
 
-import type { TicketFormValues, TicketId } from '../../model';
-
-import { ticketErrorMessage, UNEXPECTED_SAVE_ERROR } from '../../messages';
 import { TicketForm } from '../../components/TicketForm';
-import { useTicket, useTicketService } from '../../hooks/TicketsProvider';
+import { useTicket } from '../../hooks/TicketsProvider';
+import { useUpdateTicket } from '../../hooks/useTicketActions';
+import type { TicketFormValues, TicketId } from '../../model';
 
 export interface EditTicketScreenProps {
   readonly id: TicketId;
@@ -14,25 +12,13 @@ export interface EditTicketScreenProps {
 }
 
 export function EditTicketScreen({ id, onDone }: EditTicketScreenProps): React.JSX.Element {
-  const service = useTicketService();
-  const feedback = useFeedback();
   const online = useIsOnline();
   const query = useTicket(id);
+  const update = useUpdateTicket(id);
   const ticket = query.data?.ticket ?? null;
 
-  const save = async (values: TicketFormValues) => {
-    try {
-      const result = await service.update(id, values);
-      if (!result.ok) {
-        feedback.show({ message: ticketErrorMessage(result.error), tone: 'error' });
-        return;
-      }
-      onDone();
-    } catch (error) {
-      devLogger.error('Falha ao editar chamado', error);
-      feedback.show({ message: UNEXPECTED_SAVE_ERROR, tone: 'error' });
-    }
-  };
+  const save = (values: TicketFormValues) =>
+    update.mutateAsync(values).then(onDone, () => undefined);
 
   const status: ScreenStatus = query.isPending ? 'loading' : ticket === null ? 'error' : 'ready';
 

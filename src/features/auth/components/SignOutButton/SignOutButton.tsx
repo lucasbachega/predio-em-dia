@@ -1,3 +1,4 @@
+import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Pressable, StyleSheet } from 'react-native';
 
@@ -53,24 +54,21 @@ export function SignOutButton({
   const { state, signOut, pendingChangesCount } = useAuth();
   const feedback = useFeedback();
   const [dialog, setDialog] = useState<DialogState>({ open: false });
-  const [busy, setBusy] = useState(false);
+  const signOutMutation = useMutation({
+    networkMode: 'always',
+    mutationFn: signOut,
+    onError: () => {
+      feedback.show({ message: 'Não foi possível sair. Tente de novo.', tone: 'error' });
+    },
+    onSettled: () => {
+      setDialog({ open: false });
+    },
+  });
   const email = state.status === 'signedIn' ? state.session.email : '';
 
   const askToSignOut = async () => {
     const pending = await pendingChangesCount();
     setDialog({ open: true, pending });
-  };
-
-  const confirm = async () => {
-    setBusy(true);
-    try {
-      await signOut();
-    } catch {
-      feedback.show({ message: 'Não foi possível sair. Tente de novo.', tone: 'error' });
-    } finally {
-      setBusy(false);
-      setDialog({ open: false });
-    }
   };
 
   const message = dialog.open ? signOutWarning(dialog.pending) : '';
@@ -94,8 +92,10 @@ export function SignOutButton({
         message={email === '' ? message : `Você entrou como ${email}. ${message}`}
         confirmLabel="Sair"
         destructive={dialog.open && dialog.pending > 0}
-        loading={busy}
-        onConfirm={() => void confirm()}
+        loading={signOutMutation.isPending}
+        onConfirm={() => {
+          signOutMutation.mutate();
+        }}
         onCancel={() => {
           setDialog({ open: false });
         }}

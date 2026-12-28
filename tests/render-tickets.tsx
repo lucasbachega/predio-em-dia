@@ -27,7 +27,9 @@ export async function renderWithTickets(
       ? (harness as SyncHarness)
       : await createSyncHarness({ online, ...(harness === undefined ? {} : { tickets: harness }) });
   const { services, fakeOrders } = user ?? userServicesFor(sync);
-  const queryClient = new QueryClient({ defaultOptions: { queries: { gcTime: Infinity } } });
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { gcTime: Infinity }, mutations: { gcTime: Infinity } },
+  });
   const view = await renderWithUi(
     <QueryClientProvider client={queryClient}>
       <ConnectivityProvider monitor={sync.connectivity}>

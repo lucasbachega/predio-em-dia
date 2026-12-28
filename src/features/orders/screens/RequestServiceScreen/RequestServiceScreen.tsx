@@ -1,11 +1,9 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useController, useForm, type Control } from 'react-hook-form';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { useIsOnline } from '@/modules/connectivity/ConnectivityProvider';
-import { devLogger } from '@/modules/core/logger';
 import { formatCents } from '@/modules/core/money';
 import {
   Button,
@@ -18,7 +16,6 @@ import {
   SegmentedControl,
   Text,
   useAppTheme,
-  useFeedback,
   type ScreenStatus,
 } from '@/components';
 
@@ -33,8 +30,8 @@ import {
 } from '../../model';
 
 import { formatRating, formatShortDate, PERIOD_OPTIONS } from '../../labels';
-import { orderErrorMessage, queryErrorMessage } from '../../messages';
-import { orderKeys, useOrderService, useProfessionals } from '../../hooks/OrdersProvider';
+import { queryErrorMessage } from '../../messages';
+import { useProfessionals, useRequestService } from '../../hooks/OrdersProvider';
 
 type FormControl = Control<OrderFormInput, unknown, OrderFormValues>;
 
@@ -110,9 +107,7 @@ export function RequestServiceScreen({
 }: RequestServiceScreenProps): React.JSX.Element {
   const theme = useAppTheme();
   const online = useIsOnline();
-  const feedback = useFeedback();
-  const service = useOrderService();
-  const queryClient = useQueryClient();
+  const request = useRequestService(ticket.id);
   const professionals = useProfessionals(ticket.category);
   const [dates] = useState(() => availableDates(today ?? new Date()));
   const { control, handleSubmit, formState } = useForm<OrderFormInput, unknown, OrderFormValues>({
@@ -123,24 +118,11 @@ export function RequestServiceScreen({
   const professional = professionals.data?.find((candidate) => candidate.id === professionalId);
   const submitting = formState.isSubmitting;
 
-  const confirm = async (values: OrderFormValues) => {
-    try {
-      const result = await service.requestService({
-        ticketId: ticket.id,
-        professionalId,
-        ...values,
-      });
-      if (!result.ok) {
-        feedback.show({ message: orderErrorMessage(result.error), tone: 'error' });
-        return;
-      }
-      await queryClient.invalidateQueries({ queryKey: orderKeys.active(ticket.id) });
-      onDone();
-    } catch (error) {
-      devLogger.error('Falha ao pedir profissional', error);
-      feedback.show({ message: orderErrorMessage('unavailable'), tone: 'error' });
-    }
-  };
+  // O erro já vira aviso no hook; aqui só segue em frente quando deu certo.
+  const confirm = (values: OrderFormValues) =>
+    request
+      .mutateAsync({ ticketId: ticket.id, professionalId, ...values })
+      .then(onDone, () => undefined);
 
   const status: ScreenStatus = professionals.isPending
     ? 'loading'

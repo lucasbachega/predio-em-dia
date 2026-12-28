@@ -20,7 +20,8 @@ import { compareForStatus, TICKET_STATUSES, type TicketId, type TicketStatus } f
 import { EMPTY_TAB, TAB_LABEL } from '../../labels';
 import { SyncAlertButton, useLingering } from '../../components/SyncIndicator';
 import { TicketCard } from '../../components/TicketCard';
-import { useSyncStatus, useTicketList, useTicketSync } from '../../hooks/TicketsProvider';
+import { useSyncStatus, useTicketList } from '../../hooks/TicketsProvider';
+import { useRefreshTickets } from '../../hooks/useTicketActions';
 
 function forTab(views: readonly TicketView[], status: TicketStatus): TicketView[] {
   const compare = compareForStatus(status);
@@ -45,22 +46,10 @@ export function TicketListScreen({
   const online = useIsOnline();
   const [tab, setTab] = useState<TicketStatus>('open');
   const query = useTicketList();
-  const sync = useTicketSync();
   const syncStatus = useSyncStatus();
-  const [refreshing, setRefreshing] = useState(false);
+  const refresh = useRefreshTickets();
   // Barra sob o título enquanto a fila trabalha (o "sincronizando" sem texto).
-  const busy = useLingering(syncStatus.phase === 'syncing' && !refreshing);
-
-  // Puxar para atualizar: envia o que estiver na fila e traz as mudanças do servidor.
-  const refresh = async () => {
-    setRefreshing(true);
-    try {
-      await sync.refresh();
-      await query.refetch();
-    } finally {
-      setRefreshing(false);
-    }
-  };
+  const busy = useLingering(syncStatus.phase === 'syncing' && !refresh.isPending);
 
   const views = query.data ?? [];
   const visible = forTab(views, tab);
@@ -144,8 +133,10 @@ export function TicketListScreen({
             keyboardDismissMode="on-drag"
             refreshControl={
               <RefreshControl
-                refreshing={refreshing}
-                onRefresh={() => void refresh()}
+                refreshing={refresh.isPending}
+                onRefresh={() => {
+                  refresh.mutate();
+                }}
                 tintColor={theme.colors.primary}
                 colors={[theme.colors.primary]}
               />

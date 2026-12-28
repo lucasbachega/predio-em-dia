@@ -1,4 +1,3 @@
-import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { View } from 'react-native';
 
@@ -24,8 +23,8 @@ import {
 import type { OrderSummary, TicketForOrder } from '../../model';
 
 import { formatLongDate, formatRating, PERIOD_LABEL } from '../../labels';
-import { orderErrorMessage, queryErrorMessage } from '../../messages';
-import { orderKeys, useActiveOrder, useOrderService } from '../../hooks/OrdersProvider';
+import { queryErrorMessage } from '../../messages';
+import { useActiveOrder, useCancelOrder } from '../../hooks/OrdersProvider';
 
 function Summary({ order }: { readonly order: OrderSummary }) {
   const theme = useAppTheme();
@@ -97,30 +96,19 @@ export function OrderSummaryScreen({
   const theme = useAppTheme();
   const online = useIsOnline();
   const feedback = useFeedback();
-  const service = useOrderService();
-  const queryClient = useQueryClient();
   const order = useActiveOrder(ticket.id);
+  const cancelOrder = useCancelOrder(ticket.id);
   const [confirming, setConfirming] = useState(false);
-  const [busy, setBusy] = useState(false);
+  const busy = cancelOrder.isPending;
 
-  const cancel = async (orderId: OrderSummary['id']) => {
-    setBusy(true);
-    try {
-      const result = await service.cancel(orderId);
-      if (!result.ok) {
-        feedback.show({ message: orderErrorMessage(result.error), tone: 'error' });
-        return;
-      }
-      setConfirming(false);
-      await queryClient.invalidateQueries({ queryKey: orderKeys.active(ticket.id) });
-      feedback.show({
-        message: 'Pedido cancelado',
-        tone: 'success',
-      });
-      onCancelled();
-    } finally {
-      setBusy(false);
-    }
+  const cancel = (orderId: OrderSummary['id']) => {
+    cancelOrder.mutate(orderId, {
+      onSuccess: () => {
+        setConfirming(false);
+        feedback.show({ message: 'Pedido cancelado', tone: 'success' });
+        onCancelled();
+      },
+    });
   };
 
   const data = order.data ?? null;
@@ -161,7 +149,9 @@ export function OrderSummaryScreen({
               destructive
               loading={busy}
               testID="confirm-cancel-order"
-              onConfirm={() => void cancel(data.id)}
+              onConfirm={() => {
+                cancel(data.id);
+              }}
               onCancel={() => {
                 setConfirming(false);
               }}

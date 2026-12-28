@@ -1,17 +1,21 @@
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { createContext, useContext, type ReactNode } from 'react';
 
 import type { TicketCategory } from '@contracts/ticket.ts';
 
 import type { Result } from '@/modules/core/result';
 
-import type { OrderError, OrderService } from '../../services';
+import { useFeedback } from '@/components';
+import { devLogger } from '@/modules/core/logger';
 
-import { OrderQueryError } from '../../messages';
+import type { OrderId } from '../../model';
+import type { OrderError, OrderService, RequestServiceInput } from '../../services';
+
+import { OrderQueryError, queryErrorMessage } from '../../messages';
 
 const OrdersContext = createContext<OrderService | null>(null);
 
-export const orderKeys = {
+const orderKeys = {
   all: ['orders'] as const,
   professionals: (category: TicketCategory) =>
     [...orderKeys.all, 'professionals', category] as const,
@@ -61,4 +65,41 @@ export function useActiveOrder(ticketId: string) {
     retry: false,
     networkMode: 'always',
   });
+}
+
+// Escritas do pedido: dependem do servidor, então o resultado só aparece depois da resposta.
+// networkMode "always": o serviço já responde "offline" sem rede, e a tela mostra a mensagem.
+function useOrderWrite<TVars, TData>(
+  ticketId: string,
+  write: (service: OrderService, vars: TVars) => Promise<Result<TData, OrderError>>,
+  logLabel: string,
+) {
+  const service = useOrderService();
+  const queryClient = useQueryClient();
+  const feedback = useFeedback();
+  return useMutation({
+    networkMode: 'always',
+    mutationFn: (vars: TVars) => unwrap(write(service, vars)),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: orderKeys.active(ticketId) }),
+    onError: (error) => {
+      if (!(error instanceof OrderQueryError)) devLogger.error(logLabel, error);
+      feedback.show({ message: queryErrorMessage(error), tone: 'error' });
+    },
+  });
+}
+
+export function useRequestService(ticketId: string) {
+  return useOrderWrite(
+    ticketId,
+    (service, input: RequestServiceInput) => service.requestService(input),
+    'Falha ao pedir profissional',
+  );
+}
+
+export function useCancelOrder(ticketId: string) {
+  return useOrderWrite(
+    ticketId,
+    (service, orderId: OrderId) => service.cancel(orderId),
+    'Falha ao cancelar pedido',
+  );
 }

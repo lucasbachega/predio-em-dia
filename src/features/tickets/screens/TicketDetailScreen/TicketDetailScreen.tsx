@@ -3,7 +3,6 @@ import { StyleSheet, View } from 'react-native';
 
 import { useIsOnline } from '@/modules/connectivity/ConnectivityProvider';
 import { formatDateTime } from '@/modules/core/date';
-import { devLogger } from '@/modules/core/logger';
 import { formatCents } from '@/modules/core/money';
 import {
   Button,
@@ -23,7 +22,7 @@ import {
   type ScreenStatus,
 } from '@/components';
 
-import type { TicketDetailView, TicketResult } from '../../services';
+import type { TicketDetailView } from '../../services';
 import {
   canDelete,
   canRequestProfessional,
@@ -40,9 +39,18 @@ import {
   URGENCY_LABEL,
   URGENCY_TONE,
 } from '../../labels';
-import { syncErrorMessage, ticketErrorMessage, UNEXPECTED_SAVE_ERROR } from '../../messages';
+import { syncErrorMessage } from '../../messages';
 import { ResolveTicketDialog } from '../../components/ResolveTicketDialog';
-import { useTicket, useTicketService, useTicketSync } from '../../hooks/TicketsProvider';
+import { useTicket } from '../../hooks/TicketsProvider';
+import {
+  useDiscardChange,
+  useIsSavingTicket,
+  useRemoveTicket,
+  useReopenTicket,
+  useResolveTicket,
+  useRestoreTicket,
+  useRetrySync,
+} from '../../hooks/useTicketActions';
 
 const UNDO_SNACKBAR_MS = 6_000;
 
@@ -208,91 +216,41 @@ export function TicketDetailScreen({
   onViewOrder,
 }: TicketDetailScreenProps): React.JSX.Element {
   const theme = useAppTheme();
-  const service = useTicketService();
-  const sync = useTicketSync();
   const feedback = useFeedback();
   const online = useIsOnline();
   const query = useTicket(id);
   const [dialog, setDialog] = useState<'none' | 'resolve' | 'delete' | 'discard'>('none');
-  const [busy, setBusy] = useState(false);
+  const resolveTicket = useResolveTicket(id);
+  const reopenTicket = useReopenTicket(id);
+  const removeTicket = useRemoveTicket(id);
+  const restoreTicket = useRestoreTicket();
+  const retrySync = useRetrySync(id);
+  const discardChange = useDiscardChange(id);
+  const busy = useIsSavingTicket(id);
 
-  // Grava no aparelho e a tela já mostra o novo estado; só erro vira aviso.
-  const run = async (action: () => Promise<TicketResult>): Promise<boolean> => {
-    setBusy(true);
-    try {
-      const result = await action();
-      if (!result.ok) {
-        feedback.show({ message: ticketErrorMessage(result.error), tone: 'error' });
-        return false;
-      }
-      return true;
-    } catch (error) {
-      devLogger.error('Falha ao alterar chamado', error);
-      feedback.show({ message: UNEXPECTED_SAVE_ERROR, tone: 'error' });
-      return false;
-    } finally {
-      setBusy(false);
-    }
+  const close = () => {
+    setDialog('none');
   };
 
-  const resolve = async (values: ResolutionValues) => {
-    if (await run(() => service.resolve(id, values))) setDialog('none');
-  };
+  const resolve = (values: ResolutionValues) =>
+    resolveTicket.mutateAsync(values).then(close, () => undefined);
 
-  const undo = async () => {
-    const result = await service.restore(id);
-    if (!result.ok) feedback.show({ message: ticketErrorMessage(result.error), tone: 'error' });
-  };
-
-  const remove = async () => {
-    setBusy(true);
-    try {
-      const result = await service.remove(id);
-      if (!result.ok) {
-        feedback.show({ message: ticketErrorMessage(result.error), tone: 'error' });
-        return;
-      }
-      setDialog('none');
-      onDeleted();
-      feedback.show({
-        message: 'Chamado excluído',
-        action: { label: 'Desfazer', onPress: () => void undo() },
-        durationMs: UNDO_SNACKBAR_MS,
-      });
-    } catch (error) {
-      devLogger.error('Falha ao excluir chamado', error);
-      feedback.show({ message: UNEXPECTED_SAVE_ERROR, tone: 'error' });
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const retrySync = async () => {
-    setBusy(true);
-    try {
-      await sync.retry(id);
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const discard = async () => {
-    setBusy(true);
-    try {
-      const result = await sync.discard(id);
-      setDialog('none');
-      if (result.ok) feedback.show({ message: 'Alteração descartada', tone: 'success' });
-      else
+  const remove = () => {
+    removeTicket.mutate(undefined, {
+      onSuccess: () => {
+        close();
+        onDeleted();
         feedback.show({
-          message:
-            result.error === 'offline'
-              ? 'Sem internet. Conecte-se para descartar a alteração.'
-              : 'Não foi possível completar agora. Tente de novo.',
-          tone: 'error',
+          message: 'Chamado excluído',
+          action: { label: 'Desfazer', onPress: () => void restoreTicket(id) },
+          durationMs: UNDO_SNACKBAR_MS,
         });
-    } finally {
-      setBusy(false);
-    }
+      },
+    });
+  };
+
+  const discard = () => {
+    discardChange.mutate(undefined, { onSettled: close });
   };
 
   const view = query.data ?? null;
@@ -341,7 +299,9 @@ export function TicketDetailScreen({
               <SyncFailure
                 view={view}
                 busy={busy}
-                onRetry={() => void retrySync()}
+                onRetry={() => {
+                  retrySync.mutate();
+                }}
                 onDiscard={() => {
                   setDialog('discard');
                 }}
@@ -377,7 +337,9 @@ export function TicketDetailScreen({
                   fullWidth
                   variant="secondary"
                   disabled={busy}
-                  onPress={() => void run(() => service.reopen(id))}
+                  onPress={() => {
+                    reopenTicket.mutate();
+                  }}
                   testID="ticket-reopen"
                 />
               ) : null}
@@ -417,7 +379,7 @@ export function TicketDetailScreen({
         confirmLabel="Excluir"
         destructive
         loading={busy}
-        onConfirm={() => void remove()}
+        onConfirm={remove}
         onCancel={() => {
           setDialog('none');
         }}
@@ -430,7 +392,7 @@ export function TicketDetailScreen({
         destructive
         loading={busy}
         testID="confirm-discard"
-        onConfirm={() => void discard()}
+        onConfirm={discard}
         onCancel={() => {
           setDialog('none');
         }}

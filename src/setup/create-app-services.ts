@@ -1,9 +1,11 @@
-import { QueryClient } from '@tanstack/react-query';
+import type { QueryClient } from '@tanstack/react-query';
 import { randomUUID } from 'expo-crypto';
 import { AppState } from 'react-native';
 
 import { createChangeBus, type ChangeBus } from '@/modules/core/change-bus';
 import type { ConnectivityMonitor } from '@/modules/connectivity';
+
+import { connectQueryToDevice, createQueryClient } from './query-client';
 import { readRuntimeConfig } from '@/modules/core/env';
 import { devLogger } from '@/modules/core/logger';
 import {
@@ -64,9 +66,7 @@ export function createAppServices(): AppServices {
   const config = readRuntimeConfig();
   const sessionStorage = createDeviceSessionStorage();
   const supabase = createSupabase(config, sessionStorage);
-  const queryClient = new QueryClient({
-    defaultOptions: { queries: { retry: 1, staleTime: 30_000 } },
-  });
+  const queryClient = createQueryClient();
   const changes = createChangeBus();
   const localData = createLocalDatabase({
     connect: () => openExpoSqlite(LOCAL_DATABASE_NAME),
@@ -74,6 +74,7 @@ export function createAppServices(): AppServices {
     now: Date.now,
   });
   const connectivity = createNetInfoConnectivity();
+  connectQueryToDevice(connectivity);
   const transport = createSupabaseSyncTransport(supabase);
   const ordersGateway = createSupabaseOrdersGateway(supabase);
   let activeSync: SyncEngine | null = null;

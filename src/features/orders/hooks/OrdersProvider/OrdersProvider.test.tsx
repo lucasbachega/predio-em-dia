@@ -7,7 +7,9 @@ import type { OrderService } from '../../services';
 import { OrdersProvider, useOrderService, useProfessionals } from './OrdersProvider';
 
 function wrapperWith(service: OrderService) {
-  const client = new QueryClient({ defaultOptions: { queries: { gcTime: Infinity } } });
+  const client = new QueryClient({
+    defaultOptions: { queries: { gcTime: Infinity }, mutations: { gcTime: Infinity } },
+  });
   return function Wrapper({ children }: { readonly children: ReactNode }) {
     return (
       <QueryClientProvider client={client}>
