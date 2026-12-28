@@ -2,6 +2,8 @@
 module.exports = {
   preset: 'jest-expo',
   roots: ['<rootDir>/src', '<rootDir>/tests'],
+  // Os testes ficam todos em tests/, separados do código.
+  testMatch: ['<rootDir>/tests/**/*.test.{ts,tsx}'],
   // Reanimated e Worklets não têm a parte nativa no Jest; o resolver oficial usa a versão JS.
   resolver: 'react-native-reanimated/jest/resolver',
   moduleNameMapper: {
