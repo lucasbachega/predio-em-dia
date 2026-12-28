@@ -90,7 +90,7 @@ describe('resolveTicket', () => {
 });
 
 describe('reopenTicket', () => {
-  it('volta para aberto e limpa a resolução (RN10)', () => {
+  it('volta para aberto e limpa a resolução', () => {
     const resolved = aTicket({
       status: 'resolved',
       resolvedAt: NOW,
@@ -127,7 +127,7 @@ describe('deleteTicket e restoreTicket', () => {
     if (deleted.ok) expect(restoreTicket(deleted.value, NOW).deletedAt).toBeNull();
   });
 
-  it('não exclui chamado em andamento (RN11) nem já excluído', () => {
+  it('não exclui chamado em andamento nem já excluído', () => {
     expect(deleteTicket(aTicket({ status: 'in_progress' }), NOW)).toEqual({
       ok: false,
       error: 'ticket_in_progress',

@@ -1,4 +1,4 @@
-import { fireEvent, screen, within } from '@testing-library/react-native';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react-native';
 
 import { PROFESSIONALS } from '../../../../tests/fakes/orders-gateway';
 import { renderWithTickets } from '../../../../tests/render-tickets';
@@ -110,8 +110,9 @@ describe('RequestServiceScreen', () => {
     await fireEvent.changeText(screen.getByLabelText('Observação (opcional)'), 'Portaria às 8h');
     await fireEvent.press(screen.getByRole('button', { name: 'Confirmar pedido' }));
 
-    expect(await screen.findByText(/^Pedido enviado\. Protocolo PD-/)).toBeOnTheScreen();
-    expect(onDone).toHaveBeenCalledTimes(1);
+    await waitFor(() => {
+      expect(onDone).toHaveBeenCalledTimes(1);
+    });
     expect([...fakeOrders.orders.values()]).toEqual([
       expect.objectContaining({
         ticketId: ticket.id,
@@ -184,9 +185,7 @@ describe('OrderSummaryScreen', () => {
     const dialog = await screen.findByTestId('confirm-cancel-order');
     await fireEvent.press(within(dialog).getByRole('button', { name: 'Cancelar pedido' }));
 
-    expect(
-      await screen.findByText('Pedido cancelado. O chamado voltou para aberto.'),
-    ).toBeOnTheScreen();
+    expect(await screen.findByText('Pedido cancelado')).toBeOnTheScreen();
     expect(onCancelled).toHaveBeenCalledTimes(1);
     expect((await harness.service.get(ticket.id))?.ticket.status).toBe('open');
   });

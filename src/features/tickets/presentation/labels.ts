@@ -56,7 +56,10 @@ export const TAB_LABEL: Readonly<Record<TicketStatus, string>> = {
 };
 
 export const EMPTY_TAB: Readonly<Record<TicketStatus, EmptyStateProps>> = {
-  open: { title: 'Nenhum chamado aberto. Tudo em dia!' },
+  open: {
+    title: 'Tudo em dia',
+    message: 'Nenhum chamado aberto.',
+  },
   in_progress: {
     title: 'Nenhum chamado em andamento',
     message: 'Quando você chamar um profissional, o chamado aparece aqui.',

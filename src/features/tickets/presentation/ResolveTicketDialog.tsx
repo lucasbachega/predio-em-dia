@@ -1,8 +1,9 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { View } from 'react-native';
 
-import { Dialog, FormTextField, useAppTheme } from '@/ui';
+import { Dialog, FormTextField, useAppTheme, type TextFieldHandle } from '@/ui';
 
 import { resolutionFormSchema, type ResolutionInput, type ResolutionValues } from '../domain';
 
@@ -27,6 +28,7 @@ export function ResolveTicketDialog({
     defaultValues: { cost: '', note: '' },
   });
   const submitting = formState.isSubmitting;
+  const noteRef = useRef<TextFieldHandle>(null);
 
   const close = () => {
     reset();
@@ -62,11 +64,14 @@ export function ResolveTicketDialog({
           placeholder="Ex.: 150,00"
           keyboard="decimal"
           helperText="Em reais"
+          returnKey="next"
+          onSubmitEditing={() => noteRef.current?.focus()}
           testID="resolve-cost"
         />
         <FormTextField
           control={control}
           name="note"
+          ref={noteRef}
           label="Observação (opcional)"
           multiline
           maxLength={300}

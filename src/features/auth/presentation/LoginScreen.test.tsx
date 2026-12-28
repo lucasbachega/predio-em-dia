@@ -57,7 +57,7 @@ describe('LoginScreen', () => {
       connectivity: createFakeConnectivity(false),
     });
 
-    expect(screen.getByText('Sem internet. Conecte-se para entrar.')).toBeOnTheScreen();
+    expect(screen.getByText('Sem internet')).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Entrar' })).toBeDisabled();
   });
 });

@@ -16,7 +16,6 @@ export function NewTicketScreen({ onDone }: { readonly onDone: () => void }): Re
   const create = async (values: TicketFormValues) => {
     try {
       await service.create(values);
-      feedback.show({ message: 'Chamado criado', tone: 'success' });
       onDone();
     } catch (error) {
       devLogger.error('Falha ao criar chamado', error);

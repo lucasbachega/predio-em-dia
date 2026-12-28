@@ -91,7 +91,7 @@ export function createTicketService({
   const enqueue = (tx: SqlRunner, id: TicketId, baseVersion: number | null, op: Op) =>
     outbox.enqueue(tx, { entity: TICKET_ENTITY, entityId: id, baseVersion, ...op });
 
-  // Chamado e operação na fila são gravados na mesma transação (invariante I1).
+  // Chamado e operação na fila são gravados na mesma transação.
   async function change(
     id: TicketId,
     apply: (stored: StoredTicket, tx: SqlRunner) => Change | Promise<Change>,

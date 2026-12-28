@@ -10,7 +10,7 @@ describe('TicketListScreen', () => {
     const onCreate = jest.fn();
     await renderWithTickets(<TicketListScreen onOpen={jest.fn()} onCreate={onCreate} />);
 
-    expect(await screen.findByText('Nenhum chamado aberto. Tudo em dia!')).toBeOnTheScreen();
+    expect(await screen.findByText('Tudo em dia')).toBeOnTheScreen();
     const empty = screen.getByTestId('empty-state');
     await fireEvent.press(within(empty).getByRole('button', { name: 'Novo chamado' }));
 
@@ -56,14 +56,14 @@ describe('TicketListScreen', () => {
     const { harness } = await renderWithTickets(
       <TicketListScreen onOpen={jest.fn()} onCreate={jest.fn()} />,
     );
-    await screen.findByText('Nenhum chamado aberto. Tudo em dia!');
+    await screen.findByText('Tudo em dia');
 
     await harness.service.create({ ...TICKET_FORM, title: 'Interfone mudo' });
 
     expect(await screen.findByText('Interfone mudo')).toBeOnTheScreen();
   });
 
-  it('offline mostra o aviso e a lista continua funcionando', async () => {
+  it('offline mostra o ícone de sem internet e a lista continua funcionando', async () => {
     const harness = await createTicketsHarness();
     await harness.service.create(TICKET_FORM);
     await renderWithTickets(<TicketListScreen onOpen={jest.fn()} onCreate={jest.fn()} />, {
@@ -71,7 +71,7 @@ describe('TicketListScreen', () => {
       online: false,
     });
 
-    expect(screen.getByTestId('offline-banner')).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Sem internet' })).toBeOnTheScreen();
     expect(await screen.findByText(TICKET_FORM.title)).toBeOnTheScreen();
   });
 
@@ -88,7 +88,7 @@ describe('TicketListScreen', () => {
     expect(screen.getByRole('button', { name: 'Tentar de novo' })).toBeOnTheScreen();
   });
 
-  it('mostra o que aguarda conexão e, ao puxar para atualizar online, envia e limpa o aviso', async () => {
+  it('marca o que aguarda conexão e, ao puxar para atualizar online, envia e limpa a marca', async () => {
     const { harness } = await renderWithTickets(
       <TicketListScreen onOpen={jest.fn()} onCreate={jest.fn()} />,
       { online: false },
@@ -96,10 +96,8 @@ describe('TicketListScreen', () => {
     await harness.service.create(TICKET_FORM);
     await harness.engine.syncNow();
 
-    expect(
-      await screen.findByText('1 alteração para enviar quando a internet voltar'),
-    ).toBeOnTheScreen();
-    expect(screen.getByLabelText(/pendente de envio$/)).toBeOnTheScreen();
+    expect(await screen.findByLabelText(/pendente de envio$/)).toBeOnTheScreen();
+    expect(screen.getByLabelText('Envio: Pendente')).toBeOnTheScreen();
 
     harness.connectivity.set(true);
     const list = screen.getByTestId('ticket-list-scroll');
@@ -109,7 +107,7 @@ describe('TicketListScreen', () => {
       ).props.onRefresh();
     });
 
-    expect(screen.queryByTestId('sync-status')).toBeNull();
+    expect(screen.queryByTestId('sync-alert')).toBeNull();
     expect(
       await screen.findByLabelText('Portão da garagem travando, Garagem, urgência alta'),
     ).toBeOnTheScreen();

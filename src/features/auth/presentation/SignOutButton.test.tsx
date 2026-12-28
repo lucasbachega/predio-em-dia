@@ -21,13 +21,27 @@ describe('SignOutButton', () => {
 
     expect(
       await screen.findByText(
-        'Você tem 2 alterações que ainda não foram enviadas. Se sair agora, elas se perdem.',
+        'Você entrou como sindica@predio.dev. Você tem 2 alterações que ainda não foram enviadas. Se sair agora, elas se perdem.',
       ),
     ).toBeOnTheScreen();
     expect(service.signOut).not.toHaveBeenCalled();
 
     await fireEvent.press(screen.getByRole('button', { name: 'Sair' }));
     expect(service.signOut).toHaveBeenCalledTimes(1);
+  });
+
+  it('como avatar mostra a inicial e o e-mail da conta', async () => {
+    const service = createFakeAuthService({ getSession: () => Promise.resolve(SESSION) });
+    await renderWithAuth(<SignOutButton appearance="avatar" />, {
+      service,
+      connectivity: createFakeConnectivity(),
+    });
+
+    const avatar = await screen.findByRole('button', { name: 'Sua conta' });
+    expect(screen.getByText('S')).toBeOnTheScreen();
+    await fireEvent.press(avatar);
+
+    expect(await screen.findByText(/^Você entrou como sindica@predio\.dev\./)).toBeOnTheScreen();
   });
 
   it('cancelar não sai', async () => {

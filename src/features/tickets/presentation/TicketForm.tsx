@@ -1,8 +1,17 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useRef } from 'react';
 import { useController, useForm, type Control } from 'react-hook-form';
 import { View } from 'react-native';
 
-import { Button, FormSelectField, FormTextField, SegmentedControl, Text, useAppTheme } from '@/ui';
+import {
+  Button,
+  FormSelectField,
+  FormTextField,
+  SegmentedControl,
+  Text,
+  useAppTheme,
+  type TextFieldHandle,
+} from '@/ui';
 
 import {
   ticketFormSchema,
@@ -21,8 +30,10 @@ function UrgencyField({
   const theme = useAppTheme();
   const { field } = useController({ control, name: 'urgency' });
   return (
-    <View style={{ gap: theme.spacing.xs }}>
-      <Text variant="label">Urgência</Text>
+    <View style={{ gap: theme.spacing.sm }}>
+      <Text variant="label" tone="muted">
+        Urgência
+      </Text>
       <SegmentedControl<TicketUrgency>
         value={field.value}
         options={URGENCY_OPTIONS}
@@ -56,15 +67,18 @@ export function TicketForm({
     },
   });
   const submitting = formState.isSubmitting;
+  const locationRef = useRef<TextFieldHandle>(null);
 
   return (
-    <View style={{ gap: theme.spacing.md }}>
+    <View style={{ gap: theme.spacing.lg }}>
       <FormTextField
         control={control}
         name="title"
         label="Título"
         maxLength={80}
         disabled={submitting}
+        returnKey="next"
+        onSubmitEditing={() => locationRef.current?.focus()}
         testID="ticket-title"
       />
       <FormTextField
@@ -74,6 +88,8 @@ export function TicketForm({
         placeholder="Ex.: Garagem, vaga 12"
         maxLength={60}
         disabled={submitting}
+        ref={locationRef}
+        returnKey="done"
         testID="ticket-location"
       />
       <FormSelectField
@@ -94,16 +110,18 @@ export function TicketForm({
         disabled={submitting}
         testID="ticket-description"
       />
-      <Button
-        label={submitLabel}
-        icon="check"
-        size="lg"
-        fullWidth
-        loading={submitting}
-        disabled={submitting}
-        onPress={() => void handleSubmit(onSubmit)()}
-        testID="ticket-submit"
-      />
+      <View style={{ marginTop: theme.spacing.sm }}>
+        <Button
+          label={submitLabel}
+          icon="check"
+          size="lg"
+          fullWidth
+          loading={submitting}
+          disabled={submitting}
+          onPress={() => void handleSubmit(onSubmit)()}
+          testID="ticket-submit"
+        />
+      </View>
     </View>
   );
 }

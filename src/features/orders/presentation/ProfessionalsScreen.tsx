@@ -73,6 +73,7 @@ export function ProfessionalsScreen({
             data={visible}
             keyExtractor={(professional) => professional.id}
             keyboardShouldPersistTaps="handled"
+            keyboardDismissMode="on-drag"
             contentContainerStyle={{
               paddingHorizontal: theme.spacing.lg,
               paddingBottom: theme.spacing.xl,

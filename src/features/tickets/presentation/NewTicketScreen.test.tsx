@@ -1,4 +1,4 @@
-import { fireEvent, screen } from '@testing-library/react-native';
+import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 
 import { renderWithTickets } from '../../../../tests/render-tickets';
 
@@ -18,7 +18,7 @@ describe('NewTicketScreen', () => {
     expect(onDone).not.toHaveBeenCalled();
   });
 
-  it('salva no aparelho, mesmo offline, e volta com a confirmação', async () => {
+  it('salva no aparelho, mesmo offline, e volta para a lista', async () => {
     const onDone = jest.fn();
     const { harness } = await renderWithTickets(<NewTicketScreen onDone={onDone} />, {
       online: false,
@@ -33,8 +33,9 @@ describe('NewTicketScreen', () => {
     await fireEvent.press(screen.getByLabelText('Alta'));
     await fireEvent.press(screen.getByRole('button', { name: 'Salvar chamado' }));
 
-    expect(await screen.findByText('Chamado criado')).toBeOnTheScreen();
-    expect(onDone).toHaveBeenCalledTimes(1);
+    await waitFor(() => {
+      expect(onDone).toHaveBeenCalledTimes(1);
+    });
     const [view] = await harness.service.list();
     expect(view).toMatchObject({
       ticket: {

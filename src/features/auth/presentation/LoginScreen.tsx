@@ -1,10 +1,19 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { StyleSheet, View } from 'react-native';
 
 import { useIsOnline } from '@/core/ConnectivityProvider';
-import { Button, FormTextField, Icon, OfflineBanner, Screen, Text, useAppTheme } from '@/ui';
+import {
+  Button,
+  FormTextField,
+  Icon,
+  OfflineBanner,
+  Screen,
+  Text,
+  useAppTheme,
+  type TextFieldHandle,
+} from '@/ui';
 
 import { credentialsSchema, type Credentials, type CredentialsInput } from '../domain';
 
@@ -16,6 +25,7 @@ export function LoginScreen(): React.JSX.Element {
   const online = useIsOnline();
   const { signIn } = useAuth();
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const passwordRef = useRef<TextFieldHandle>(null);
   const { control, handleSubmit, formState } = useForm<CredentialsInput, unknown, Credentials>({
     resolver: zodResolver(credentialsSchema),
     defaultValues: { email: '', password: '' },
@@ -28,11 +38,17 @@ export function LoginScreen(): React.JSX.Element {
   });
 
   return (
-    <Screen
-      scrollable
-      banner={<OfflineBanner visible={!online} message="Sem internet. Conecte-se para entrar." />}
-    >
-      <View style={[styles.header, { gap: theme.spacing.md, marginVertical: theme.spacing.xxl }]}>
+    <Screen scrollable banner={<OfflineBanner visible={!online} />}>
+      <View
+        style={[
+          styles.header,
+          {
+            gap: theme.spacing.lg,
+            marginTop: theme.spacing.xxl * 2,
+            marginBottom: theme.spacing.xxl,
+          },
+        ]}
+      >
         <View
           style={[
             styles.mark,
@@ -43,7 +59,7 @@ export function LoginScreen(): React.JSX.Element {
         </View>
         <View style={{ gap: theme.spacing.xs }}>
           <Text variant="headline">Prédio em Dia</Text>
-          <Text tone="muted">Os consertos do prédio numa lista só, mesmo sem sinal.</Text>
+          <Text tone="muted">Os consertos do prédio numa lista só.</Text>
         </View>
       </View>
 
@@ -54,6 +70,8 @@ export function LoginScreen(): React.JSX.Element {
         keyboard="email"
         autoCapitalize="none"
         autoComplete="email"
+        returnKey="next"
+        onSubmitEditing={() => passwordRef.current?.focus()}
         testID="login-email"
       />
       <FormTextField
@@ -63,6 +81,9 @@ export function LoginScreen(): React.JSX.Element {
         secure
         autoCapitalize="none"
         autoComplete="password"
+        ref={passwordRef}
+        returnKey="go"
+        onSubmitEditing={() => void onSubmit()}
         testID="login-password"
       />
 
@@ -72,16 +93,18 @@ export function LoginScreen(): React.JSX.Element {
         </View>
       )}
 
-      <Button
-        label="Entrar"
-        size="lg"
-        fullWidth
-        onPress={() => void onSubmit()}
-        loading={formState.isSubmitting}
-        disabled={!online}
-        accessibilityHint={online ? undefined : 'Precisa de internet'}
-        testID="login-submit"
-      />
+      <View style={{ marginTop: theme.spacing.sm }}>
+        <Button
+          label="Entrar"
+          size="lg"
+          fullWidth
+          onPress={() => void onSubmit()}
+          loading={formState.isSubmitting}
+          disabled={!online}
+          accessibilityHint={online ? undefined : 'Precisa de internet'}
+          testID="login-submit"
+        />
+      </View>
     </Screen>
   );
 }

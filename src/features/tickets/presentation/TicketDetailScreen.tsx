@@ -9,6 +9,7 @@ import {
   Button,
   ConfirmDialog,
   Icon,
+  IconButton,
   InfoRow,
   Section,
   OfflineBanner,
@@ -170,6 +171,8 @@ function ProfessionalAction({
       <Button
         label="Ver pedido"
         icon="professional"
+        size="lg"
+        fullWidth
         onPress={onViewOrder}
         testID="ticket-view-order"
       />
@@ -178,21 +181,16 @@ function ProfessionalAction({
   if (ticket.status !== 'open' || onRequestProfessional === undefined) return null;
   const allowed = canRequestProfessional(ticket, online);
   return (
-    <>
-      <Button
-        label="Chamar profissional"
-        icon="professional"
-        disabled={!allowed}
-        accessibilityHint={allowed ? undefined : 'Precisa de internet para chamar um profissional'}
-        onPress={onRequestProfessional}
-        testID="ticket-request-professional"
-      />
-      {allowed ? null : (
-        <Text variant="caption" tone="muted">
-          Precisa de internet para chamar um profissional.
-        </Text>
-      )}
-    </>
+    <Button
+      label="Chamar profissional"
+      icon="professional"
+      size="lg"
+      fullWidth
+      disabled={!allowed}
+      accessibilityHint={allowed ? undefined : 'Precisa de internet para chamar um profissional'}
+      onPress={onRequestProfessional}
+      testID="ticket-request-professional"
+    />
   );
 }
 
@@ -212,8 +210,8 @@ export function TicketDetailScreen({
   const [dialog, setDialog] = useState<'none' | 'resolve' | 'delete' | 'discard'>('none');
   const [busy, setBusy] = useState(false);
 
-  // Toda ação local: grava no aparelho na hora e o resultado aparece sem esperar a rede.
-  const run = async (action: () => Promise<TicketResult>, success: string): Promise<boolean> => {
+  // Grava no aparelho e a tela já mostra o novo estado; só erro vira aviso.
+  const run = async (action: () => Promise<TicketResult>): Promise<boolean> => {
     setBusy(true);
     try {
       const result = await action();
@@ -221,7 +219,6 @@ export function TicketDetailScreen({
         feedback.show({ message: ticketErrorMessage(result.error), tone: 'error' });
         return false;
       }
-      feedback.show({ message: success, tone: 'success' });
       return true;
     } catch (error) {
       devLogger.error('Falha ao alterar chamado', error);
@@ -233,7 +230,7 @@ export function TicketDetailScreen({
   };
 
   const resolve = async (values: ResolutionValues) => {
-    if (await run(() => service.resolve(id, values), 'Chamado resolvido')) setDialog('none');
+    if (await run(() => service.resolve(id, values))) setDialog('none');
   };
 
   const undo = async () => {
@@ -306,9 +303,20 @@ export function TicketDetailScreen({
         }}
       >
         {view === null ? null : (
-          <View style={{ gap: theme.spacing.lg }}>
-            <View style={{ gap: theme.spacing.sm }}>
-              <Text variant="headline">{view.ticket.title}</Text>
+          <View style={{ gap: theme.spacing.xl }}>
+            <View style={{ gap: theme.spacing.md }}>
+              <View style={[styles.titleRow, { gap: theme.spacing.md }]}>
+                <View style={styles.flex}>
+                  <Text variant="headline">{view.ticket.title}</Text>
+                </View>
+                <IconButton
+                  icon="edit"
+                  label="Editar chamado"
+                  disabled={busy}
+                  onPress={onEdit}
+                  testID="ticket-edit"
+                />
+              </View>
               <View style={[styles.row, { gap: theme.spacing.sm }]}>
                 <Tag
                   label={STATUS_LABEL[view.ticket.status]}
@@ -334,10 +342,7 @@ export function TicketDetailScreen({
               />
             ) : null}
 
-            <Details ticket={view.ticket} />
-            <Resolution ticket={view.ticket} />
-
-            <View style={{ gap: theme.spacing.sm, marginTop: theme.spacing.xs }}>
+            <View style={{ gap: theme.spacing.sm }}>
               <ProfessionalAction
                 ticket={view.ticket}
                 online={online}
@@ -348,7 +353,9 @@ export function TicketDetailScreen({
                 <Button
                   label="Marcar como resolvido"
                   icon="check"
-                  variant={view.ticket.status === 'open' ? 'secondary' : 'primary'}
+                  size="lg"
+                  fullWidth
+                  variant="secondary"
                   disabled={busy}
                   onPress={() => {
                     setDialog('resolve');
@@ -360,39 +367,31 @@ export function TicketDetailScreen({
                 <Button
                   label="Reabrir chamado"
                   icon="retry"
+                  size="lg"
+                  fullWidth
                   variant="secondary"
                   disabled={busy}
-                  onPress={() => void run(() => service.reopen(id), 'Chamado reaberto')}
+                  onPress={() => void run(() => service.reopen(id))}
                   testID="ticket-reopen"
                 />
               ) : null}
-              <Button
-                label="Editar chamado"
-                icon="edit"
-                variant="secondary"
-                disabled={busy}
-                onPress={onEdit}
-                testID="ticket-edit"
-              />
+            </View>
+
+            <Details ticket={view.ticket} />
+            <Resolution ticket={view.ticket} />
+
+            {canDelete(view.ticket) ? (
               <Button
                 label="Excluir chamado"
                 icon="delete"
                 variant="destructive"
-                disabled={busy || !canDelete(view.ticket)}
-                accessibilityHint={
-                  canDelete(view.ticket) ? undefined : 'Para excluir, primeiro resolva o chamado'
-                }
+                disabled={busy}
                 onPress={() => {
                   setDialog('delete');
                 }}
                 testID="ticket-delete"
               />
-              {canDelete(view.ticket) ? null : (
-                <Text variant="caption" tone="muted" align="center">
-                  Para excluir, primeiro resolva o chamado.
-                </Text>
-              )}
-            </View>
+            ) : null}
           </View>
         )}
       </ScreenState>
@@ -436,4 +435,6 @@ export function TicketDetailScreen({
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap' },
+  titleRow: { flexDirection: 'row', alignItems: 'flex-start' },
+  flex: { flex: 1 },
 });

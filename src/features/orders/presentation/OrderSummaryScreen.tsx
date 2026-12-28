@@ -39,13 +39,25 @@ function Summary({ order }: { readonly order: OrderSummary }) {
           backgroundColor: theme.colors.primaryContainer,
         }}
       >
-        <Text variant="caption" tone="primary">
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm }}>
+          <Icon name="check" size={20} tone="primary" />
+          <Text variant="bodyStrong" tone="primary">
+            Pedido feito
+          </Text>
+        </View>
+        <Text variant="caption" tone="muted">
           Protocolo
         </Text>
         <Text variant="headline" selectable testID="order-protocol">
           {order.protocol}
         </Text>
-        <Tag label="Solicitado" tone="primary" accessibilityLabel="Status do pedido: solicitado" />
+        <View style={{ flexDirection: 'row', marginTop: theme.spacing.xs }}>
+          <Tag
+            label="Solicitado"
+            tone="primary"
+            accessibilityLabel="Status do pedido: solicitado"
+          />
+        </View>
       </View>
       <Section title="Pedido">
         <InfoRow
@@ -102,7 +114,7 @@ export function OrderSummaryScreen({
       setConfirming(false);
       await queryClient.invalidateQueries({ queryKey: orderKeys.active(ticket.id) });
       feedback.show({
-        message: 'Pedido cancelado. O chamado voltou para aberto.',
+        message: 'Pedido cancelado',
         tone: 'success',
       });
       onCancelled();

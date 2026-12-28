@@ -27,7 +27,6 @@ export function EditTicketScreen({ id, onDone }: EditTicketScreenProps): React.J
         feedback.show({ message: ticketErrorMessage(result.error), tone: 'error' });
         return;
       }
-      feedback.show({ message: 'Alterações salvas', tone: 'success' });
       onDone();
     } catch (error) {
       devLogger.error('Falha ao editar chamado', error);

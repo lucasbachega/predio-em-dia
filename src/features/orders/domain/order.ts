@@ -29,7 +29,7 @@ export interface OrderSummary {
   readonly preferredDate: string;
   readonly preferredPeriod: PreferredPeriod;
   readonly notes: string | null;
-  // Preço de referência copiado no momento do pedido (RN08).
+  // Preço de referência copiado no momento do pedido.
   readonly priceFromCents: number;
   readonly createdAt: string;
   readonly professional: {

@@ -1,6 +1,6 @@
 import type { Ticket, TicketStatus } from './ticket';
 
-// "in_progress" só é alcançado pelo pedido ao Gisul (RN04), nunca por uma ação manual.
+// "in_progress" só é alcançado pelo pedido ao Gisul, nunca por uma ação manual.
 const MANUAL_TRANSITIONS: Readonly<Record<TicketStatus, readonly TicketStatus[]>> = {
   open: ['resolved'],
   in_progress: ['resolved'],

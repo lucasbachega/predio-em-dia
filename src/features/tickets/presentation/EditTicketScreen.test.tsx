@@ -1,4 +1,4 @@
-import { fireEvent, screen } from '@testing-library/react-native';
+import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 
 import { renderWithTickets } from '../../../../tests/render-tickets';
 import { createTicketsHarness, TICKET_FORM } from '../../../../tests/support/tickets';
@@ -24,8 +24,9 @@ describe('EditTicketScreen', () => {
     await fireEvent.changeText(title, 'Portão travando de novo');
     await fireEvent.press(screen.getByRole('button', { name: 'Salvar alterações' }));
 
-    expect(await screen.findByText('Alterações salvas')).toBeOnTheScreen();
-    expect(onDone).toHaveBeenCalledTimes(1);
+    await waitFor(() => {
+      expect(onDone).toHaveBeenCalledTimes(1);
+    });
     expect((await harness.outbox.list(harness.db)).map((op) => op.payload)).toEqual([
       { title: 'Portão travando de novo' },
     ]);

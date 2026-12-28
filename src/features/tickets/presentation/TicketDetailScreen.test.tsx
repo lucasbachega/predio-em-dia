@@ -1,4 +1,4 @@
-import { fireEvent, screen, within } from '@testing-library/react-native';
+import { act, fireEvent, screen, within } from '@testing-library/react-native';
 
 import { renderWithTickets } from '../../../../tests/render-tickets';
 import { createSyncHarness } from '../../../../tests/support/sync';
@@ -92,7 +92,7 @@ describe('TicketDetailScreen', () => {
     expect(onEdit).toHaveBeenCalledTimes(1);
   });
 
-  it('em andamento não pode ser excluído e explica o motivo', async () => {
+  it('em andamento não oferece excluir', async () => {
     const harness = await createTicketsHarness();
     const ticket = await harness.service.create(TICKET_FORM);
     await harness.db.run(
@@ -104,8 +104,7 @@ describe('TicketDetailScreen', () => {
     );
 
     expect(await screen.findByText('Carlos Serralheiro')).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: 'Excluir chamado' })).toBeDisabled();
-    expect(screen.getByText('Para excluir, primeiro resolva o chamado.')).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Excluir chamado' })).toBeNull();
   });
 
   it('chamado inexistente mostra "não encontrado"', async () => {
@@ -173,7 +172,7 @@ describe('TicketDetailScreen', () => {
   });
 
   describe('chamar profissional', () => {
-    it('chamado aberto: online chama; offline fica desabilitado com o motivo', async () => {
+    it('chamado aberto: online chama; offline fica desabilitado', async () => {
       const harness = await createSyncHarness();
       const ticket = await harness.service.create(TICKET_FORM);
       const onRequestProfessional = jest.fn();
@@ -191,11 +190,10 @@ describe('TicketDetailScreen', () => {
       await fireEvent.press(await screen.findByRole('button', { name: 'Chamar profissional' }));
       expect(onRequestProfessional).toHaveBeenCalledTimes(1);
 
-      harness.connectivity.set(false);
-      expect(
-        await screen.findByText('Precisa de internet para chamar um profissional.'),
-      ).toBeOnTheScreen();
-      expect(screen.getByRole('button', { name: 'Chamar profissional' })).toBeDisabled();
+      await act(() => {
+        harness.connectivity.set(false);
+      });
+      expect(await screen.findByRole('button', { name: 'Chamar profissional' })).toBeDisabled();
     });
 
     it('chamado em andamento mostra "Ver pedido"', async () => {

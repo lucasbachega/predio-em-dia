@@ -69,7 +69,7 @@ export function resolveTicket(
   });
 }
 
-// Reabrir limpa a resolução (RN10); o servidor faz o mesmo ao receber status "open".
+// Reabrir limpa a resolução; o servidor faz o mesmo ao receber status "open".
 export function reopenTicket(ticket: Ticket, now: string): Result<TicketChange, RuleCode> {
   if (ticket.deletedAt !== null) return err('ticket_deleted');
   if (!canTransition(ticket.status, 'open')) return err('invalid_transition');

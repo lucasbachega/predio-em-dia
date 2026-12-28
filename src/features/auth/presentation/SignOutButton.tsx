@@ -1,21 +1,60 @@
 import { useState } from 'react';
+import { Pressable, StyleSheet } from 'react-native';
 
-import { Button, ConfirmDialog, useFeedback } from '@/ui';
+import { Button, ConfirmDialog, Text, useAppTheme, useFeedback } from '@/ui';
 
 import { useAuth } from './AuthProvider';
 import { signOutWarning } from './messages';
 
 type DialogState = { readonly open: false } | { readonly open: true; readonly pending: number };
 
+const HINT = 'Sai e apaga os chamados salvos neste celular';
+
+function initialOf(email: string): string {
+  return (email.trim().charAt(0) || '?').toLocaleUpperCase('pt-BR');
+}
+
+function Avatar({ email, onPress }: { readonly email: string; readonly onPress: () => void }) {
+  const theme = useAppTheme();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="Sua conta"
+      accessibilityHint={HINT}
+      onPress={onPress}
+      hitSlop={8}
+      style={({ pressed }) => [
+        styles.avatar,
+        {
+          backgroundColor: theme.colors.primaryContainer,
+          borderRadius: theme.radius.pill,
+          opacity: pressed ? 0.7 : 1,
+        },
+      ]}
+      testID="account-button"
+    >
+      <Text variant="title" tone="primary">
+        {initialOf(email)}
+      </Text>
+    </Pressable>
+  );
+}
+
+export interface SignOutButtonProps {
+  readonly label?: string;
+  // `avatar`: círculo com a inicial do e-mail, para o canto do cabeçalho.
+  readonly appearance?: 'button' | 'avatar';
+}
+
 export function SignOutButton({
   label = 'Sair da conta',
-}: {
-  readonly label?: string;
-}): React.JSX.Element {
-  const { signOut, pendingChangesCount } = useAuth();
+  appearance = 'button',
+}: SignOutButtonProps): React.JSX.Element {
+  const { state, signOut, pendingChangesCount } = useAuth();
   const feedback = useFeedback();
   const [dialog, setDialog] = useState<DialogState>({ open: false });
   const [busy, setBusy] = useState(false);
+  const email = state.status === 'signedIn' ? state.session.email : '';
 
   const askToSignOut = async () => {
     const pending = await pendingChangesCount();
@@ -34,19 +73,25 @@ export function SignOutButton({
     }
   };
 
+  const message = dialog.open ? signOutWarning(dialog.pending) : '';
+
   return (
     <>
-      <Button
-        label={label}
-        accessibilityHint="Sai e apaga os chamados salvos neste celular"
-        icon="logout"
-        variant="tertiary"
-        onPress={() => void askToSignOut()}
-      />
+      {appearance === 'avatar' ? (
+        <Avatar email={email} onPress={() => void askToSignOut()} />
+      ) : (
+        <Button
+          label={label}
+          accessibilityHint={HINT}
+          icon="logout"
+          variant="tertiary"
+          onPress={() => void askToSignOut()}
+        />
+      )}
       <ConfirmDialog
         visible={dialog.open}
         title="Sair da conta?"
-        message={dialog.open ? signOutWarning(dialog.pending) : ''}
+        message={email === '' ? message : `Você entrou como ${email}. ${message}`}
         confirmLabel="Sair"
         destructive={dialog.open && dialog.pending > 0}
         loading={busy}
@@ -58,3 +103,7 @@ export function SignOutButton({
     </>
   );
 }
+
+const styles = StyleSheet.create({
+  avatar: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
+});

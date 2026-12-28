@@ -1,5 +1,6 @@
 import { useRouter } from 'expo-router';
 
+import { SignOutButton } from '@/features/auth';
 import { TicketListScreen } from '@/features/tickets';
 
 export default function TicketsRoute(): React.JSX.Element {
@@ -12,6 +13,7 @@ export default function TicketsRoute(): React.JSX.Element {
       onCreate={() => {
         router.push('/tickets/new');
       }}
+      headerRight={<SignOutButton appearance="avatar" />}
     />
   );
 }

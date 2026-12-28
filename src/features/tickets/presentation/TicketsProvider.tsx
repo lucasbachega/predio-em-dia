@@ -1,11 +1,20 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { createContext, useContext, useEffect, useSyncExternalStore, type ReactNode } from 'react';
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useSyncExternalStore,
+  type ReactNode,
+} from 'react';
 
 import type { ChangeBus } from '@/core/change-bus';
 import type { SyncStatus } from '@/sync';
 
 import { TICKET_ENTITY, type TicketService, type TicketSyncControls } from '../application';
 import type { TicketId } from '../domain';
+
+import { ticketKeys, withOptimisticCache } from './optimistic-service';
 
 interface TicketsContextValue {
   readonly service: TicketService;
@@ -14,11 +23,7 @@ interface TicketsContextValue {
 
 const TicketsContext = createContext<TicketsContextValue | null>(null);
 
-export const ticketKeys = {
-  all: ['tickets'] as const,
-  list: () => [...ticketKeys.all, 'list'] as const,
-  detail: (id: TicketId) => [...ticketKeys.all, 'detail', id] as const,
-};
+export { ticketKeys };
 
 // Dados locais: só mudam quando o serviço (ou a fila) avisa, e nunca dependem da rede.
 const LOCAL_QUERY = { staleTime: Infinity, networkMode: 'always', retry: false } as const;
@@ -35,6 +40,10 @@ export function TicketsProvider({
   readonly children: ReactNode;
 }): React.JSX.Element {
   const queryClient = useQueryClient();
+  const optimistic = useMemo(
+    () => withOptimisticCache(service, queryClient),
+    [service, queryClient],
+  );
 
   useEffect(
     () =>
@@ -44,7 +53,11 @@ export function TicketsProvider({
     [changes, queryClient],
   );
 
-  return <TicketsContext.Provider value={{ service, sync }}>{children}</TicketsContext.Provider>;
+  return (
+    <TicketsContext.Provider value={{ service: optimistic, sync }}>
+      {children}
+    </TicketsContext.Provider>
+  );
 }
 
 function useTicketsContext(): TicketsContextValue {

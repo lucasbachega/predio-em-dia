@@ -135,10 +135,6 @@ export function RequestServiceScreen({
         return;
       }
       await queryClient.invalidateQueries({ queryKey: orderKeys.active(ticket.id) });
-      feedback.show({
-        message: `Pedido enviado. Protocolo ${result.value.protocol}`,
-        tone: 'success',
-      });
       onDone();
     } catch (error) {
       devLogger.error('Falha ao pedir profissional', error);

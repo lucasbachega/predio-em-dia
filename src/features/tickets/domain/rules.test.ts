@@ -44,7 +44,7 @@ describe('canRequestProfessional', () => {
 });
 
 describe('canDelete', () => {
-  it('bloqueia chamado em andamento (RN11)', () => {
+  it('bloqueia chamado em andamento', () => {
     expect(canDelete(aTicket({ status: 'in_progress' }))).toBe(false);
   });
 
