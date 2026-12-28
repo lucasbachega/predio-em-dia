@@ -5,7 +5,7 @@ import {
 } from '@supabase/supabase-js';
 import { z } from 'zod';
 
-import type { KeyValueStore } from '@/modules/core/key-value-store';
+import type { KeyValueStore } from '@/lib/supabase';
 import { failure, success, type Result } from '@/utils/result';
 import { TIMED_OUT, withTimeout } from '@/utils/timeout';
 

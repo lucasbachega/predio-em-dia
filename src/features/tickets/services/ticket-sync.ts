@@ -1,5 +1,5 @@
 import type { Result } from '@/utils/result';
-import type { DiscardError, FlushError, SyncEngine, SyncStatus } from '@/modules/offline';
+import type { DiscardError, FlushError, SyncEngine, SyncStatus } from '@/lib/offline';
 
 import type { TicketCreateData } from '@contracts/ticket.ts';
 
@@ -18,7 +18,7 @@ export const TICKET_CREATE_KEYS: ReadonlySet<string> = new Set<keyof TicketCreat
 ]);
 
 // O que a feature de chamados (e o pedido, que parte de um chamado) usa da fila offline.
-// A fila em si é genérica e fica em modules/offline.
+// A fila em si é genérica e fica em lib/offline.
 export interface TicketSyncControls {
   readonly getStatus: () => SyncStatus;
   readonly subscribe: (listener: () => void) => () => void;

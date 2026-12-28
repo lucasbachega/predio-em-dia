@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { FlatList, RefreshControl, StyleSheet, View } from 'react-native';
 
-import { useIsOnline } from '@/modules/connectivity';
+import { useIsOnline } from '@/lib/network';
 import {
   ActivityBar,
   AnimatedItem,

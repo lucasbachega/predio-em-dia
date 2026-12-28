@@ -2,11 +2,11 @@ import { useQuery } from '@tanstack/react-query';
 import { useEffect, type ReactNode } from 'react';
 import { AppState } from 'react-native';
 
-import { devLogger } from '@/modules/core/logger';
+import { devLogger } from '@/lib/logger';
 import { useSession } from '@/features/auth';
 import { OrdersProvider } from '@/features/orders';
 import { syncNoticeMessage, TicketsProvider } from '@/features/tickets';
-import type { SyncEngine } from '@/modules/offline';
+import type { SyncEngine } from '@/lib/offline';
 import { ErrorState, Screen, ScreenState, useFeedback } from '@/components';
 
 import { useAppServices } from './AppProviders';

@@ -1,4 +1,4 @@
-import { MAX_ATTEMPTS, nextRetry } from '@/modules/offline/retry-policy';
+import { MAX_ATTEMPTS, nextRetry } from '@/lib/offline/retry-policy';
 
 describe('nextRetry', () => {
   it.each([

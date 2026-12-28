@@ -1,6 +1,6 @@
 import { DatabaseSync } from 'node:sqlite';
 
-import type { SqlExecutor, SqlRow, SqlRunner } from '@/modules/database';
+import type { SqlExecutor, SqlRow, SqlRunner } from '@/lib/database';
 
 // Mesmo SQLite do aparelho, rodando no Node: os testes de integração usam SQL e migrações reais.
 export function openNodeSqlite(): SqlExecutor & { readonly close: () => void } {

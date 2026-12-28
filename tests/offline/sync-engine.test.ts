@@ -2,7 +2,7 @@ import { aTicketRecord } from '@tests/factories/ticket';
 import type { TicketRecord } from '@contracts/ticket.ts';
 
 import type { TicketId } from '@/features/tickets/model/ticket';
-import { MAX_ATTEMPTS, type SyncNotice } from '@/modules/offline';
+import { MAX_ATTEMPTS, type SyncNotice } from '@/lib/offline';
 
 import { createSyncHarness, type SyncHarness } from '../support/sync';
 import { TICKET_FORM } from '../support/tickets';

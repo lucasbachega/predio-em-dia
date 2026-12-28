@@ -1,6 +1,6 @@
 import { TicketPatch, TicketRecord } from '@contracts/ticket.ts';
 
-import type { SyncEntityAdapter } from '@/modules/offline';
+import type { SyncEntityAdapter } from '@/lib/offline';
 
 import { TICKET_ENTITY } from '../services/ticket-sync';
 import type { TicketRepository } from '../services/ports';

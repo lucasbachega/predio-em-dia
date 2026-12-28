@@ -1,9 +1,9 @@
-import { createLocalDatabase, type SqlExecutor } from '@/modules/database';
+import { createLocalDatabase, type SqlExecutor } from '@/lib/database';
 
 import { openNodeSqlite } from '@tests/support/node-sqlite';
 
-import { syncLocalModule } from '@/modules/offline/sync-local-module';
-import { createOutboxStore } from '@/modules/offline/outbox-store';
+import { syncLocalModule } from '@/lib/offline/sync-local-module';
+import { createOutboxStore } from '@/lib/offline/outbox-store';
 
 const ENTITY = 'ticket';
 const A = 'a0000000-0000-4000-8000-000000000001';

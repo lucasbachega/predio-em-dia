@@ -1,4 +1,4 @@
-import type { SyncEngine } from '@/modules/offline';
+import type { SyncEngine } from '@/lib/offline';
 import { createUserSession, type UserSession } from '@/setup/user-session';
 
 import { createFakeConnectivity } from '../fakes/auth-service';

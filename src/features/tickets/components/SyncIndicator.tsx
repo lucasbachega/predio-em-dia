@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet } from 'react-native';
 
-import type { SyncStatus } from '@/modules/offline';
+import type { SyncStatus } from '@/lib/offline';
 import {
   Icon,
   useAppTheme,

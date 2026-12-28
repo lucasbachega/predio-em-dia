@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { View } from 'react-native';
 
-import { useIsOnline } from '@/modules/connectivity';
+import { useIsOnline } from '@/lib/network';
 import { formatDateTime } from '@/utils/date';
 import { formatCents } from '@/utils/money';
 import {

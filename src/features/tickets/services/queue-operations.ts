@@ -1,12 +1,12 @@
 import type { TicketCreateData, TicketPatch } from '@contracts/ticket.ts';
 
 import type { JsonObject } from '@/utils/json';
-import type { OperationKind } from '@/modules/offline';
+import type { OperationKind } from '@/lib/offline';
 
 import type { Ticket } from '../model/ticket';
 
 // Como cada mudança de chamado vira uma operação da fila offline. Só monta os dados:
-// quem grava é o ticket-store e quem envia para a API é a fila (modules/offline).
+// quem grava é o ticket-store e quem envia para a API é a fila (lib/offline).
 
 export interface QueueOperation {
   readonly kind: OperationKind;

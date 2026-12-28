@@ -1,6 +1,6 @@
 import { openDatabaseAsync, type SQLiteDatabase } from 'expo-sqlite';
 
-import type { SqlExecutor, SqlRow, SqlRunner } from './sql-executor';
+import type { SqlExecutor, SqlRow, SqlRunner } from './database';
 
 function runnerOf(db: SQLiteDatabase): SqlRunner {
   return {

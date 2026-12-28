@@ -1,4 +1,46 @@
-import type { SqlExecutor, SqlRunner } from './sql-executor';
+export type SqlValue = string | number | null;
+export type SqlParams = readonly SqlValue[];
+export type SqlRow = Readonly<Record<string, unknown>>;
+
+export interface SqlRunner {
+  readonly run: (sql: string, params?: SqlParams) => Promise<{ readonly changes: number }>;
+  readonly all: (sql: string, params?: SqlParams) => Promise<readonly SqlRow[]>;
+  readonly first: (sql: string, params?: SqlParams) => Promise<SqlRow | null>;
+  readonly exec: (sql: string) => Promise<void>;
+}
+
+// Toda escrita que precisa ser atômica (ex.: chamado + operação na fila) passa por transaction.
+export interface SqlExecutor extends SqlRunner {
+  readonly transaction: <T>(work: (transaction: SqlRunner) => Promise<T>) => Promise<T>;
+}
+
+function fail(key: string, expected: string): never {
+  throw new Error(`Coluna "${key}" não é ${expected}`);
+}
+
+export function readText(row: SqlRow, key: string): string {
+  const value = row[key];
+  return typeof value === 'string' ? value : fail(key, 'texto');
+}
+
+export function readNullableText(row: SqlRow, key: string): string | null {
+  const value = row[key];
+  if (value === null) return null;
+  return typeof value === 'string' ? value : fail(key, 'texto ou nulo');
+}
+
+export function readInt(row: SqlRow, key: string): number {
+  const value = row[key];
+  return typeof value === 'number' && Number.isInteger(value) ? value : fail(key, 'inteiro');
+}
+
+export function readNullableInt(row: SqlRow, key: string): number | null {
+  const value = row[key];
+  if (value === null) return null;
+  return typeof value === 'number' && Number.isInteger(value)
+    ? value
+    : fail(key, 'inteiro ou nulo');
+}
 
 export interface LocalMigration {
   readonly id: string;

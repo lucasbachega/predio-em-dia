@@ -1,7 +1,7 @@
 import { useQuery, type QueryClient } from '@tanstack/react-query';
 import { useSyncExternalStore } from 'react';
 
-import type { SyncStatus } from '@/modules/offline';
+import type { SyncStatus } from '@/lib/offline';
 
 import type { Ticket, TicketId } from '../model/ticket';
 import type { TicketDetailView, TicketView } from '../services/ticket-store';

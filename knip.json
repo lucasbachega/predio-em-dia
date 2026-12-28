@@ -2,7 +2,7 @@
   "$schema": "https://unpkg.com/knip@5/schema.json",
   "entry": ["src/app/**/*.tsx", "scripts/*.mjs"],
   "project": ["src/**/*.{ts,tsx}", "tests/**/*.{ts,tsx}"],
-  "ignore": ["src/modules/api/database.types.ts"],
+  "ignore": ["src/lib/database.types.ts"],
   "ignoreDependencies": ["@expo/vector-icons", "expo-font", "eslint-plugin-import"],
   "ignoreExportsUsedInFile": true
 }

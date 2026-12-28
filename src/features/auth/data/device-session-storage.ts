@@ -2,7 +2,7 @@ import { AESEncryptionKey, AESSealedData, aesDecryptAsync, aesEncryptAsync } fro
 import * as SecureStore from 'expo-secure-store';
 import Storage from 'expo-sqlite/kv-store';
 
-import type { KeyValueStore } from '@/modules/core/key-value-store';
+import type { KeyValueStore } from '@/lib/supabase';
 
 import { createEncryptedSessionStorage, type SessionCipher } from './encrypted-session-storage';
 

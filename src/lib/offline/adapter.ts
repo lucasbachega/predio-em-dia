@@ -1,5 +1,5 @@
 import type { JsonObject } from '@/utils/json';
-import type { SqlRunner } from '@/modules/database';
+import type { SqlRunner } from '@/lib/database';
 
 import type { OutboxOperation } from './types';
 

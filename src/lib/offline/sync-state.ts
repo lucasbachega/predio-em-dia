@@ -1,4 +1,4 @@
-import { readText, type SqlRunner } from '@/modules/database';
+import { readText, type SqlRunner } from '@/lib/database';
 
 // Cursor opaco do pull por entidade: só o transporte sabe o que tem dentro.
 export async function readCursor(db: SqlRunner, entity: string): Promise<string | null> {

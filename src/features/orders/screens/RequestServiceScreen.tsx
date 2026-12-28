@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useController, useForm, type Control } from 'react-hook-form';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
-import { useIsOnline } from '@/modules/connectivity';
+import { useIsOnline } from '@/lib/network';
 import { formatCents } from '@/utils/money';
 import {
   Button,

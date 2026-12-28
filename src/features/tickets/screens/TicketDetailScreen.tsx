@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { useIsOnline } from '@/modules/connectivity';
+import { useIsOnline } from '@/lib/network';
 import {
   Button,
   ConfirmDialog,

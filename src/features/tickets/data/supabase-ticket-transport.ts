@@ -9,9 +9,9 @@ import type {
   OutboxOperation,
   SyncTransport,
   TransportFailure,
-} from '@/modules/offline';
+} from '@/lib/offline';
 
-import type { AppSupabaseClient } from '@/modules/api/client';
+import type { AppSupabaseClient } from '@/lib/supabase';
 
 const PushCursor = z.object({ updatedAt: z.string(), id: z.uuid() });
 const Rows = z.array(z.unknown());

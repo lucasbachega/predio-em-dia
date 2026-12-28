@@ -1,7 +1,7 @@
 import { openNodeSqlite } from '@tests/support/node-sqlite';
 import { LOCAL_MODULES } from '@tests/support/tickets';
 
-import { createLocalDatabase, type LocalModule } from '@/modules/database/local-database';
+import { createLocalDatabase, type LocalModule } from '@/lib/database';
 
 const notes: LocalModule = {
   tables: ['notes'],

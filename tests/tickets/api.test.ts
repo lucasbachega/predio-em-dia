@@ -1,4 +1,4 @@
-import type { OutboxOperation } from '@/modules/offline';
+import type { OutboxOperation } from '@/lib/offline';
 
 import { createFakeSupabase, type FakeReply } from '@tests/fakes/supabase-fetch';
 

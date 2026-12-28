@@ -4,7 +4,7 @@ import type { ReactElement } from 'react';
 import { OrdersProvider } from '@/features/orders';
 import { TicketsProvider } from '@/features/tickets';
 
-import { bindOnlineManager } from '@/modules/connectivity';
+import { bindOnlineManager } from '@/lib/network';
 
 import { renderWithUi } from './render-ui';
 import { createSyncHarness, userServicesFor, type SyncHarness } from './support/sync';

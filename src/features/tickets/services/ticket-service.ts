@@ -1,6 +1,6 @@
-import type { ChangeBus } from '@/modules/core/change-bus';
-import type { SqlExecutor } from '@/modules/database';
-import type { OutboxStore } from '@/modules/offline';
+import type { ChangeBus } from '@/lib/change-bus';
+import type { SqlExecutor } from '@/lib/database';
+import type { OutboxStore } from '@/lib/offline';
 import { failure, success } from '@/utils/result';
 
 import {

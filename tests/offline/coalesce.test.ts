@@ -1,5 +1,5 @@
-import { coalesce } from '@/modules/offline/coalesce';
-import type { OutboxOperation } from '@/modules/offline/types';
+import { coalesce } from '@/lib/offline/coalesce';
+import type { OutboxOperation } from '@/lib/offline/types';
 
 const rules = { createKeys: new Set(['title', 'location']) };
 

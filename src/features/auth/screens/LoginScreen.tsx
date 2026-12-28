@@ -3,7 +3,7 @@ import { useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { StyleSheet, View } from 'react-native';
 
-import { useIsOnline } from '@/modules/connectivity';
+import { useIsOnline } from '@/lib/network';
 import {
   Button,
   FormTextField,

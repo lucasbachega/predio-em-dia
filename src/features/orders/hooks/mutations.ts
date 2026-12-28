@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { useFeedback } from '@/components';
-import { devLogger } from '@/modules/core/logger';
+import { devLogger } from '@/lib/logger';
 import { ServiceError, valueOrThrow } from '@/utils/result';
 
 import { orderErrorMessage } from '../messages';

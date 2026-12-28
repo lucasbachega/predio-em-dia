@@ -8,7 +8,7 @@ import type {
   OutboxOperation,
   SyncTransport,
   TransportFailure,
-} from '@/modules/offline';
+} from '@/lib/offline';
 
 type Injected = TransportFailure | 'lose_response';
 

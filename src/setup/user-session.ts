@@ -1,14 +1,14 @@
-import type { ChangeBus } from '@/modules/core/change-bus';
-import type { ConnectivityMonitor } from '@/modules/connectivity';
-import type { Logger } from '@/modules/core/logger';
-import type { SqlExecutor } from '@/modules/database';
+import type { ChangeBus } from '@/lib/change-bus';
+import type { ConnectivityMonitor } from '@/lib/network';
+import type { Logger } from '@/lib/logger';
+import type { SqlExecutor } from '@/lib/database';
 import {
   createSyncEngine,
   type OutboxStore,
   type SyncEngine,
   type SyncTransport,
   type Timers,
-} from '@/modules/offline';
+} from '@/lib/offline';
 import { createOrderService, type OrderService, type OrdersGateway } from '@/features/orders';
 import {
   createSqliteTicketRepository,

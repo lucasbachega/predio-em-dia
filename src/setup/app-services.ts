@@ -10,24 +10,28 @@ import {
   TICKET_ENTITY,
   ticketsLocalModule,
 } from '@/features/tickets';
-import { AUTH_STORAGE_KEY, createSupabase, type AppSupabaseClient } from '@/modules/api/client';
+import {
+  AUTH_STORAGE_KEY,
+  createSupabase,
+  readRuntimeConfig,
+  type AppSupabaseClient,
+} from '@/lib/supabase';
 import {
   bindFocusManager,
   bindOnlineManager,
+  createNetworkMonitor,
   type ConnectivityMonitor,
-} from '@/modules/connectivity';
-import { createNetInfoConnectivity } from '@/modules/connectivity/netinfo-connectivity';
-import { createChangeBus } from '@/modules/core/change-bus';
-import { readRuntimeConfig } from '@/modules/core/env';
-import { devLogger } from '@/modules/core/logger';
-import { createLocalDatabase } from '@/modules/database';
-import { openExpoSqlite } from '@/modules/database/expo-sqlite-executor';
-import { createOutboxStore, syncLocalModule } from '@/modules/offline';
+} from '@/lib/network';
+import { createChangeBus } from '@/lib/change-bus';
+import { devLogger } from '@/lib/logger';
+import { createLocalDatabase } from '@/lib/database';
+import { openExpoSqlite } from '@/lib/expo-sqlite';
+import { createOutboxStore, syncLocalModule } from '@/lib/offline';
 
 import { createQueryClient } from './query-client';
 import { createUserSession, type UserSession } from './user-session';
 
-// O único lugar que conhece as implementações concretas (Supabase, expo-sqlite, NetInfo).
+// O único lugar que conhece as implementações concretas (Supabase, expo-sqlite, expo-network).
 // Aqui fica o que vive o app inteiro; o que é de cada login fica em user-session.ts.
 
 export interface AppServices {
@@ -46,7 +50,7 @@ export function createAppServices(): AppServices {
   const sessionStorage = createDeviceSessionStorage();
   const supabase = createSupabase(config, sessionStorage);
   const queryClient = createQueryClient();
-  const connectivity = createNetInfoConnectivity();
+  const connectivity = createNetworkMonitor();
   const localData = createLocalDatabase({
     connect: () => openExpoSqlite(LOCAL_DATABASE_NAME),
     modules: [syncLocalModule, ticketsLocalModule],

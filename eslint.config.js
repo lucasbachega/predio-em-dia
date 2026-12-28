@@ -14,7 +14,7 @@ module.exports = defineConfig([
       'node_modules/*',
       'supabase/functions/**',
       'coverage/*',
-      'src/modules/api/database.types.ts',
+      'src/lib/database.types.ts',
     ],
   },
   {
@@ -62,17 +62,11 @@ module.exports = defineConfig([
           zones: [
             {
               target: './src/utils',
-              from: [
-                './src/features',
-                './src/components',
-                './src/modules',
-                './src/setup',
-                './src/app',
-              ],
+              from: ['./src/features', './src/components', './src/lib', './src/setup', './src/app'],
               message: 'utils são funções puras: não importam nada do app.',
             },
             {
-              target: './src/modules/offline',
+              target: './src/lib/offline',
               from: './src/features',
               message: 'A fila é genérica e não conhece features.',
             },
@@ -80,28 +74,28 @@ module.exports = defineConfig([
               target: './src/components',
               from: [
                 './src/features',
-                './src/modules/offline',
-                './src/modules/database',
-                './src/modules/api',
+                './src/lib/offline',
+                './src/lib/database.ts',
+                './src/lib/supabase.ts',
               ],
               message: 'Os componentes não dependem de regras de negócio nem de infraestrutura.',
             },
             {
-              target: './src/modules/core',
+              target: ['./src/lib/change-bus.ts', './src/lib/logger.ts'],
               from: [
                 './src/features',
                 './src/components',
-                './src/modules/offline',
-                './src/modules/database',
-                './src/modules/api',
-                './src/modules/connectivity',
+                './src/lib/offline',
+                './src/lib/database.ts',
+                './src/lib/supabase.ts',
+                './src/lib/network.ts',
               ],
-              message: 'core é a base: não importa nada acima dele.',
+              message: 'change-bus e logger são a base: não importam nada acima deles.',
             },
             {
-              target: ['./src/modules', './src/components'],
+              target: ['./src/lib', './src/components'],
               from: ['./src/features', './src/setup', './src/app'],
-              message: 'components e modules servem as features, nunca o contrário.',
+              message: 'components e lib servem as features, nunca o contrário.',
             },
             {
               target: './src/features',
@@ -121,9 +115,9 @@ module.exports = defineConfig([
             {
               target: './src/features/*/model/**/*',
               from: [
-                './src/modules/database',
-                './src/modules/offline',
-                './src/modules/api',
+                './src/lib/database.ts',
+                './src/lib/offline',
+                './src/lib/supabase.ts',
                 './src/components',
                 './src/app',
               ],

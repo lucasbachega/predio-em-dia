@@ -1,4 +1,4 @@
-import type { LocalModule } from '@/modules/database';
+import type { LocalModule } from '@/lib/database';
 
 export const syncLocalModule: LocalModule = {
   tables: ['outbox', 'sync_state'],

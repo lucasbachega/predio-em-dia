@@ -1,4 +1,4 @@
-import type { KeyValueStore } from '@/modules/core/key-value-store';
+import type { KeyValueStore } from '@/lib/supabase';
 
 export interface MemoryStore extends KeyValueStore {
   readonly entries: Map<string, string>;

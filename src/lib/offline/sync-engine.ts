@@ -1,8 +1,8 @@
-import type { ChangeBus } from '@/modules/core/change-bus';
-import type { ConnectivityMonitor } from '@/modules/connectivity';
-import type { Logger } from '@/modules/core/logger';
+import type { ChangeBus } from '@/lib/change-bus';
+import type { ConnectivityMonitor } from '@/lib/network';
+import type { Logger } from '@/lib/logger';
 import { failure, success, type Result } from '@/utils/result';
-import type { SqlExecutor, SqlRunner } from '@/modules/database';
+import type { SqlExecutor, SqlRunner } from '@/lib/database';
 
 import type { SyncEntityAdapter } from './adapter';
 import type { OutboxStore } from './outbox-store';

@@ -6,7 +6,7 @@ import {
   readText,
   type SqlRow,
   type SqlRunner,
-} from '@/modules/database';
+} from '@/lib/database';
 
 import { coalesce } from './coalesce';
 import type {

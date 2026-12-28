@@ -4,7 +4,7 @@ import { useEffect } from 'react';
 import { initialWindowMetrics, SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { ErrorState, Screen, ThemeProvider } from '@/components';
-import { devLogger } from '@/modules/core/logger';
+import { devLogger } from '@/lib/logger';
 
 // Última rede de proteção: um erro inesperado ao desenhar uma tela mostra esta saída
 // em vez de travar o app. Traz os próprios providers porque substitui o layout inteiro.

@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { createContext, useContext, useEffect, type ReactNode } from 'react';
 
-import type { ChangeBus } from '@/modules/core/change-bus';
+import type { ChangeBus } from '@/lib/change-bus';
 
 import { TICKET_ENTITY, type TicketSyncControls } from '../services/ticket-sync';
 import type { TicketService } from '../services/ticket-service';

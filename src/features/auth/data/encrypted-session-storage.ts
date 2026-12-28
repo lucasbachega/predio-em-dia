@@ -1,4 +1,4 @@
-import type { KeyValueStore } from '@/modules/core/key-value-store';
+import type { KeyValueStore } from '@/lib/supabase';
 
 // A sessão do Supabase passa de 2 KB e o Keychain/Keystore pode recusar valores desse tamanho.
 // Então guardamos duas coisas: a chave de cifra (pequena) no Keychain/Keystore e a sessão já

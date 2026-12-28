@@ -1,7 +1,7 @@
 import { QueryClientProvider } from '@tanstack/react-query';
 import type { ReactElement } from 'react';
 
-import { bindOnlineManager, type ConnectivityMonitor } from '@/modules/connectivity';
+import { bindOnlineManager, type ConnectivityMonitor } from '@/lib/network';
 import { AuthProvider, type AuthService } from '@/features/auth';
 
 import { renderWithUi } from './render-ui';

@@ -1,6 +1,6 @@
-import type { ChangeBus } from '@/modules/core/change-bus';
-import type { SqlExecutor, SqlRunner } from '@/modules/database';
-import type { EntitySyncState, OutboxStore } from '@/modules/offline';
+import type { ChangeBus } from '@/lib/change-bus';
+import type { SqlExecutor, SqlRunner } from '@/lib/database';
+import type { EntitySyncState, OutboxStore } from '@/lib/offline';
 import { failure, success, type Result } from '@/utils/result';
 
 import type { Ticket, TicketError, TicketId } from '../model/ticket';

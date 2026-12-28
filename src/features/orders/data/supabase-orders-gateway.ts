@@ -2,7 +2,7 @@ import { TicketCategory } from '@contracts/ticket.ts';
 import { z } from 'zod';
 
 import { failure, success } from '@/utils/result';
-import type { AppSupabaseClient } from '@/modules/api/client';
+import type { AppSupabaseClient } from '@/lib/supabase';
 
 import type { OrderError, OrdersGateway } from '../services/ports';
 import {

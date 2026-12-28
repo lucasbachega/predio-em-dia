@@ -1,5 +1,5 @@
 import { OfflineBanner, Screen } from '@/components';
-import { useIsOnline } from '@/modules/connectivity';
+import { useIsOnline } from '@/lib/network';
 
 import { TicketForm } from '../components/TicketForm';
 import { useCreateTicket } from '../hooks/mutations';
